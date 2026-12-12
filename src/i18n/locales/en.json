@@ -1,0 +1,204 @@
+{
+  "common": {
+    "back": "Back",
+    "retry": "Try again",
+    "loading": "Loading…",
+    "error": "Something went wrong.",
+    "seeAll": "See all",
+    "cancel": "Cancel",
+    "comingSoon": "Coming soon",
+    "demoBanner": "Demo mode: this is a fictional club. Connect Supabase to use real data."
+  },
+  "tabs": {
+    "home": "Home",
+    "teams": "Teams",
+    "schedule": "Schedule",
+    "shop": "Shop",
+    "me": "Me"
+  },
+  "header": {
+    "notifications": "Notifications",
+    "notificationsUnread_one": "Notifications ({{count}} unread)",
+    "notificationsUnread_other": "Notifications ({{count}} unread)"
+  },
+  "home": {
+    "nextFor": "Next up for {{name}}",
+    "reply": "Reply",
+    "yourReply": "Your reply: {{status}}",
+    "coachTodo": "{{team}} · Coach to-dos",
+    "noReplyCount_one": "player hasn't replied",
+    "noReplyCount_other": "players haven't replied",
+    "unreadCount_one": "family hasn't read the notice",
+    "unreadCount_other": "families haven't read the notice",
+    "viewAttendance": "See attendance",
+    "latestNews": "Latest news",
+    "nothingUpcoming": "Nothing scheduled yet."
+  },
+  "news": {
+    "title": "News",
+    "filterAll": "All",
+    "filterClub": "Club",
+    "filterMine": "My teams",
+    "pinned": "Pinned",
+    "onlyEnglish": "Available in English only",
+    "confirmRead": "I have read this",
+    "readConfirmed": "Read confirmed",
+    "readReceipt": "Read by {{read}} of {{total}}",
+    "empty": "No news yet."
+  },
+  "postKind": {
+    "news": "News",
+    "notice": "Notice",
+    "report": "Game report",
+    "tryout": "Tryouts"
+  },
+  "club": {
+    "overview": "Club overview",
+    "founded": "Founded {{year}}",
+    "homeField": "Home field: {{name}}",
+    "ourTeams": "Our teams"
+  },
+  "team": {
+    "players_one": "{{count}} player",
+    "players_other": "{{count}} players",
+    "record": "{{w}}–{{l}} W–L",
+    "headCoach": "Head coach: {{name}}",
+    "schedule": "Team schedule",
+    "roster": "Roster",
+    "mine": "My team",
+    "shopSoon": "Team shop arrives in phase 2"
+  },
+  "player": {
+    "title": "Player",
+    "since": "With the club since {{year}}",
+    "season": "{{year}} season",
+    "career": "Career",
+    "batting": "Batting",
+    "pitching": "Pitching",
+    "seasonCol": "Season",
+    "total": "Total",
+    "noStats": "No stats recorded yet.",
+    "statsNote": "Coaches enter stats after each game, and they appear here automatically.",
+    "privacy": "Public profiles show only number, position and photos a parent has approved. Birthdays and contact details are visible only to the team's coaches and parents.",
+    "batsThrows": "Bats {{bats}} / Throws {{throws}}"
+  },
+  "positions": {
+    "P": "Pitcher",
+    "C": "Catcher",
+    "1B": "First base",
+    "2B": "Second base",
+    "3B": "Third base",
+    "SS": "Shortstop",
+    "LF": "Left field",
+    "CF": "Centre field",
+    "RF": "Right field",
+    "UT": "Utility"
+  },
+  "hand": {
+    "R": "R",
+    "L": "L",
+    "S": "S"
+  },
+  "stats": {
+    "g": "G",
+    "ab": "AB",
+    "r": "R",
+    "h": "H",
+    "hr": "HR",
+    "rbi": "RBI",
+    "bb": "BB",
+    "so": "SO",
+    "sb": "SB",
+    "avg": "AVG",
+    "obp": "OBP",
+    "slg": "SLG",
+    "ops": "OPS",
+    "ip": "IP",
+    "era": "ERA",
+    "whip": "WHIP",
+    "wl": "W–L",
+    "k": "K",
+    "sv": "SV"
+  },
+  "schedule": {
+    "myTeams": "My teams",
+    "allTeams": "All teams",
+    "empty": "Nothing scheduled.",
+    "upcoming": "Upcoming",
+    "past": "Past"
+  },
+  "eventType": {
+    "game": "Game",
+    "practice": "Practice",
+    "camp": "Camp",
+    "event": "Event"
+  },
+  "event": {
+    "title": "Event",
+    "clubWide": "Whole club",
+    "when": "When",
+    "meet": "Meet",
+    "where": "Where",
+    "kit": "Kit",
+    "openMaps": "Open in Maps",
+    "final": "Final",
+    "home": "Home",
+    "away": "Away",
+    "cancelled": "Cancelled",
+    "willAttend": "Will {{name}} attend?",
+    "going": "Going",
+    "absent": "Absent",
+    "maybe": "Maybe",
+    "noReply": "No reply yet",
+    "reason": "Reason",
+    "reasons": {
+      "sick": "Sick",
+      "family": "Family",
+      "school": "School",
+      "other": "Other"
+    },
+    "sentGoing": "Sent: going. The coach's count is updated.",
+    "sentAbsent": "Absence sent ({{reason}}). The coach's count is updated.",
+    "sentMaybe": "Marked as maybe. Please confirm before the day.",
+    "attendance_one": "Attendance ({{count}} player)",
+    "attendance_other": "Attendance ({{count}} players)",
+    "checkIn": "Check-in",
+    "present": "Present"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "markAll": "Mark all as read",
+    "empty": "You're all caught up."
+  },
+  "shop": {
+    "title": "The shop arrives in phase 2",
+    "body": "Club merchandise, team gear, member prices and points."
+  },
+  "me": {
+    "children": "My children",
+    "coachOf": "Coach of {{teams}}",
+    "appearance": "Appearance",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "themeSystem": "System",
+    "language": "Language",
+    "notificationSettings": "Notification settings",
+    "deleteAccount": "Delete account",
+    "deleteTitle": "Delete your account?",
+    "deleteBody": "Your profile, replies and notifications will be removed. This can't be undone.",
+    "deleteConfirm": "Delete",
+    "deleteDemo": "There is no account to delete in demo mode.",
+    "signOut": "Sign out",
+    "version": "Version {{version}}"
+  },
+  "auth": {
+    "title": "Sign in",
+    "intro": "Enter your e-mail address and we'll send you a sign-in code.",
+    "email": "E-mail",
+    "sendCode": "Send code",
+    "code": "Code from the e-mail",
+    "verify": "Sign in",
+    "sent": "We sent a code to {{email}}.",
+    "noClub": "Your account isn't linked to a club yet. Ask your coach for an invite code."
+  }
+}
