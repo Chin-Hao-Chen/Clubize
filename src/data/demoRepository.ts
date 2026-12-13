@@ -56,6 +56,7 @@ export class DemoRepository implements ClubRepository {
   private players: Player[];
   private joinRequests: JoinRequest[];
   private nextId = 1;
+  private avatarUrl: string | null = null;
   private attendance: Attendance[];
   private notifications: AppNotification[];
   private readPosts = new Set<string>();
@@ -76,6 +77,8 @@ export class DemoRepository implements ClubRepository {
       bats: p.bats,
       throws: p.throws,
       joinedYear: this.season - p.joinedYearOffset,
+      photoPath: null,
+      photoStatus: null,
       photoUrl: null,
     }));
 
@@ -146,6 +149,8 @@ export class DemoRepository implements ClubRepository {
     const children = this.players.filter((p) => demoUser.childPlayerIds.includes(p.id));
     return tick({
       access: 'member',
+      ownPlayerIds: [],
+      avatarUrl: this.avatarUrl,
       userId: demoUser.id,
       displayName: demoUser.displayName,
       children,
@@ -401,6 +406,8 @@ export class DemoRepository implements ClubRepository {
         bats: null,
         throws: null,
         joinedYear: this.season,
+        photoPath: null,
+        photoStatus: null,
         photoUrl: null,
       });
     }
@@ -413,6 +420,30 @@ export class DemoRepository implements ClubRepository {
     if (!r) throw new NotFoundError('join request', requestId);
     r.status = 'rejected';
     await tick(undefined);
+  }
+
+  /** Demo players are all minors: a coach's photo waits for the parent (the demo user is Luca's parent). */
+  async setPlayerPhoto(playerId: string, localUri: string): Promise<void> {
+    await this.assertCanWrite((await this.getPlayer(playerId)).teamId);
+    this.updatePlayer(playerId, { photoPath: localUri, photoStatus: 'pending', photoUrl: localUri });
+  }
+
+  async decidePlayerPhoto(playerId: string, approve: boolean): Promise<void> {
+    if (!demoUser.childPlayerIds.includes(playerId)) throw new Error('not allowed');
+    this.updatePlayer(playerId, approve ? { photoStatus: 'approved' } : { photoPath: null, photoStatus: 'declined', photoUrl: null });
+  }
+
+  async removePlayerPhoto(playerId: string): Promise<void> {
+    this.updatePlayer(playerId, { photoPath: null, photoStatus: null, photoUrl: null });
+  }
+
+  async setMyAvatar(localUri: string | null): Promise<void> {
+    this.avatarUrl = localUri;
+    await tick(undefined);
+  }
+
+  private updatePlayer(playerId: string, patch: Partial<Player>) {
+    this.players = this.players.map((p) => (p.id === playerId ? { ...p, ...patch } : p));
   }
 
   async listNotifications(): Promise<AppNotification[]> {

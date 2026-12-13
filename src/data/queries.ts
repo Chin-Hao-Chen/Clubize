@@ -242,3 +242,30 @@ export function usePermissions() {
     canApprove: isClubAdmin || staffTeamIds.length > 0,
   };
 }
+
+/** Profile photo changes: refresh the player, rosters and the signed-in user's own data. */
+export function usePhotoActions() {
+  const repo = useRepo();
+  const qc = useQueryClient();
+  const key = useKey();
+  const refresh = (playerId?: string) => {
+    if (playerId) qc.invalidateQueries({ queryKey: [key, 'player', playerId] });
+    qc.invalidateQueries({ queryKey: [key, 'players'] });
+    qc.invalidateQueries({ queryKey: [key, 'me'] });
+  };
+  return useMutation({
+    mutationFn: (
+      v:
+        | { kind: 'set'; playerId: string; uri: string }
+        | { kind: 'decide'; playerId: string; approve: boolean }
+        | { kind: 'remove'; playerId: string }
+        | { kind: 'mine'; uri: string | null },
+    ) => {
+      if (v.kind === 'set') return repo.setPlayerPhoto(v.playerId, v.uri);
+      if (v.kind === 'decide') return repo.decidePlayerPhoto(v.playerId, v.approve);
+      if (v.kind === 'remove') return repo.removePlayerPhoto(v.playerId);
+      return repo.setMyAvatar(v.uri);
+    },
+    onSuccess: (_d, v) => refresh('playerId' in v ? v.playerId : undefined),
+  });
+}

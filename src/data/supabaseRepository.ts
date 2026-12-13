@@ -54,8 +54,12 @@ const toPlayer = (r: Row): Player => ({
   bats: r.bats,
   throws: r.throws,
   joinedYear: r.joined_year,
-  photoUrl: r.public_photo_url,
+  photoPath: r.photo_path ?? null,
+  photoStatus: r.photo_status ?? null,
+  photoUrl: null,
 });
+
+const AVATAR_BUCKET = 'avatars';
 
 const toEvent = (r: Row): ClubEvent => ({
   id: r.id,
@@ -185,17 +189,23 @@ export class SupabaseRepository implements ClubRepository {
 
   async getMe(): Promise<MyContext> {
     if (!this.userId) {
-      return { access: 'guest', userId: '', displayName: '', children: [], staffTeamIds: [], memberTeamIds: [], isClubAdmin: false };
+      return {
+        access: 'guest', userId: '', displayName: '', children: [], ownPlayerIds: [], avatarUrl: null,
+        staffTeamIds: [], memberTeamIds: [], isClubAdmin: false,
+      };
     }
     const [profile, guardianRows, staffRows, ownPlayers, membership] = await Promise.all([
-      this.db.from('profiles').select('display_name').eq('id', this.userId).maybeSingle(),
+      this.db.from('profiles').select('display_name, avatar_path').eq('id', this.userId).maybeSingle(),
       this.db.from('guardians').select('player:players(*)').eq('user_id', this.userId).eq('club_id', this.clubId),
       this.db.from('team_staff').select('team_id').eq('user_id', this.userId).eq('club_id', this.clubId),
-      this.db.from('players').select('team_id').eq('user_id', this.userId).eq('club_id', this.clubId),
+      this.db.from('players').select('id, team_id').eq('user_id', this.userId).eq('club_id', this.clubId),
       this.db.from('club_members').select('role').eq('user_id', this.userId).eq('club_id', this.clubId).maybeSingle(),
     ]);
-    const children = (guardianRows.data ?? []).map((g: Row) => toPlayer(g.player));
+    const children = await this.withPhotoUrls((guardianRows.data ?? []).map((g: Row) => toPlayer(g.player)));
+    const avatarPath: string | null = profile.data?.avatar_path ?? null;
     return {
+      ownPlayerIds: (ownPlayers.data ?? []).map((p: Row) => p.id),
+      avatarUrl: avatarPath ? await this.signedUrl(AVATAR_BUCKET, avatarPath) : null,
       access: this.access,
       userId: this.userId,
       displayName: profile.data?.display_name ?? '',
@@ -236,11 +246,72 @@ export class SupabaseRepository implements ClubRepository {
 
   async listPlayers(teamId: string): Promise<Player[]> {
     const rows = must(await this.db.from('players').select('*').eq('team_id', teamId));
-    return rows.map(toPlayer).sort((a: Player, b: Player) => Number(a.jerseyNumber) - Number(b.jerseyNumber));
+    const players = rows.map(toPlayer).sort((a: Player, b: Player) => Number(a.jerseyNumber) - Number(b.jerseyNumber));
+    return this.withPhotoUrls(players);
   }
 
   async getPlayer(playerId: string): Promise<Player> {
-    return toPlayer(must(await this.db.from('players').select('*').eq('id', playerId).single()));
+    const [player] = await this.withPhotoUrls([toPlayer(must(await this.db.from('players').select('*').eq('id', playerId).single()))]);
+    return player;
+  }
+
+  private async signedUrl(bucket: string, path: string): Promise<string | null> {
+    const { data } = await this.db.storage.from(bucket).createSignedUrl(path, IMAGE_URL_SECONDS);
+    return data?.signedUrl ?? null;
+  }
+
+  /** Signs photo URLs; storage policies leave out photos this user may not see (e.g. awaiting consent). */
+  private async withPhotoUrls(players: Player[]): Promise<Player[]> {
+    const paths = players.map((p) => p.photoPath).filter((p): p is string => !!p);
+    if (!paths.length) return players;
+    const { data } = await this.db.storage.from(AVATAR_BUCKET).createSignedUrls(paths, IMAGE_URL_SECONDS);
+    const urls = new Map((data ?? []).filter((d) => d.signedUrl).map((d) => [d.path, d.signedUrl]));
+    return players.map((p) => (p.photoPath ? { ...p, photoUrl: urls.get(p.photoPath) ?? null } : p));
+  }
+
+  private async uploadAvatar(folder: string, localUri: string): Promise<string> {
+    const path = `${folder}/${randomUuid()}.jpg`;
+    const body = await (await fetch(localUri)).arrayBuffer();
+    check(await this.db.storage.from(AVATAR_BUCKET).upload(path, body, { contentType: 'image/jpeg', upsert: false }));
+    return path;
+  }
+
+  /** Deletes a replaced or removed photo file; failures only leave an unused file behind. */
+  private async dropAvatar(path: unknown) {
+    if (typeof path === 'string' && path) await this.db.storage.from(AVATAR_BUCKET).remove([path]);
+  }
+
+  async setPlayerPhoto(playerId: string, localUri: string): Promise<void> {
+    const path = await this.uploadAvatar(`${this.clubId}/players/${playerId}`, localUri);
+    const { data, error } = await this.db.rpc('set_player_photo', { p_player: playerId, p_path: path });
+    if (error) {
+      await this.dropAvatar(path);
+      throw new Error(error.message);
+    }
+    await this.dropAvatar(data);
+  }
+
+  async decidePlayerPhoto(playerId: string, approve: boolean): Promise<void> {
+    const { data, error } = await this.db.rpc('decide_player_photo', { p_player: playerId, p_approve: approve });
+    if (error) throw new Error(error.message);
+    await this.dropAvatar(data);
+  }
+
+  async removePlayerPhoto(playerId: string): Promise<void> {
+    const { data, error } = await this.db.rpc('remove_player_photo', { p_player: playerId });
+    if (error) throw new Error(error.message);
+    await this.dropAvatar(data);
+  }
+
+  async setMyAvatar(localUri: string | null): Promise<void> {
+    if (!this.userId) throw new Error('sign in first');
+    const path = localUri ? await this.uploadAvatar(`users/${this.userId}`, localUri) : null;
+    const { data, error } = await this.db.rpc('set_my_avatar', { p_path: path });
+    if (error) {
+      await this.dropAvatar(path);
+      throw new Error(error.message);
+    }
+    await this.dropAvatar(data);
   }
 
   async getPlayerStats(playerId: string): Promise<SeasonStats[]> {

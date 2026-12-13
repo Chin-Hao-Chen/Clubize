@@ -1,4 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { Image } from 'expo-image';
 import type { ComponentProps, ReactNode } from 'react';
 import {
   ActivityIndicator,
@@ -232,6 +233,12 @@ export function Badge({ text, size = 40 }: { text: string; size?: number }) {
       <Text style={{ color: colors.onNavy, fontWeight: '700', fontSize: size > 44 ? 18 : 14 }}>{text}</Text>
     </View>
   );
+}
+
+/** Round profile photo, or the badge (number, initials) when there is no photo to show. */
+export function Avatar({ url, text, size = 40 }: { url: string | null | undefined; text: string; size?: number }) {
+  if (!url) return <Badge text={text} size={size} />;
+  return <Image source={{ uri: url }} style={{ width: size, height: size, borderRadius: size / 2 }} contentFit="cover" accessibilityIgnoresInvertColors />;
 }
 
 export function Loading() {

@@ -30,6 +30,7 @@ supabase/
   migrations/20261213120000_join_requests_and_editing.sql   sign-up by role, club approval, fans, notifications
   migrations/20261213160000_push_notifications.sql          push tokens, sending via Expo Push Service (pg_net)
   migrations/20261213170000_post_images.sql                 photos on posts (private Storage bucket post-images)
+  migrations/20261213180000_profile_photos.sql              player and staff photos, parents' consent (bucket avatars)
   seed.sql                                      demo club (generated — npm run db:seed)
   dev/setup-all.sql                             migrations + seed in one file for the SQL Editor (generated)
   dev/link-demo-user.sql                        makes your account the demo parent/coach (dev only)
@@ -51,6 +52,12 @@ Photos on posts:
 - Club admins and coaches add a photo in the post editor (phone or browser). The app shrinks it to at most 1600 px as JPEG (which also drops GPS data) and uploads it to the private bucket `post-images` under `<club id>/`.
 - Whoever can see a post can see its photo: the Storage read policy asks the `posts` table, so team-only posts keep their photos team-only. The app shows photos through signed URLs.
 - Swiss rules: a post can only carry a photo when the author confirms that the people shown agreed (parents for children), stored in `posts.image_consent`.
+
+Profile photos:
+
+- Coaches and club admins add a player's photo on the player page. Photos of players under 18 (or without a known birth date) stay hidden until a parent taps "Show it"; declining deletes the photo. Adult players' photos show right away. Once shown, everyone can see the photo, fans included; parents (or the adult player) can remove it at any time.
+- Coaches and staff add their own photo in Me; members of their clubs can see it.
+- The photo columns can only change through `set_player_photo`, `decide_player_photo`, `remove_player_photo` and `set_my_avatar`, so the parents' decision can't be skipped.
 
 Push notifications:
 

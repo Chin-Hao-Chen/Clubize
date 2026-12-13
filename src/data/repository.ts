@@ -72,6 +72,14 @@ export interface ClubRepository {
   approveJoin(requestId: string, options: ApproveOptions): Promise<void>;
   rejectJoin(requestId: string, note: string | null): Promise<void>;
 
+  /** Coaches: upload a player's photo. Minors' photos wait for a parent's consent. */
+  setPlayerPhoto(playerId: string, localUri: string): Promise<void>;
+  /** Parents (or the adult player): show the photo, or decline and remove it. */
+  decidePlayerPhoto(playerId: string, approve: boolean): Promise<void>;
+  removePlayerPhoto(playerId: string): Promise<void>;
+  /** The user's own photo; null removes it. */
+  setMyAvatar(localUri: string | null): Promise<void>;
+
   listNotifications(): Promise<AppNotification[]>;
   markNotificationRead(id: string): Promise<void>;
   markAllNotificationsRead(): Promise<void>;

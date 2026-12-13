@@ -2,7 +2,7 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import { View } from 'react-native';
 
 import { EventRow, openPlayer } from '@/components/domain';
-import { Badge, Card, Divider, Empty, ErrorView, Loading, Row, Screen, SectionHeader, T } from '@/components/ui';
+import { Avatar, Badge, Card, Divider, Empty, ErrorView, Loading, Row, Screen, SectionHeader, T } from '@/components/ui';
 import { useEvents, usePlayers, useTeam } from '@/data/queries';
 import { useLang } from '@/i18n/useLang';
 
@@ -43,7 +43,7 @@ export default function TeamScreen() {
           <View key={p.id}>
             {i > 0 ? <Divider /> : null}
             <Row
-              left={<Badge text={p.jerseyNumber ?? '–'} />}
+              left={<Avatar url={p.photoStatus === 'approved' ? p.photoUrl : null} text={p.jerseyNumber ?? '–'} />}
               title={`${p.firstName} ${p.lastName}`}
               subtitle={p.position ? t(`positions.${p.position}`) : undefined}
               onPress={() => openPlayer(p.id)}

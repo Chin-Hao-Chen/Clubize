@@ -8,13 +8,14 @@ import { useLang } from '@/i18n/useLang';
 import { enablePush, notifications, pushSwitchedOff } from '@/lib/push';
 import { supabase } from '@/lib/supabase';
 
-type PushData = { notificationId?: string; linkType?: 'event' | 'post' | 'join_request' | null; linkId?: string | null };
+type PushData = { notificationId?: string; linkType?: 'event' | 'post' | 'join_request' | 'player' | null; linkId?: string | null };
 
 /** Opens what a push message points at. */
 function openLink(data: PushData) {
   if (data.linkType === 'event' && data.linkId) router.push({ pathname: '/event/[id]', params: { id: data.linkId } });
   else if (data.linkType === 'post' && data.linkId) router.push({ pathname: '/news/[id]', params: { id: data.linkId } });
   else if (data.linkType === 'join_request') router.push('/approvals');
+  else if (data.linkType === 'player' && data.linkId) router.push({ pathname: '/player/[id]', params: { id: data.linkId } });
   else router.push('/notifications');
 }
 

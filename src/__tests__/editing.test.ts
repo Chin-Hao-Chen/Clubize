@@ -123,3 +123,21 @@ describe('DemoRepository photos', () => {
     expect((await repo.getPost(id)).imageUrl).toBe(url);
   });
 });
+
+describe('DemoRepository profile photos', () => {
+  const LUCA = '00000000-0000-4000-8002-000000000001';
+  it('waits for the parent, then shows the photo', async () => {
+    const repo = new DemoRepository();
+    await repo.setPlayerPhoto(LUCA, 'file:///luca.jpg');
+    expect((await repo.getPlayer(LUCA)).photoStatus).toBe('pending');
+    await repo.decidePlayerPhoto(LUCA, true);
+    expect((await repo.getPlayer(LUCA)).photoStatus).toBe('approved');
+  });
+  it('deletes a declined photo', async () => {
+    const repo = new DemoRepository();
+    await repo.setPlayerPhoto(LUCA, 'file:///luca.jpg');
+    await repo.decidePlayerPhoto(LUCA, false);
+    const p = await repo.getPlayer(LUCA);
+    expect([p.photoPath, p.photoStatus]).toEqual([null, 'declined']);
+  });
+});

@@ -412,5 +412,23 @@
     "consentRequired": "Confirmez que les personnes sur la photo ont donné leur accord.",
     "uploading": "Envoi de la photo…",
     "uploadFailed": "La photo n'a pas pu être envoyée"
+  },
+  "profilePhoto": {
+    "title": "Photo de profil",
+    "add": "Ajouter une photo",
+    "change": "Changer la photo",
+    "remove": "Retirer la photo",
+    "addMine": "Ajouter votre photo",
+    "changeMine": "Changer votre photo",
+    "coachHint": "Les photos des joueurs de moins de 18 ans s'affichent dès qu'un parent donne son accord dans l'app.",
+    "askParent": "Un entraîneur a ajouté une photo de {{name}}. Peut-elle être affichée dans l'app ?",
+    "askParentHint": "Avec votre accord, tout le monde peut la voir, fans compris. Si vous refusez, la photo est supprimée. Vous pouvez la retirer à tout moment.",
+    "agree": "L'afficher",
+    "decline": "Refuser",
+    "waiting": "En attente de l'accord d'un parent",
+    "shown": "Affichée",
+    "declined": "Un parent a refusé la dernière photo",
+    "removeTitle": "Retirer la photo ?",
+    "removeBody": "La photo de {{name}} est supprimée."
   }
 }

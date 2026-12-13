@@ -406,5 +406,23 @@
     "consentRequired": "Please confirm that the people on the photo agreed.",
     "uploading": "Uploading photo…",
     "uploadFailed": "The photo couldn't be uploaded"
+  },
+  "profilePhoto": {
+    "title": "Profile photo",
+    "add": "Add photo",
+    "change": "Change photo",
+    "remove": "Remove photo",
+    "addMine": "Add your photo",
+    "changeMine": "Change your photo",
+    "coachHint": "Photos of players under 18 are shown once a parent agrees in the app.",
+    "askParent": "A coach added a photo of {{name}}. May it be shown in the app?",
+    "askParentHint": "Once you agree, everyone can see it, fans included. If you decline, the photo is deleted. You can remove it later at any time.",
+    "agree": "Show it",
+    "decline": "Decline",
+    "waiting": "Waiting for a parent's consent",
+    "shown": "Shown",
+    "declined": "A parent declined the last photo",
+    "removeTitle": "Remove the photo?",
+    "removeBody": "The photo of {{name}} is deleted."
   }
 }
