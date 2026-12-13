@@ -24,7 +24,8 @@ insert into public.players (id, club_id, team_id, first_name, last_name) values
   ('00000000-0000-4000-8902-000000000001', '00000000-0000-4000-8000-000000000002', '00000000-0000-4000-8901-000000000001', 'Other', 'Kid');
 insert into public.player_private (player_id, club_id, birth_date) values
   ('00000000-0000-4000-8002-000000000001', '00000000-0000-4000-8000-000000000001', '2015-04-01'),
-  ('00000000-0000-4000-8902-000000000001', '00000000-0000-4000-8000-000000000002', '2015-05-01');
+  ('00000000-0000-4000-8902-000000000001', '00000000-0000-4000-8000-000000000002', '2015-05-01')
+  on conflict (player_id) do update set birth_date = excluded.birth_date;
 
 insert into public.guardians (player_id, user_id, club_id) values
   ('00000000-0000-4000-8002-000000000001', '00000000-0000-4000-8000-0000000000aa', '00000000-0000-4000-8000-000000000001'),
@@ -78,7 +79,7 @@ set client_min_messages = notice;
 begin;
 set local role anon;
 select pg_temp.check((select count(*) from public.clubs) = 3, 'anon sees active clubs');
-select pg_temp.check((select count(*) from public.teams where club_id = :club1) = 4, 'anon sees public team list');
+select pg_temp.check((select count(*) from public.teams where club_id = :club1) = 5, 'anon sees public team list');
 select pg_temp.check((select count(*) from public.players) = 0, 'anon cannot see any players');
 select pg_temp.check((select count(*) from public.posts where visibility = 'public' and club_id = :club1) = 3, 'anon sees public posts');
 select pg_temp.check(not exists (select 1 from public.posts where id = :u12_notice), 'anon cannot see team notice');
@@ -91,18 +92,19 @@ rollback;
 begin;
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000aa"}', true);
-select pg_temp.check((select count(*) from public.players where club_id = :club1) = 19, 'A sees club 1 roster');
+select pg_temp.check((select count(*) from public.players where club_id = :club1) = 70, 'A sees club 1 roster');
 select pg_temp.check((select count(*) from public.players where club_id <> :club1) = 0, 'A cannot see club 2 players');
 select pg_temp.check(exists (select 1 from public.posts where id = :u12_notice), 'A sees U12 notice');
 select pg_temp.check((select count(*) from public.player_private where player_id = :luca) = 1, 'A sees own child private data');
-select pg_temp.check((select count(*) from public.player_private where player_id = :noah) = 0, 'staff sees Noah private row only if it exists (none seeded)');
-select pg_temp.check((select count(*) from public.player_private) = 1, 'A cannot see other club private data');
+select pg_temp.check((select count(*) from public.player_private where player_id = :noah) = 1, 'U12 coach sees Noah''s private data');
+select pg_temp.check((select count(*) from public.player_private) = 14, 'A sees private data of U12 only');
+select pg_temp.check((select count(*) from public.player_private where club_id <> :club1) = 0, 'A cannot see other club private data');
 select pg_temp.check((select count(*) from public.attendance where event_id = :u12_game) = 6, 'A as U12 coach sees all U12 replies');
 select public.set_rsvp(:u12_game, :luca, 'absent', 'sick');
 select pg_temp.check((select status = 'absent' and reason = 'sick' from public.attendance where event_id = :u12_game and player_id = :luca), 'A can RSVP for Luca');
 select public.set_rsvp(:u12_game, :luca, 'going', 'sick');
 select pg_temp.check((select reason is null from public.attendance where event_id = :u12_game and player_id = :luca), 'reason is cleared when going');
-select pg_temp.check((select going = 5 and absent = 1 and maybe = 1 and no_reply = 3 and total = 10 from public.attendance_summary(:u12_game)), 'A gets attendance summary');
+select pg_temp.check((select going = 5 and absent = 1 and maybe = 1 and no_reply = 7 and total = 14 from public.attendance_summary(:u12_game)), 'A gets attendance summary');
 select public.set_check_in(:u12_game, :noah, true);
 select pg_temp.check((select checked_in from public.attendance where event_id = :u12_game and player_id = :noah), 'A can check in a U12 player');
 select pg_temp.fails($$select public.set_check_in('00000000-0000-4000-8003-000000000004', '00000000-0000-4000-8002-000000000021', true)$$, 'A cannot check in U18 player');
@@ -125,7 +127,7 @@ set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000bb"}', true);
 select pg_temp.check(exists (select 1 from public.posts where id = :u12_notice), 'B sees U12 notice');
 select pg_temp.check((select count(*) from public.attendance) = 2 and (select bool_and(player_id = :noah) from public.attendance), 'B sees only Noah''s attendance');
-select pg_temp.check((select count(*) from public.player_private) = 0, 'B cannot see Luca''s private data');
+select pg_temp.check((select count(*) from public.player_private) = 1 and (select bool_and(player_id = :noah) from public.player_private), 'B sees only Noah''s private data');
 select public.set_rsvp(:u12_game, :noah, 'maybe');
 select pg_temp.fails($$select public.set_rsvp('00000000-0000-4000-8003-000000000003', '00000000-0000-4000-8002-000000000001', 'absent', 'sick')$$, 'B cannot RSVP for Luca');
 select pg_temp.fails($$select * from public.attendance_summary('00000000-0000-4000-8003-000000000003')$$, 'B (parent) cannot get coach summary');
@@ -143,7 +145,7 @@ select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000
 select pg_temp.check(not exists (select 1 from public.posts where id = :u12_notice), 'C cannot see U12 team notice');
 select pg_temp.check((select count(*) from public.attendance where event_id = :u12_game) = 0, 'C cannot see U12 attendance');
 select pg_temp.fails($$select * from public.attendance_summary('00000000-0000-4000-8003-000000000003')$$, 'C cannot get U12 summary');
-select pg_temp.check((select total = 3 from public.attendance_summary(:u18_game)), 'C gets U18 summary');
+select pg_temp.check((select total = 14 from public.attendance_summary(:u18_game)), 'C gets U18 summary');
 select public.set_check_in(:u18_game, :lars_u18, true);
 rollback;
 
@@ -169,7 +171,7 @@ select pg_temp.fails($$select public.redeem_invite('U12PARENT')$$, 'parent code 
 select pg_temp.fails($$select public.redeem_invite('U12PARENT', '00000000-0000-4000-8002-000000000021')$$, 'parent code rejects a player of another team');
 select pg_temp.fails($$select public.redeem_invite('NOPE00')$$, 'unknown code is rejected');
 select public.redeem_invite('u12parent', :noah);
-select pg_temp.check((select count(*) from public.players where club_id = :club1) = 19, 'E sees roster after joining');
+select pg_temp.check((select count(*) from public.players where club_id = :club1) = 70, 'E sees roster after joining');
 select pg_temp.check((select count(*) from public.attendance) = 0 or (select bool_and(player_id = :noah) from public.attendance), 'E sees only linked child attendance');
 rollback;
 
@@ -178,7 +180,7 @@ begin;
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000ff"}', true);
 insert into public.posts (club_id, title, body) values (:club1, '{"en":"Club news"}', '{"en":"x"}');
-select pg_temp.check((select total = 10 from public.attendance_summary(:u12_game)), 'club admin gets any team summary');
+select pg_temp.check((select total = 14 from public.attendance_summary(:u12_game)), 'club admin gets any team summary');
 select pg_temp.check((select count(*) from public.players where club_id <> :club1) = 0, 'club admin cannot see other clubs');
 rollback;
 
@@ -387,7 +389,7 @@ rollback;
 \set kids '''00000000-0000-4000-8101-000000000001'''
 \set squad '''00000000-0000-4000-8101-000000000004'''
 \set lena '''00000000-0000-4000-8102-000000000001'''
-\set aiko '''00000000-0000-4000-8102-000000000003'''
+\set aiko '''00000000-0000-4000-8102-000000000010'''
 \set nils '''00000000-0000-4000-8102-000000000031'''
 begin;
 insert into auth.users (id, email) values
@@ -408,7 +410,7 @@ select pg_temp.fails($$insert into public.teams (club_id, abbr, name, sport) val
 select pg_temp.fails($$update public.clubs set sports = array['baseball'] where id = '00000000-0000-4000-8100-000000000001'$$, 'a sport in use cannot be removed');
 select pg_temp.fails($$update public.clubs set sports = array['curling'] where id = '00000000-0000-4000-8000-000000000002'$$, 'unknown sports are rejected');
 update public.clubs set sports = array['judo', 'baseball'] where id = :judo_club;
-select pg_temp.check((select count(*) from public.teams where club_id = :judo_club) = 5, 'club can add a second sport');
+select pg_temp.check((select count(*) from public.teams where club_id = :judo_club) = 6, 'club can add a second sport');
 update public.judo_profiles set licence_expires_on = current_date + 30 where player_id = :nils;
 set local role authenticated;
 -- Parent of Lena: sees belts and Lena's progress, not other children's licences, cannot write
@@ -422,10 +424,10 @@ update public.judo_profiles set licence_number = 'X' where player_id = :lena;
 select pg_temp.check((select licence_number is null from public.judo_profiles where player_id = :lena), 'parents cannot edit licences');
 -- Kids coach: sees the whole group, awards a belt, cannot touch the competition squad
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-000000000021"}', true);
-select pg_temp.check((select count(*) from public.judo_progress(:kids)) = 6, 'coach sees the group''s progress');
+select pg_temp.check((select count(*) from public.judo_progress(:kids)) = 10, 'coach sees the group''s progress');
 select pg_temp.check((select eligible from public.judo_progress(:kids) where player_id = :aiko), 'coach sees who is ready for the grading');
-insert into public.judo_grades (player_id, club_id, grade, awarded_on, examiner) values (:aiko, :judo_club, '4kyu', current_date, 'Test');
-select pg_temp.check((select grade = '4kyu' and sessions = 0 and next_grade = '3kyu' from public.judo_progress(null, :aiko)), 'a new grade restarts the count');
+insert into public.judo_grades (player_id, club_id, grade, awarded_on, examiner) values (:aiko, :judo_club, '5kyu', current_date, 'Test');
+select pg_temp.check((select grade = '5kyu' and sessions = 0 and next_grade = '4kyu' from public.judo_progress(null, :aiko)), 'a new grade restarts the count');
 select pg_temp.fails($$insert into public.judo_grades (player_id, club_id, grade, awarded_on) values ('00000000-0000-4000-8102-000000000031', '00000000-0000-4000-8100-000000000001', '1dan', current_date)$$, 'coach of another group cannot award belts');
 select pg_temp.fails($$insert into public.judo_grade_rules (club_id, grade, min_age) values ('00000000-0000-4000-8100-000000000001', '2dan', 20)$$, 'only club admins set grading rules');
 select pg_temp.fails($$insert into public.judo_grades (player_id, club_id, grade, awarded_on) values ('00000000-0000-4000-8102-000000000002', '00000000-0000-4000-8100-000000000001', '7kyu', current_date)$$, 'unknown grades are rejected');
@@ -453,17 +455,17 @@ select pg_temp.check((select archived_at is null from public.teams where id = :u
 -- Club admin F
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000ff"}', true);
 select pg_temp.check((select count(*) from public.staff_candidates(:club1)) >= 3, 'club admin sees people who could coach');
-insert into public.teams (club_id, abbr, name, level, age_group) values (:club1, 'U15', '{"en":"U15"}', 'youth', 'U15');
-select pg_temp.check((select sport = 'baseball' from public.teams where club_id = :club1 and abbr = 'U15'), 'club admin adds a team in the main sport');
+insert into public.teams (club_id, abbr, name, level, age_group) values (:club1, 'U10', '{"en":"U10"}', 'youth', 'U10');
+select pg_temp.check((select sport = 'baseball' from public.teams where club_id = :club1 and abbr = 'U10'), 'club admin adds a team in the main sport');
 insert into public.team_staff (team_id, user_id, club_id, role)
-  select id, '00000000-0000-4000-8000-0000000000cc', :club1, 'head_coach' from public.teams where club_id = :club1 and abbr = 'U15';
-select pg_temp.check((select head_coach_name = 'Carla Coach' from public.teams where club_id = :club1 and abbr = 'U15'), 'head coach name follows the assigned coach');
-update public.players set team_id = (select id from public.teams where club_id = :club1 and abbr = 'U15') where id = :noah;
-select pg_temp.check((select t.abbr = 'U15' from public.players p join public.teams t on t.id = p.team_id where p.id = :noah), 'club admin moves a player up');
+  select id, '00000000-0000-4000-8000-0000000000cc', :club1, 'head_coach' from public.teams where club_id = :club1 and abbr = 'U10';
+select pg_temp.check((select head_coach_name = 'Carla Coach' from public.teams where club_id = :club1 and abbr = 'U10'), 'head coach name follows the assigned coach');
+update public.players set team_id = (select id from public.teams where club_id = :club1 and abbr = 'U10') where id = :noah;
+select pg_temp.check((select t.abbr = 'U10' from public.players p join public.teams t on t.id = p.team_id where p.id = :noah), 'club admin moves a player up');
 select public.start_new_season(:u12, 2030) as new_u12 \gset
 select pg_temp.check((select archived_at is not null from public.teams where id = :u12), 'old season is archived');
 select pg_temp.check((select season = 2030 and sport = 'baseball' and abbr = 'U12' from public.teams where id = :'new_u12'), 'new season copies the team');
-select pg_temp.check((select count(*) from public.players where team_id = :'new_u12') = 9, 'players move to the new season');
+select pg_temp.check((select count(*) from public.players where team_id = :'new_u12') = 13, 'players move to the new season');
 select pg_temp.check((select count(*) from public.team_staff where team_id = :'new_u12') = 1, 'coaches move to the new season');
 select pg_temp.check((select count(*) from public.events where team_id = :u12) > 0, 'old season keeps its games');
 select public.set_club_sports(:club1, array['baseball', 'judo']);

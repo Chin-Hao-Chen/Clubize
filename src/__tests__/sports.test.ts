@@ -12,7 +12,7 @@ jest.mock('@react-native-async-storage/async-storage', () => mockAsyncStorage);
 const LENA = '00000000-0000-4000-8102-000000000001';
 const AIKO = '00000000-0000-4000-8102-000000000003';
 const NILS = '00000000-0000-4000-8102-000000000031';
-const KIDS = '00000000-0000-4000-8101-000000000001';
+const MIDS = '00000000-0000-4000-8101-000000000005';
 
 describe('sport modules', () => {
   it('offers event types per sport', () => {
@@ -59,10 +59,10 @@ describe('judo progress', () => {
     expect((await repo.getClub()).sports).toEqual(['judo']);
     const lena = await repo.getJudoProgress(LENA);
     expect(lena).toMatchObject({ grade: '6kyu', sessions: 27, nextGrade: '5kyu', minSessions: 30, eligible: false });
-    const kids = await repo.listJudoProgress(KIDS);
+    const kids = await repo.listJudoProgress(MIDS);
     expect(kids.find((k) => k.playerId === AIKO)?.eligible).toBe(true);
     // The demo user coaches the squad: sees licences there, and can record a grade
-    expect((await repo.getJudoProfile(NILS))?.licenceNumber).toBe('SJV-DEMO-3101');
+    expect((await repo.getJudoProfile(NILS))?.licenceNumber).toBe('SJV-DEMO-0031');
     await repo.addJudoGrade(AIKO, { grade: '4kyu', awardedOn: '2099-01-01', examiner: null });
     expect((await repo.getJudoProgress(AIKO))?.grade).toBe('4kyu');
   });

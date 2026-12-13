@@ -54,10 +54,10 @@ export const demoClub: DemoClub = {
   foundedYear: 1994,
   homeField: 'Demo Ballpark',
   description: {
-    en: 'A fictional club used to demonstrate Clubize. Four teams, from U12 to seniors, play out of Demo Ballpark.',
-    fr: 'Un club fictif pour présenter Clubize. Quatre équipes, des U12 aux seniors, jouent au Demo Ballpark.',
-    de: 'Ein fiktiver Verein zur Vorführung von Clubize. Vier Teams, von U12 bis zu den Herren, spielen im Demo Ballpark.',
-    ja: 'Clubize のデモ用の架空クラブです。U12 からシニアまで 4 チームが Demo Ballpark で活動しています。',
+    en: 'A fictional club used to demonstrate Clubize. Three youth teams (U12, U15, U18) and two adult teams play out of Demo Ballpark.',
+    fr: 'Un club fictif pour présenter Clubize. Trois équipes jeunes (U12, U15, U18) et deux équipes adultes jouent au Demo Ballpark.',
+    de: 'Ein fiktiver Verein zur Vorführung von Clubize. Drei Nachwuchsteams (U12, U15, U18) und zwei Erwachsenenteams spielen im Demo Ballpark.',
+    ja: 'Clubize のデモ用の架空クラブです。ジュニア3チーム（U12・U15・U18）と一般2チームが Demo Ballpark で活動しています。',
   },
 };
 
@@ -75,21 +75,14 @@ export type DemoTeam = {
 };
 
 export const demoTeams: DemoTeam[] = [
-  { id: uuid(1, 1), abbr: 'U12', name: { en: 'U12' }, ageGroup: 'U12', headCoach: 'Stefan Müller', wins: 9, losses: 2, sort: 1 },
-  { id: uuid(1, 2), abbr: 'U18', name: { en: 'U18' }, ageGroup: 'U18', headCoach: 'Marco Rossi', wins: 6, losses: 4, sort: 2 },
-  {
-    id: uuid(1, 3), abbr: 'SEN',
-    name: { en: 'Senior Team', fr: 'Équipe senior', de: 'Herren', ja: 'シニア' },
-    ageGroup: null, headCoach: 'Daniel Weber', wins: 8, losses: 3, sort: 3,
-  },
-  {
-    id: uuid(1, 4), abbr: 'SB',
-    name: { en: "Women's Softball", fr: 'Softball féminin', de: 'Softball Damen', ja: '女子ソフトボール' },
-    ageGroup: null, headCoach: 'Claire Favre', wins: 5, losses: 5, sort: 4,
-  },
+  { id: uuid(1, 1), abbr: 'U12', name: { en: 'U12' }, ageGroup: 'U12', level: 'youth', headCoach: 'Stefan Müller', wins: 9, losses: 2, sort: 1 },
+  { id: uuid(1, 5), abbr: 'U15', name: { en: 'U15' }, ageGroup: 'U15', level: 'youth', headCoach: 'Andrea Keller', wins: 7, losses: 3, sort: 2 },
+  { id: uuid(1, 2), abbr: 'U18', name: { en: 'U18' }, ageGroup: 'U18', level: 'youth', headCoach: 'Marco Rossi', wins: 6, losses: 4, sort: 3 },
+  { id: uuid(1, 3), abbr: 'A', name: { en: 'Team A', fr: 'Équipe A', de: 'Team A', ja: 'Aチーム' }, ageGroup: null, level: 'competitive', headCoach: 'Daniel Weber', wins: 8, losses: 3, sort: 4 },
+  { id: uuid(1, 4), abbr: 'B', name: { en: 'Team B', fr: 'Équipe B', de: 'Team B', ja: 'Bチーム' }, ageGroup: null, level: 'recreational', headCoach: 'Claire Favre', wins: 5, losses: 5, sort: 5 },
 ];
 
-const [U12, U18, SEN, SB] = demoTeams.map((t) => t.id);
+const [U12, U15, U18, TEAM_A, TEAM_B] = demoTeams.map((t) => t.id);
 
 export type DemoPlayer = {
   id: string;
@@ -107,38 +100,77 @@ export type DemoPlayer = {
 
 const p = (
   n: number, teamId: string, firstName: string, lastName: string, jerseyNumber: string,
-  position: Position, bats: Bats, throws: Throws, joinedYearOffset: number,
-): DemoPlayer => ({ id: uuid(2, n), teamId, firstName, lastName, jerseyNumber, position, bats, throws, joinedYearOffset });
+  position: Position, bats: Bats, throws: Throws, joinedYearOffset: number, age?: number,
+): DemoPlayer => ({ id: uuid(2, n), teamId, firstName, lastName, jerseyNumber, position, bats, throws, joinedYearOffset, age });
+
+const POSITIONS: Position[] = ['P', 'C', '1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF', 'P', 'UT', 'P', 'C', 'UT'];
+
+/** The rest of a roster: positions, numbers, handedness and ages follow a fixed pattern. */
+function roster(first: number, teamId: string, names: string[], ages: [number, number], taken: string[] = []): DemoPlayer[] {
+  const used = new Set(taken);
+  let num = 2;
+  return names.map((full, i) => {
+    while (used.has(String(num))) num += 1;
+    used.add(String(num));
+    const [firstName, lastName] = full.split(' ');
+    const lefty = i % 4 === 1;
+    return p(first + i, teamId, firstName, lastName, String(num), POSITIONS[(i + taken.length) % POSITIONS.length],
+      i % 7 === 3 ? 'S' : lefty ? 'L' : 'R', lefty ? 'L' : 'R', i % 4, ages[0] + (i % (ages[1] - ages[0] + 1)));
+  });
+}
 
 export const demoPlayers: DemoPlayer[] = [
-  p(1, U12, 'Luca', 'Meier', '7', 'SS', 'R', 'R', 2),
-  p(2, U12, 'Noah', 'Keller', '1', 'CF', 'L', 'R', 2),
-  p(3, U12, 'Elias', 'Rossi', '18', 'P', 'R', 'R', 2),
-  p(4, U12, 'Léa', 'Dubois', '23', 'C', 'R', 'R', 1),
-  p(5, U12, 'Jonas', 'Brunner', '5', '2B', 'L', 'L', 2),
-  p(6, U12, 'Mia', 'Huber', '9', '3B', 'R', 'R', 1),
-  p(7, U12, 'Leon', 'Schmid', '12', '1B', 'L', 'L', 0),
-  p(8, U12, 'Yuki', 'Tanaka', '3', 'LF', 'R', 'R', 0),
-  p(9, U12, 'Matteo', 'Bianchi', '15', 'RF', 'S', 'R', 1),
-  p(10, U12, 'Emma', 'Graf', '21', 'P', 'L', 'L', 0),
-  p(21, U18, 'Lars', 'Baumann', '10', 'SS', 'R', 'R', 3),
-  p(22, U18, 'Nina', 'Frei', '4', 'C', 'R', 'R', 2),
-  p(23, U18, 'Julien', 'Morel', '27', 'P', 'L', 'L', 2),
-  p(31, SEN, 'Tobias', 'Wyss', '33', '1B', 'L', 'R', 6),
-  p(32, SEN, 'Kenji', 'Sato', '8', 'CF', 'R', 'R', 4),
-  p(33, SEN, 'Pascal', 'Roth', '45', 'P', 'R', 'R', 5),
-  p(41, SB, 'Sara', 'Gerber', '2', 'SS', 'R', 'R', 3),
-  p(42, SB, 'Chloé', 'Girard', '11', 'P', 'R', 'R', 2),
-  p(43, SB, 'Anna', 'Fischer', '6', 'CF', 'L', 'L', 1),
+  // U12 (11–12 years)
+  p(1, U12, 'Luca', 'Meier', '7', 'SS', 'R', 'R', 2, 11),
+  p(2, U12, 'Noah', 'Keller', '1', 'CF', 'L', 'R', 2, 11),
+  p(3, U12, 'Elias', 'Rossi', '18', 'P', 'R', 'R', 2, 12),
+  p(4, U12, 'Léa', 'Dubois', '23', 'C', 'R', 'R', 1, 11),
+  p(5, U12, 'Jonas', 'Brunner', '5', '2B', 'L', 'L', 2, 12),
+  p(6, U12, 'Mia', 'Huber', '9', '3B', 'R', 'R', 1, 11),
+  p(7, U12, 'Leon', 'Schmid', '12', '1B', 'L', 'L', 0, 10),
+  p(8, U12, 'Yuki', 'Tanaka', '3', 'LF', 'R', 'R', 0, 10),
+  p(9, U12, 'Matteo', 'Bianchi', '15', 'RF', 'S', 'R', 1, 11),
+  p(10, U12, 'Emma', 'Graf', '21', 'P', 'L', 'L', 0, 12),
+  ...roster(11, U12, ['Finn Baumgartner', 'Lina Wenger', 'Ben Sutter', 'Alessia Conti'], [10, 12], ['7', '1', '18', '23', '5', '9', '12', '3', '15', '21']),
+  // U15 (13–15 years); Elena is Luca's sister
+  p(51, U15, 'Elena', 'Meier', '11', 'CF', 'R', 'R', 3, 14),
+  ...roster(52, U15, [
+    'Tim Gerber', 'Samuel Frey', 'Chiara Moretti', 'David Kunz', 'Laura Schneider', 'Nico Hofmann', 'Julia Weber',
+    'Aaron Lüthi', 'Sofia Romano', 'Jan Zbinden', 'Lucas Martin', 'Hana Suzuki', 'Robin Meyer',
+  ], [13, 15], ['11']),
+  // U18 (16–18 years)
+  p(21, U18, 'Lars', 'Baumann', '10', 'SS', 'R', 'R', 3, 17),
+  p(22, U18, 'Nina', 'Frei', '4', 'C', 'R', 'R', 2, 16),
+  p(23, U18, 'Julien', 'Morel', '27', 'P', 'L', 'L', 2, 17),
+  ...roster(81, U18, [
+    'Marc Steiner', 'Selina Bachmann', 'Kevin Imhof', 'Fabio Ricci', 'Lena Vogel', 'Simon Egger', 'Mattia Galli',
+    'Jana Widmer', 'Yannick Roux', 'Ken Yamamoto', 'Dario Pfister',
+  ], [16, 18], ['10', '4', '27']),
+  // Team A (adults, competitive)
+  p(31, TEAM_A, 'Tobias', 'Wyss', '33', '1B', 'L', 'R', 6, 29),
+  p(32, TEAM_A, 'Kenji', 'Sato', '8', 'CF', 'R', 'R', 4, 26),
+  p(33, TEAM_A, 'Pascal', 'Roth', '45', 'P', 'R', 'R', 5, 31),
+  ...roster(101, TEAM_A, [
+    'Michael Brunner', 'Sandro Gilli', 'Patrick Hess', 'Raphael Fontana', 'Jonas Graber', 'Adrian Kälin', 'Luis García',
+    'Thomas Ziegler', 'Florian Amrein', 'Ryo Nakamura', 'Stefan Iten',
+  ], [20, 36], ['33', '8', '45']),
+  // Team B (adults, recreational)
+  p(41, TEAM_B, 'Sara', 'Gerber', '2', 'SS', 'R', 'R', 3, 27),
+  p(42, TEAM_B, 'Chloé', 'Girard', '11', 'P', 'R', 'R', 2, 33),
+  p(43, TEAM_B, 'Anna', 'Fischer', '6', 'CF', 'L', 'L', 1, 24),
+  ...roster(121, TEAM_B, [
+    'Martin Koller', 'Nadine Bühler', 'Reto Marti', 'Isabelle Favre', 'Urs Schaller', 'Carla Bernasconi', 'Peter Odermatt',
+    'Miriam Huber', 'Beat Christen', 'Aiko Watanabe', 'Oliver Stucki',
+  ], [22, 45], ['2', '11', '6']),
 ];
 
-/** The demo user is Luca's parent and an assistant coach of U12. */
+/** The demo user is the parent of Luca (U12) and Elena (U15), and an assistant coach of U12. */
 export type DemoUser = { id: string; displayName: string; childPlayerIds: string[]; staffTeamIds: string[]; isClubAdmin?: boolean };
 
 export const demoUser: DemoUser = {
   id: DEMO_USER_ID,
   displayName: 'Demo Parent',
-  childPlayerIds: [uuid(2, 1)],
+  childPlayerIds: [uuid(2, 1), uuid(2, 51)],
   staffTeamIds: [U12],
 };
 
@@ -239,7 +271,7 @@ export const demoEvents: DemoEvent[] = [
     opponent: 'Hilltop Hawks', isHome: false, teamScore: null, opponentScore: null,
   },
   {
-    id: uuid(3, 5), teamId: SEN, type: 'camp', dayOffset: 42, start: '09:00', end: '17:00', meet: '08:30',
+    id: uuid(3, 5), teamId: TEAM_A, type: 'camp', dayOffset: 42, start: '09:00', end: '17:00', meet: '08:30',
     title: { en: 'Winter camp (3 days)', fr: "Camp d'hiver (3 jours)", de: 'Winter-Trainingslager (3 Tage)', ja: '冬季合宿（3日間）' },
     meetPoint: { en: 'Clubhouse', fr: 'Club-house', de: 'Clubhaus', ja: 'クラブハウス' },
     locationName: 'Demo Ballpark', locationAddress: null,
@@ -323,16 +355,16 @@ export const demoPosts: DemoPost[] = [
     id: uuid(4, 3), teamId: null, kind: 'tryout', visibility: 'public', dayOffset: -2, pinned: false, requiresAck: false,
     title: { en: 'Spring open training day', fr: "Journée d'essai de printemps", de: 'Schnuppertraining im Frühling', ja: '春の体験練習会' },
     summary: {
-      en: "U12, U18 and Women's Softball are welcoming new players.",
-      fr: 'Les U12, U18 et le softball féminin accueillent de nouveaux joueurs.',
-      de: 'U12, U18 und Softball Damen suchen neue Spielerinnen und Spieler.',
-      ja: 'U12・U18・女子ソフトボールで新メンバーを募集します。',
+      en: 'U12, U15, U18 and Team B are welcoming new players.',
+      fr: 'Les U12, U15, U18 et l’équipe B accueillent de nouveaux joueurs.',
+      de: 'U12, U15, U18 und Team B suchen neue Spielerinnen und Spieler.',
+      ja: 'U12・U15・U18・Bチームで新メンバーを募集します。',
     },
     body: {
-      en: "Our spring open training day takes place at Demo Ballpark.\n\nU12, U18 and Women's Softball are welcoming new players. Come and try it out.",
-      fr: 'Notre journée d’essai de printemps a lieu au Demo Ballpark.\n\nLes U12, U18 et le softball féminin accueillent de nouveaux joueurs. Venez essayer !',
-      de: 'Unser Schnuppertraining im Frühling findet im Demo Ballpark statt.\n\nU12, U18 und Softball Damen suchen Verstärkung. Komm vorbei und probier es aus!',
-      ja: '春の体験練習会を Demo Ballpark で開催します。\n\nU12・U18・女子ソフトボールで新メンバーを募集中です。ぜひ体験に来てください。',
+      en: "Our spring open training day takes place at Demo Ballpark.\n\nU12, U15, U18 and Team B are welcoming new players. Come and try it out.",
+      fr: 'Notre journée d’essai de printemps a lieu au Demo Ballpark.\n\nLes U12, U15, U18 et l’équipe B accueillent de nouveaux joueurs. Venez essayer !',
+      de: 'Unser Schnuppertraining im Frühling findet im Demo Ballpark statt.\n\nU12, U15, U18 und Team B suchen Verstärkung. Komm vorbei und probier es aus!',
+      ja: '春の体験練習会を Demo Ballpark で開催します。\n\nU12・U15・U18・Bチームで新メンバーを募集中です。ぜひ体験に来てください。',
     },
   },
   {
