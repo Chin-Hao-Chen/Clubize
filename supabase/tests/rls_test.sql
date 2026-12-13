@@ -330,6 +330,58 @@ set local role anon;
 select pg_temp.check((select array_agg(name) from storage.objects) = array[:img], 'anon sees only the public post photo');
 rollback;
 
+-- ── Profile photos ──────────────────────────────────────────────────────────
+-- Luca (minor, parent A) and Lars (U18; make him an adult with his own account, user E)
+\set luca_photo '''00000000-0000-4000-8000-000000000001/players/00000000-0000-4000-8002-000000000001/55555555-5555-4555-8555-555555555555.jpg'''
+begin;
+update public.players set user_id = '00000000-0000-4000-8000-0000000000ee' where id = :lars_u18;
+insert into public.player_private (player_id, club_id, birth_date) values (:lars_u18, :club1, current_date - interval '19 years')
+  on conflict (player_id) do update set birth_date = excluded.birth_date;
+-- make B a guardian of Luca too, and the U18 coach C cannot touch U12 photos
+insert into public.guardians (player_id, user_id, club_id) values (:luca, '00000000-0000-4000-8000-0000000000bb', :club1);
+set local role authenticated;
+-- A is U12 coach and Luca's parent; use club admin F as the uploading coach for clarity
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000ff"}', true);
+insert into storage.objects (bucket_id, name) values ('avatars', :luca_photo);
+select pg_temp.fails($$update public.players set photo_path = '00000000-0000-4000-8000-000000000001/players/00000000-0000-4000-8002-000000000001/55555555-5555-4555-8555-555555555555.jpg', photo_status = 'approved' where id = '00000000-0000-4000-8002-000000000001'$$, 'photo columns cannot be written directly');
+select public.set_player_photo(:luca, :luca_photo);
+select pg_temp.check((select photo_status = 'pending' from public.players where id = :luca), 'minor''s photo waits for a parent');
+select pg_temp.fails($$select public.set_player_photo('00000000-0000-4000-8002-000000000002', '00000000-0000-4000-8000-000000000001/players/00000000-0000-4000-8002-000000000001/55555555-5555-4555-8555-555555555555.jpg')$$, 'photo must be in the player''s own folder');
+-- C (U18 coach): cannot upload for U12, cannot see the pending photo
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000cc"}', true);
+select pg_temp.fails($$insert into storage.objects (bucket_id, name) values ('avatars', '00000000-0000-4000-8000-000000000001/players/00000000-0000-4000-8002-000000000001/66666666-6666-4666-8666-666666666666.jpg')$$, 'U18 coach cannot upload a U12 photo');
+select pg_temp.check((select count(*) from storage.objects where bucket_id = 'avatars') = 0, 'pending photo is hidden from other coaches');
+select pg_temp.fails($$select public.decide_player_photo('00000000-0000-4000-8002-000000000001', true)$$, 'only parents decide');
+-- B (parent of Luca): is notified, sees it, agrees
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000bb"}', true);
+select pg_temp.check((select count(*) from public.notifications where link_type = 'player' and link_id = :luca) = 1, 'parent is asked to agree');
+select pg_temp.check((select count(*) from storage.objects where bucket_id = 'avatars') = 1, 'parent sees the pending photo');
+select public.decide_player_photo(:luca, true);
+set local role anon;
+select pg_temp.check((select count(*) from storage.objects where bucket_id = 'avatars') = 1, 'approved photo is visible to fans');
+set local role authenticated;
+-- B changes their mind: declining removes the photo
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000bb"}', true);
+select pg_temp.check(public.decide_player_photo(:luca, false) = :luca_photo, 'declining returns the file to delete');
+select pg_temp.check((select photo_path is null and photo_status = 'declined' from public.players where id = :luca), 'declined photo is gone');
+set local role anon;
+select pg_temp.check((select count(*) from storage.objects where bucket_id = 'avatars') = 0, 'declined photo is not shown');
+set local role authenticated;
+-- Adult player: shown right away, and he can remove it
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000cc"}', true);
+select public.set_player_photo(:lars_u18, '00000000-0000-4000-8000-000000000001/players/00000000-0000-4000-8002-000000000021/77777777-7777-4777-8777-777777777777.jpg');
+select pg_temp.check((select photo_status = 'approved' from public.players where id = :lars_u18), 'adult player''s photo shows right away');
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000ee"}', true);
+select public.remove_player_photo(:lars_u18);
+select pg_temp.check((select photo_path is null from public.players where id = :lars_u18), 'adult player removes own photo');
+-- Own avatar of a coach: own folder only, visible to club members
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000cc"}', true);
+insert into storage.objects (bucket_id, name) values ('avatars', 'users/00000000-0000-4000-8000-0000000000cc/88888888-8888-4888-8888-888888888888.jpg');
+select pg_temp.fails($$insert into storage.objects (bucket_id, name) values ('avatars', 'users/00000000-0000-4000-8000-0000000000aa/88888888-8888-4888-8888-888888888888.jpg')$$, 'cannot upload into someone else''s folder');
+select public.set_my_avatar('users/00000000-0000-4000-8000-0000000000cc/88888888-8888-4888-8888-888888888888.jpg');
+select pg_temp.fails($$update public.profiles set avatar_path = null$$, 'avatar column only changes through set_my_avatar');
+rollback;
+
 -- ── Integrity across clubs (as owner, bypassing RLS) ────────────────────────
 select pg_temp.fails($$insert into public.players (club_id, team_id, first_name, last_name) values ('00000000-0000-4000-8000-000000000002', '00000000-0000-4000-8001-000000000001', 'X', 'Y')$$, 'a player cannot point at another club''s team');
 select pg_temp.fails($$insert into public.attendance (event_id, player_id, club_id) values ('00000000-0000-4000-8903-000000000001', '00000000-0000-4000-8002-000000000001', '00000000-0000-4000-8000-000000000002')$$, 'attendance cannot mix clubs');

@@ -2,7 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, Stack } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { openEvent, openPost } from '@/components/domain';
+import { openEvent, openPlayer, openPost } from '@/components/domain';
 import { Card, Divider, Empty, ErrorView, Loading, Screen, T, type IconName } from '@/components/ui';
 import { useMarkNotificationRead, useNotifications } from '@/data/queries';
 import type { AppNotification, NotificationKind } from '@/data/types';
@@ -30,6 +30,7 @@ export default function NotificationsScreen() {
     if (n.link?.type === 'event') openEvent(n.link.id);
     if (n.link?.type === 'post') openPost(n.link.id);
     if (n.link?.type === 'join_request') router.push('/approvals');
+    if (n.link?.type === 'player') openPlayer(n.link.id);
   };
 
   if (list.isLoading) return <Loading />;

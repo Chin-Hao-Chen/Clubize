@@ -5,12 +5,14 @@ import { Alert, Platform, View } from 'react-native';
 
 import { openPlayer } from '@/components/domain';
 import { PushSetting } from '@/components/PushSetting';
-import { Badge, Card, Chip, Divider, Row, Screen, Segmented, SectionHeader, T } from '@/components/ui';
+import { Avatar, Button, Card, Chip, Divider, Row, Screen, Segmented, SectionHeader, T } from '@/components/ui';
 import { useDataActions, useRepo } from '@/data/DataProvider';
-import { useJoinRequests, useMe, usePermissions, useTeams } from '@/data/queries';
+import { useJoinRequests, useMe, usePermissions, usePhotoActions, useTeams } from '@/data/queries';
 import { LANGS, type Lang } from '@/data/types';
 import { LANGUAGE_NAMES, setLanguage } from '@/i18n';
 import { useLang } from '@/i18n/useLang';
+import { showError } from '@/lib/confirm';
+import { pickAvatar } from '@/lib/images';
 import { signOut } from '@/lib/push';
 import { supabase } from '@/lib/supabase';
 import { useTheme, type ThemePreference } from '@/theme/ThemeProvider';
@@ -60,9 +62,13 @@ export default function MeScreen() {
     <Screen>
       <Card>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: colors.line2, alignItems: 'center', justifyContent: 'center' }}>
-            <Ionicons name="person" size={28} color={colors.muted} />
-          </View>
+          {me.data?.avatarUrl ? (
+            <Avatar url={me.data.avatarUrl} text="" size={56} />
+          ) : (
+            <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: colors.line2, alignItems: 'center', justifyContent: 'center' }}>
+              <Ionicons name="person" size={28} color={colors.muted} />
+            </View>
+          )}
           <View style={{ flex: 1, gap: 4 }}>
             <T variant="heading">{access === 'guest' ? t('me.guest') : me.data?.displayName || '—'}</T>
             {me.data?.isClubAdmin ? <Chip label={t('me.clubAdmin')} tone="purple" /> : null}
@@ -70,6 +76,7 @@ export default function MeScreen() {
             {access === 'fan' ? <Chip label={t('roles.fan')} tone="orange" /> : null}
           </View>
         </View>
+        {perms.canCreate ? <OwnPhoto hasPhoto={!!me.data?.avatarUrl} /> : null}
       </Card>
 
       {access === 'guest' ? (
@@ -102,7 +109,7 @@ export default function MeScreen() {
             <View key={c.id}>
               {i > 0 ? <Divider /> : null}
               <Row
-                left={<Badge text={c.jerseyNumber ?? '–'} />}
+                left={<Avatar url={c.photoStatus === 'approved' ? c.photoUrl : null} text={c.jerseyNumber ?? '–'} />}
                 title={`${c.firstName} ${c.lastName}`}
                 subtitle={L(teams.data?.find((x) => x.id === c.teamId)?.name)}
                 onPress={() => openPlayer(c.id)}
@@ -169,5 +176,37 @@ export default function MeScreen() {
 
       <T variant="caption" style={{ textAlign: 'center' }}>{t('me.version', { version: Constants.expoConfig?.version ?? '' })}</T>
     </Screen>
+  );
+}
+
+/** Coaches and staff add their own photo; members of their club see it. */
+function OwnPhoto({ hasPhoto }: { hasPhoto: boolean }) {
+  const { t } = useLang();
+  const photo = usePhotoActions();
+  const change = async () => {
+    try {
+      const uri = await pickAvatar();
+      if (uri) photo.mutate({ kind: 'mine', uri }, { onError: (e) => showError(t('common.error'), e.message) });
+    } catch (e) {
+      showError(t('common.error'), e instanceof Error ? e.message : String(e));
+    }
+  };
+  return (
+    <View style={{ flexDirection: 'row', gap: 8 }}>
+      <View style={{ flex: 1 }}>
+        <Button
+          label={photo.isPending ? t('photo.uploading') : hasPhoto ? t('profilePhoto.changeMine') : t('profilePhoto.addMine')}
+          icon="camera-outline"
+          variant="secondary"
+          onPress={change}
+          disabled={photo.isPending}
+        />
+      </View>
+      {hasPhoto ? (
+        <View style={{ flex: 1 }}>
+          <Button label={t('profilePhoto.remove')} variant="secondary" onPress={() => photo.mutate({ kind: 'mine', uri: null })} disabled={photo.isPending} />
+        </View>
+      ) : null}
+    </View>
   );
 }

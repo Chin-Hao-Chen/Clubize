@@ -1,4 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { Image } from 'expo-image';
 import type { ComponentProps, ReactNode } from 'react';
 import {
   ActivityIndicator,
@@ -225,13 +226,19 @@ export function Divider() {
 }
 
 /** Square badge with team abbreviation or jersey number. */
-export function Badge({ text, size = 40 }: { text: string; size?: number }) {
+export function Badge({ text, size = 40, round = false }: { text: string; size?: number; round?: boolean }) {
   const { colors } = useTheme();
   return (
-    <View style={[styles.badge, { width: size, height: size, backgroundColor: colors.navy }]}>
+    <View style={[styles.badge, { width: size, height: size, backgroundColor: colors.navy }, round && { borderRadius: size / 2 }]}>
       <Text style={{ color: colors.onNavy, fontWeight: '700', fontSize: size > 44 ? 18 : 14 }}>{text}</Text>
     </View>
   );
+}
+
+/** Round profile photo, or a round badge (number, initials) when there is no photo to show. */
+export function Avatar({ url, text, size = 40 }: { url: string | null | undefined; text: string; size?: number }) {
+  if (!url) return <Badge text={text} size={size} round />;
+  return <Image source={{ uri: url }} style={{ width: size, height: size, borderRadius: size / 2 }} contentFit="cover" accessibilityIgnoresInvertColors />;
 }
 
 export function Loading() {

@@ -406,5 +406,23 @@
     "consentRequired": "Bitte bestätige, dass die Personen auf dem Foto einverstanden sind.",
     "uploading": "Foto wird hochgeladen…",
     "uploadFailed": "Das Foto konnte nicht hochgeladen werden"
+  },
+  "profilePhoto": {
+    "title": "Profilfoto",
+    "add": "Foto hinzufügen",
+    "change": "Foto ändern",
+    "remove": "Foto entfernen",
+    "addMine": "Eigenes Foto hinzufügen",
+    "changeMine": "Eigenes Foto ändern",
+    "coachHint": "Fotos von Spielern unter 18 werden gezeigt, sobald ein Elternteil in der App zustimmt.",
+    "askParent": "Ein Trainer hat ein Foto von {{name}} hinzugefügt. Darf es in der App gezeigt werden?",
+    "askParentHint": "Wenn du zustimmst, können es alle sehen, auch Fans. Lehnst du ab, wird das Foto gelöscht. Du kannst es jederzeit wieder entfernen.",
+    "agree": "Zeigen",
+    "decline": "Ablehnen",
+    "waiting": "Wartet auf die Zustimmung der Eltern",
+    "shown": "Wird gezeigt",
+    "declined": "Ein Elternteil hat das letzte Foto abgelehnt",
+    "removeTitle": "Foto entfernen?",
+    "removeBody": "Das Foto von {{name}} wird gelöscht."
   }
 }

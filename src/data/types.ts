@@ -33,6 +33,7 @@ export type Team = {
   sort: number;
 };
 
+export type PhotoStatus = 'pending' | 'approved' | 'declined';
 export type Bats = 'R' | 'L' | 'S';
 export type Throws = 'R' | 'L';
 export type Position = 'P' | 'C' | '1B' | '2B' | '3B' | 'SS' | 'LF' | 'CF' | 'RF' | 'UT';
@@ -49,6 +50,11 @@ export type Player = {
   throws: Throws | null;
   joinedYear: number | null;
   /** Only set when a parent approved a public photo. */
+  /** Storage path of the profile photo; null when there is none. */
+  photoPath: string | null;
+  /** pending = a parent hasn't agreed yet (minors only); only staff and parents see it then. */
+  photoStatus: PhotoStatus | null;
+  /** Short-lived URL to show the photo, when this user may see it. */
   photoUrl: string | null;
 };
 
@@ -165,7 +171,7 @@ export type AppNotification = {
   createdAt: string;
   readAt: string | null;
   /** Where tapping the notification goes. */
-  link: { type: 'event' | 'post' | 'join_request'; id: string } | null;
+  link: { type: 'event' | 'post' | 'join_request' | 'player'; id: string } | null;
 };
 
 /** What the signed-in user is to the current club. Drives the role cards on Home. */
@@ -182,6 +188,10 @@ export type MyContext = {
   displayName: string;
   /** Players this user is a guardian of. */
   children: Player[];
+  /** Players whose own account this is. */
+  ownPlayerIds: string[];
+  /** The user's own profile photo (coaches and staff). */
+  avatarUrl: string | null;
   /** Teams this user coaches or manages. */
   staffTeamIds: string[];
   /** Teams of the user's children or of the user as a player. */
