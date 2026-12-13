@@ -110,3 +110,16 @@ describe('DemoRepository editing', () => {
     expect((await repo.listJoinRequests()).find((r) => r.id === first.id)).toBeUndefined();
   });
 });
+
+describe('DemoRepository photos', () => {
+  it('keeps a post photo and shows it', async () => {
+    const repo = new DemoRepository();
+    const { path, url } = await repo.uploadPostImage('file:///tmp/photo.jpg');
+    const id = await repo.createPost({
+      teamId: '00000000-0000-4000-8001-000000000001', kind: 'report', visibility: 'public',
+      title: { en: 'Photo report' }, summary: null, body: { en: 'x' }, pinned: false, requiresAck: false,
+      imagePath: path, imageConsent: true,
+    });
+    expect((await repo.getPost(id)).imageUrl).toBe(url);
+  });
+});

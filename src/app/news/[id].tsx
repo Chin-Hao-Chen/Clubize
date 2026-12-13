@@ -1,3 +1,4 @@
+import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { View } from 'react-native';
 
@@ -25,6 +26,7 @@ export default function NewsDetailScreen() {
 
   return (
     <Screen>
+      {p.imageUrl ? <Image source={{ uri: p.imageUrl }} style={{ width: '100%', aspectRatio: 16 / 9, borderRadius: 16 }} contentFit="cover" accessibilityLabel={L(p.title)} /> : null}
       <Card>
         <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap' }}>
           <Chip label={t(`postKind.${p.kind}`)} tone={postTone[p.kind]} />

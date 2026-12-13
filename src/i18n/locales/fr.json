@@ -401,5 +401,16 @@
     "noProject": "Le push n'est pas encore configuré pour cette version. Les nouvelles notifications apparaissent sous la cloche.",
     "denied": "Les notifications sont désactivées pour cette app dans les réglages du téléphone.",
     "openSettings": "Ouvrir les réglages"
+  },
+  "photo": {
+    "title": "Photo",
+    "add": "Ajouter une photo",
+    "change": "Changer",
+    "remove": "Retirer",
+    "hint": "Facultatif. Réduite avant l'envoi ; les données de localisation sont supprimées.",
+    "consent": "Toutes les personnes reconnaissables sur la photo ont accepté qu'elle soit publiée ici (pour les enfants : leurs parents).",
+    "consentRequired": "Confirmez que les personnes sur la photo ont donné leur accord.",
+    "uploading": "Envoi de la photo…",
+    "uploadFailed": "La photo n'a pas pu être envoyée"
   }
 }

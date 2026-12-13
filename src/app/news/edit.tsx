@@ -1,14 +1,18 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { Image } from 'expo-image';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform } from 'react-native';
+import { KeyboardAvoidingView, Platform, StyleSheet, View } from 'react-native';
 
-import { ChoiceChips, SwitchRow, TextField } from '@/components/form';
+import { Checkbox, ChoiceChips, SwitchRow, TextField } from '@/components/form';
 import { Button, Card, ErrorView, Loading, Screen, T } from '@/components/ui';
+import { useRepo } from '@/data/DataProvider';
 import { useDeletePost, usePermissions, usePost, useSavePost, useTeams } from '@/data/queries';
 import type { Post, PostInput, PostKind, Visibility } from '@/data/types';
 import { withLocalized } from '@/i18n';
 import { useLang } from '@/i18n/useLang';
 import { confirmAction, showError } from '@/lib/confirm';
+import { pickPhoto } from '@/lib/images';
+import { radius } from '@/theme/palette';
 import { useTheme } from '@/theme/ThemeProvider';
 
 const KINDS: PostKind[] = ['notice', 'news', 'report', 'tryout'];
@@ -30,6 +34,7 @@ function PostForm({ existing }: { existing?: Post }) {
   const { t, L, lang } = useLang();
   const perms = usePermissions();
   const teams = useTeams();
+  const repo = useRepo();
   const save = useSavePost();
   const remove = useDeletePost();
 
@@ -47,6 +52,12 @@ function PostForm({ existing }: { existing?: Post }) {
   const [pinned, setPinned] = useState(existing?.pinned ?? false);
   const [requiresAck, setRequiresAck] = useState(existing?.requiresAck ?? false);
   const [tried, setTried] = useState(false);
+  // The photo: either the saved one, a newly picked local file, or none.
+  const [photo, setPhoto] = useState<{ uri: string; path: string | null } | null>(
+    existing?.imagePath ? { uri: existing.imageUrl ?? '', path: existing.imagePath } : null,
+  );
+  const [consent, setConsent] = useState(existing?.imagePath ? true : false);
+  const [uploading, setUploading] = useState(false);
 
   const teamId = team === CLUB ? null : team;
   const defaultVis: Visibility = kind === 'notice' ? (teamId ? 'team' : 'members') : 'public';
@@ -57,6 +68,7 @@ function PostForm({ existing }: { existing?: Post }) {
     team: team === null ? t('editor.required') : null,
     title: !title.trim() ? t('editor.required') : null,
     body: !body.trim() ? t('editor.required') : null,
+    consent: photo && !consent ? t('photo.consentRequired') : null,
   };
   const valid = Object.values(errors).every((e) => !e);
   const show = (e: string | null) => (tried ? e : null);
@@ -65,10 +77,37 @@ function PostForm({ existing }: { existing?: Post }) {
     return <ErrorView error={t('editor.notAllowed')} />;
   }
 
-  const onSave = () => {
+  const choosePhoto = async () => {
+    try {
+      const uri = await pickPhoto();
+      if (uri) {
+        setPhoto({ uri, path: null });
+        setConsent(false);
+      }
+    } catch (e) {
+      showError(t('common.error'), e instanceof Error ? e.message : String(e));
+    }
+  };
+
+  const onSave = async () => {
     setTried(true);
     if (!valid) return;
+    const oldPath = existing?.imagePath ?? null;
+    let imagePath = photo?.path ?? null;
+    if (photo && !photo.path) {
+      setUploading(true);
+      try {
+        imagePath = (await repo.uploadPostImage(photo.uri)).path;
+      } catch (e) {
+        showError(t('photo.uploadFailed'), e instanceof Error ? e.message : String(e));
+        return;
+      } finally {
+        setUploading(false);
+      }
+    }
     const input: PostInput = {
+      imagePath,
+      imageConsent: !!imagePath && consent,
       teamId,
       kind,
       visibility: vis,
@@ -82,10 +121,14 @@ function PostForm({ existing }: { existing?: Post }) {
       { id: existing?.id, input },
       {
         onSuccess: (newId) => {
+          if (oldPath && oldPath !== imagePath) repo.removePostImage(oldPath).catch(() => undefined);
           if (existing) router.back();
           else router.replace({ pathname: '/news/[id]', params: { id: newId } });
         },
-        onError: (e) => showError(t('common.error'), e.message),
+        onError: (e) => {
+          if (imagePath && imagePath !== oldPath) repo.removePostImage(imagePath).catch(() => undefined);
+          showError(t('common.error'), e.message);
+        },
       },
     );
   };
@@ -94,7 +137,10 @@ function PostForm({ existing }: { existing?: Post }) {
     if (!existing) return;
     if (!(await confirmAction(t('editor.deletePostTitle'), t('editor.deletePostBody'), t('editor.delete'), t('common.cancel')))) return;
     remove.mutate(existing.id, {
-      onSuccess: () => router.dismissTo('/news'),
+      onSuccess: () => {
+        if (existing.imagePath) repo.removePostImage(existing.imagePath).catch(() => undefined);
+        router.dismissTo('/news');
+      },
       onError: (e) => showError(t('common.error'), e.message),
     });
   };
@@ -116,6 +162,30 @@ function PostForm({ existing }: { existing?: Post }) {
         </Card>
 
         <Card>
+          <T variant="smallStrong">{t('photo.title')}</T>
+          {photo ? (
+            <>
+              <Image source={{ uri: photo.uri }} style={styles.preview} contentFit="cover" accessibilityLabel={t('photo.title')} />
+              <View style={{ flexDirection: 'row', gap: 8 }}>
+                <View style={{ flex: 1 }}>
+                  <Button label={t('photo.change')} icon="images-outline" variant="secondary" onPress={choosePhoto} />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Button label={t('photo.remove')} icon="trash-outline" variant="secondary" onPress={() => setPhoto(null)} />
+                </View>
+              </View>
+              <Checkbox label={t('photo.consent')} value={consent} onChange={setConsent} />
+              {show(errors.consent) ? <T variant="caption" color={colors.danger}>{errors.consent}</T> : null}
+            </>
+          ) : (
+            <>
+              <Button label={t('photo.add')} icon="image-outline" variant="secondary" onPress={choosePhoto} />
+              <T variant="caption">{t('photo.hint')}</T>
+            </>
+          )}
+        </Card>
+
+        <Card>
           <ChoiceChips<Visibility>
             label={t('editor.visibility')}
             options={(['public', 'members', ...(teamId ? ['team' as const] : [])] as Visibility[]).map((k) => ({ key: k, label: t(`visibility.${k}`) }))}
@@ -128,10 +198,19 @@ function PostForm({ existing }: { existing?: Post }) {
           {!existing ? <T variant="caption">{t('editor.notifyPost')}</T> : null}
         </Card>
 
-        <Button label={save.isPending ? t('common.saving') : existing ? t('editor.save') : t('editor.publish')} icon="send" onPress={onSave} disabled={save.isPending} />
+        <Button
+          label={uploading ? t('photo.uploading') : save.isPending ? t('common.saving') : existing ? t('editor.save') : t('editor.publish')}
+          icon="send"
+          onPress={onSave}
+          disabled={save.isPending || uploading}
+        />
         {tried && !valid ? <T variant="small" color={colors.danger}>{t('editor.fixErrors')}</T> : null}
         {existing ? <Button label={t('editor.delete')} icon="trash-outline" variant="danger" onPress={onDelete} disabled={remove.isPending} /> : null}
       </Screen>
     </KeyboardAvoidingView>
   );
 }
+
+const styles = StyleSheet.create({
+  preview: { width: '100%', aspectRatio: 16 / 9, borderRadius: radius.md },
+});

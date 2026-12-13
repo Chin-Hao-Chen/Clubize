@@ -114,6 +114,8 @@ export class DemoRepository implements ClubRepository {
       body: p.body,
       pinned: p.pinned,
       requiresAck: p.requiresAck,
+      imagePath: null,
+      imageUrl: null,
       publishedAt: new Date(now.getTime() - 3600_000 + p.dayOffset * 86400_000).toISOString(),
     }));
 
@@ -347,7 +349,8 @@ export class DemoRepository implements ClubRepository {
   async createPost(input: PostInput): Promise<string> {
     await this.assertCanWrite(input.teamId);
     const id = this.newId(8);
-    this.posts.push({ ...input, id, clubId: demoClub.id, publishedAt: new Date().toISOString() });
+    const { imageConsent: _consent, ...fields } = input;
+    this.posts.push({ ...fields, id, clubId: demoClub.id, imageUrl: input.imagePath, publishedAt: new Date().toISOString() });
     return tick(id);
   }
 
@@ -355,13 +358,23 @@ export class DemoRepository implements ClubRepository {
     const p = await this.getPost(postId);
     await this.assertCanWrite(p.teamId);
     await this.assertCanWrite(input.teamId);
-    this.posts = this.posts.map((x) => (x.id === postId ? { ...x, ...input } : x));
+    const { imageConsent: _consent, ...fields } = input;
+    this.posts = this.posts.map((x) => (x.id === postId ? { ...x, ...fields, imageUrl: input.imagePath } : x));
   }
 
   async deletePost(postId: string): Promise<void> {
     const p = await this.getPost(postId);
     await this.assertCanWrite(p.teamId);
     this.posts = this.posts.filter((x) => x.id !== postId);
+  }
+
+  /** Demo mode keeps the photo on the device: the local URI is the path. */
+  async uploadPostImage(localUri: string): Promise<{ path: string; url: string }> {
+    return tick({ path: localUri, url: localUri });
+  }
+
+  async removePostImage(): Promise<void> {
+    await tick(undefined);
   }
 
   async listJoinRequests(): Promise<JoinRequest[]> {

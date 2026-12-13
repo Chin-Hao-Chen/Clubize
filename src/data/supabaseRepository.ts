@@ -90,7 +90,24 @@ const toPost = (r: Row): Post => ({
   pinned: r.pinned,
   requiresAck: r.requires_ack,
   publishedAt: r.published_at,
+  imagePath: r.image_path ?? null,
+  imageUrl: null,
 });
+
+const IMAGE_BUCKET = 'post-images';
+/** Signed photo URLs stay valid for a day; lists are refetched long before that. */
+const IMAGE_URL_SECONDS = 24 * 3600;
+
+/** Random v4 UUID for file names. */
+function randomUuid(): string {
+  const bytes = new Uint8Array(16);
+  if (globalThis.crypto?.getRandomValues) globalThis.crypto.getRandomValues(bytes);
+  else for (let i = 0; i < 16; i++) bytes[i] = Math.floor(Math.random() * 256);
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const h = [...bytes].map((b) => b.toString(16).padStart(2, '0')).join('');
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+}
 
 const toBatting = (r: Row): BattingLine | null =>
   r.bat_g > 0 || r.ab > 0
@@ -127,6 +144,8 @@ const postRow = (i: PostInput) => ({
   body: i.body,
   pinned: i.pinned,
   requires_ack: i.requiresAck,
+  image_path: i.imagePath,
+  image_consent: i.imagePath ? i.imageConsent : false,
 });
 
 const toJoinRequest = (r: Row): JoinRequest => ({
@@ -284,11 +303,32 @@ export class SupabaseRepository implements ClubRepository {
       q = q.in('team_id', teams);
     }
     if (opts.limit) q = q.limit(opts.limit);
-    return must(await q).map(toPost);
+    return this.withImageUrls(must(await q).map(toPost));
   }
 
   async getPost(postId: string): Promise<Post> {
-    return toPost(must(await this.db.from('posts').select('*').eq('id', postId).single()));
+    const [post] = await this.withImageUrls([toPost(must(await this.db.from('posts').select('*').eq('id', postId).single()))]);
+    return post;
+  }
+
+  private async withImageUrls(posts: Post[]): Promise<Post[]> {
+    const paths = posts.map((p) => p.imagePath).filter((p): p is string => !!p);
+    if (!paths.length) return posts;
+    const { data } = await this.db.storage.from(IMAGE_BUCKET).createSignedUrls(paths, IMAGE_URL_SECONDS);
+    const urls = new Map((data ?? []).filter((d) => d.signedUrl).map((d) => [d.path, d.signedUrl]));
+    return posts.map((p) => (p.imagePath ? { ...p, imageUrl: urls.get(p.imagePath) ?? null } : p));
+  }
+
+  async uploadPostImage(localUri: string): Promise<{ path: string; url: string }> {
+    const path = `${this.clubId}/${randomUuid()}.jpg`;
+    const body = await (await fetch(localUri)).arrayBuffer();
+    check(await this.db.storage.from(IMAGE_BUCKET).upload(path, body, { contentType: 'image/jpeg', upsert: false }));
+    const signed = must(await this.db.storage.from(IMAGE_BUCKET).createSignedUrl(path, IMAGE_URL_SECONDS));
+    return { path, url: signed.signedUrl };
+  }
+
+  async removePostImage(path: string): Promise<void> {
+    await this.db.storage.from(IMAGE_BUCKET).remove([path]);
   }
 
   async hasRead(postId: string): Promise<boolean> {

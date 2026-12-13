@@ -395,5 +395,16 @@
     "noProject": "Push isn't set up for this build yet. New notifications appear under the bell.",
     "denied": "Notifications are turned off for this app in the phone's settings.",
     "openSettings": "Open settings"
+  },
+  "photo": {
+    "title": "Photo",
+    "add": "Add a photo",
+    "change": "Change",
+    "remove": "Remove",
+    "hint": "Optional. Shrunk before uploading; location data is removed.",
+    "consent": "Everyone recognisable on the photo agreed to it being shown here (for children: their parents).",
+    "consentRequired": "Please confirm that the people on the photo agreed.",
+    "uploading": "Uploading photo…",
+    "uploadFailed": "The photo couldn't be uploaded"
   }
 }

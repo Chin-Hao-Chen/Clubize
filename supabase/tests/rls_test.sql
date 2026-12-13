@@ -303,6 +303,33 @@ select public.register_push_token('ExponentPushToken[bbb]', 'ios');
 select pg_temp.check((select count(*) from public.push_tokens) = 2, 'a shared phone moves to the new user');
 rollback;
 
+-- ── Post photos ─────────────────────────────────────────────────────────────
+\set img '''00000000-0000-4000-8000-000000000001/11111111-1111-4111-8111-111111111111.jpg'''
+\set img_team '''00000000-0000-4000-8000-000000000001/22222222-2222-4222-8222-222222222222.jpg'''
+begin;
+set local role authenticated;
+-- A (U12 coach) uploads two photos and uses them on a public post and a team-only notice
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000aa"}', true);
+insert into storage.objects (bucket_id, name) values ('post-images', :img), ('post-images', :img_team);
+select pg_temp.fails($$insert into storage.objects (bucket_id, name) values ('post-images', '00000000-0000-4000-8000-000000000002/33333333-3333-4333-8333-333333333333.jpg')$$, 'coach cannot upload into another club');
+select pg_temp.fails($$insert into public.posts (club_id, team_id, kind, visibility, title, body, image_path) values ('00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8001-000000000001', 'report', 'public', '{"en":"x"}', '{"en":"x"}', '00000000-0000-4000-8000-000000000001/11111111-1111-4111-8111-111111111111.jpg')$$, 'a photo needs the consent confirmation');
+select pg_temp.fails($$insert into public.posts (club_id, team_id, kind, visibility, title, body, image_path, image_consent) values ('00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8001-000000000001', 'report', 'public', '{"en":"x"}', '{"en":"x"}', '00000000-0000-4000-8000-000000000002/11111111-1111-4111-8111-111111111111.jpg', true)$$, 'a photo must be in the post''s club folder');
+insert into public.posts (club_id, team_id, kind, visibility, title, body, image_path, image_consent)
+values (:club1, :u12, 'report', 'public', '{"en":"Photo report"}', '{"en":"x"}', :img, true),
+       (:club1, :u12, 'notice', 'team', '{"en":"Team photo"}', '{"en":"x"}', :img_team, true);
+-- B: other parent in U12 sees both
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000bb"}', true);
+select pg_temp.check((select count(*) from storage.objects where bucket_id = 'post-images') = 2, 'U12 parent sees both photos');
+select pg_temp.fails($$insert into storage.objects (bucket_id, name) values ('post-images', '00000000-0000-4000-8000-000000000001/44444444-4444-4444-8444-444444444444.jpg')$$, 'parents cannot upload');
+delete from storage.objects where name = '00000000-0000-4000-8000-000000000001/11111111-1111-4111-8111-111111111111.jpg';
+-- C: U18 coach sees only the public one
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000cc"}', true);
+select pg_temp.check((select count(*) from storage.objects where bucket_id = 'post-images') = 1, 'parent could not delete; U18 coach sees only the public photo');
+-- anon sees only the public one
+set local role anon;
+select pg_temp.check((select array_agg(name) from storage.objects) = array[:img], 'anon sees only the public post photo');
+rollback;
+
 -- ── Integrity across clubs (as owner, bypassing RLS) ────────────────────────
 select pg_temp.fails($$insert into public.players (club_id, team_id, first_name, last_name) values ('00000000-0000-4000-8000-000000000002', '00000000-0000-4000-8001-000000000001', 'X', 'Y')$$, 'a player cannot point at another club''s team');
 select pg_temp.fails($$insert into public.attendance (event_id, player_id, club_id) values ('00000000-0000-4000-8903-000000000001', '00000000-0000-4000-8002-000000000001', '00000000-0000-4000-8000-000000000002')$$, 'attendance cannot mix clubs');
