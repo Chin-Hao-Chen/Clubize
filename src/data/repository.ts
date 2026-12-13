@@ -3,6 +3,9 @@ import type {
   ApproveOptions,
   EventInput,
   JoinRequest,
+  JudoGradeRecord,
+  JudoProfile,
+  JudoProgress,
   PostInput,
   AppNotification,
   Attendance,
@@ -79,6 +82,18 @@ export interface ClubRepository {
   removePlayerPhoto(playerId: string): Promise<void>;
   /** The user's own photo; null removes it. */
   setMyAvatar(localUri: string | null): Promise<void>;
+
+  // Judo module. Other sports never call these.
+  /** Progress of every judoka in a group the user may see. */
+  listJudoProgress(teamId: string): Promise<JudoProgress[]>;
+  getJudoProgress(playerId: string): Promise<JudoProgress | null>;
+  /** Grades so far, newest first. */
+  listJudoGrades(playerId: string): Promise<JudoGradeRecord[]>;
+  /** Coaches: record a passed grading. */
+  addJudoGrade(playerId: string, record: JudoGradeRecord): Promise<void>;
+  /** Null when there is none or the user may not see it. */
+  getJudoProfile(playerId: string): Promise<JudoProfile | null>;
+  saveJudoProfile(playerId: string, profile: JudoProfile): Promise<void>;
 
   listNotifications(): Promise<AppNotification[]>;
   markNotificationRead(id: string): Promise<void>;

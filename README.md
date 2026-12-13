@@ -31,7 +31,9 @@ supabase/
   migrations/20261213160000_push_notifications.sql          push tokens, sending via Expo Push Service (pg_net)
   migrations/20261213170000_post_images.sql                 photos on posts (private Storage bucket post-images)
   migrations/20261213180000_profile_photos.sql              player and staff photos, parents' consent (bucket avatars)
-  seed.sql                                      demo club (generated — npm run db:seed)
+  migrations/20261214090000_multi_sport.sql                 sports per club and team; judo belts, grading rules, licences
+  seed.sql                                      demo clubs, baseball and judo (generated — npm run db:seed)
+  dev/demo-judo-club.sql                        adds only the Demo Judo Club to an existing project (generated)
   dev/setup-all.sql                             migrations + seed in one file for the SQL Editor (generated)
   dev/link-demo-user.sql                        makes your account the demo parent/coach (dev only)
   dev/make-club-admin.sql                       makes your account a club admin of the demo club (dev only)
@@ -46,6 +48,16 @@ Set up a new development project (no database password needed):
 
 Later schema changes are new files in `supabase/migrations/` (`supabase db push`, or paste them into the SQL Editor).
 A project set up before the join requests arrived only needs `migrations/20261213120000_join_requests_and_editing.sql` run once in the SQL Editor.
+
+Several sports:
+
+- A club offers one or more sports (`clubs.sports`; the first is the main sport, set when the club is opened). Each team or training group belongs to one sport (`teams.sport`); a new team gets the club's main sport.
+- Everything else is shared: members, schedule, attendance, news, approvals, push. What differs lives in `src/sports/` (event types, team record, opponents, jersey numbers, the player page sections) and in the sport's own tables. Wording follows the club's main sport through i18n context keys: in a judo club `tabs.teams` reads `tabs.teams_judo` (Groups); keys without a `_judo` variant fall back to the plain text.
+- Baseball: batting and pitching stats (`season_stats`, `game_stats`).
+- Judo: belts (`judo_grades`, 6. Kyu white to Dan black), the club's rules per belt (`judo_grade_rules`: minimum age and classes), weight category and Swiss Judo licence (`judo_profiles`, only the judoka, parents and the group's coaches). Classes are counted from coaches' check-ins at trainings since the last grade (`judo_progress`); coaches see who is ready for the grading, parents see how many classes are still missing. Grading exams are an event type.
+- Licence reminders 30 and 7 days before expiry: enable **pg_cron** (Database → Extensions) before running the migration, or afterwards run `select cron.schedule('judo-licence-reminders', '0 7 * * *', 'select public.notify_licence_expiry()');` once.
+- Demo mode has a Baseball / Judo switch on Home. In a Supabase project, `supabase/dev/demo-judo-club.sql` adds the Demo Judo Club; set `EXPO_PUBLIC_CLUB_SLUG=demo-judo` to open it.
+- Adding a sport: add it to `SPORTS` in `src/data/types.ts` and `public.sports`, describe it in `src/sports/index.ts`, add its tables and player sections, and `_<sport>` wording where it differs.
 
 Photos on posts:
 
@@ -104,6 +116,7 @@ src/components/     UI building blocks
 src/data/           types, repository interface, demo + Supabase implementations, React Query hooks
 src/i18n/           i18next setup and en / fr / de / ja strings
 src/lib/            stats (AVG, OBP, ERA…), club-time-zone dates, Supabase client
+src/sports/         per-sport settings and screens (baseball stats, judo belts and licences)
 src/theme/          colours and the light/dark/system provider
 ```
 

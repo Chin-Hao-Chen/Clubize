@@ -4,6 +4,7 @@ import { openTeam } from '@/components/domain';
 import { Badge, Card, Chip, Divider, ErrorView, Loading, Row, Screen, SectionHeader, T } from '@/components/ui';
 import { useClub, useMe, useTeams } from '@/data/queries';
 import { useLang } from '@/i18n/useLang';
+import { sportConfig } from '@/sports';
 
 export default function TeamsScreen() {
   const { t, L } = useLang();
@@ -26,6 +27,7 @@ export default function TeamsScreen() {
         <View style={{ gap: 2 }}>
           {c.foundedYear ? <T variant="small">{t('club.founded', { year: c.foundedYear })}</T> : null}
           {c.homeField ? <T variant="small">{t('club.homeField', { name: c.homeField })}</T> : null}
+          <T variant="small">{c.sports.map((s) => t(`sports.${s}`)).join(' · ')}</T>
         </View>
       </Card>
 
@@ -37,7 +39,11 @@ export default function TeamsScreen() {
             <Row
               left={<Badge text={team.abbr} />}
               title={L(team.name)}
-              subtitle={`${t('team.players', { count: team.playerCount })} · ${t('team.record', { w: team.wins, l: team.losses })}`}
+              subtitle={[
+                t('team.players', { count: team.playerCount }),
+                sportConfig(team.sport).hasTeamRecord ? t('team.record', { w: team.wins, l: team.losses }) : null,
+                c.sports.length > 1 ? t(`sports.${team.sport}`) : null,
+              ].filter(Boolean).join(' · ')}
               right={mine.has(team.id) ? <Chip label={t('team.mine')} tone="ok" /> : undefined}
               onPress={() => openTeam(team.id)}
             />

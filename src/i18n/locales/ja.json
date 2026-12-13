@@ -15,7 +15,8 @@
     "teams": "チーム",
     "schedule": "日程",
     "shop": "ショップ",
-    "me": "マイページ"
+    "me": "マイページ",
+    "teams_judo": "クラス"
   },
   "header": {
     "notifications": "通知",
@@ -37,7 +38,8 @@
     "joinTitle": "クラブの一員ですか？",
     "joinGuest": "ファンとして閲覧中です。スタッフ・保護者・選手はアカウントを作ってクラブに参加を申請できます。",
     "joinFan": "コーチ・保護者・選手の方はクラブに参加を申請してください。",
-    "joinButton": "クラブに参加"
+    "joinButton": "クラブに参加",
+    "noReplyCount_judo_other": "人が未回答"
   },
   "news": {
     "title": "ニュース",
@@ -49,19 +51,23 @@
     "confirmRead": "読みました",
     "readConfirmed": "既読を確認済み",
     "readReceipt": "{{total}} 人中 {{read}} 人が既読",
-    "empty": "ニュースはまだありません。"
+    "empty": "ニュースはまだありません。",
+    "filterMine_judo": "所属クラス"
   },
   "postKind": {
     "news": "ニュース",
     "notice": "お知らせ",
     "report": "試合レポート",
-    "tryout": "体験会"
+    "tryout": "体験会",
+    "report_judo": "大会レポート"
   },
   "club": {
     "overview": "クラブ紹介",
     "founded": "{{year}} 年創立",
     "homeField": "本拠地：{{name}}",
-    "ourTeams": "チーム一覧"
+    "ourTeams": "チーム一覧",
+    "ourTeams_judo": "クラス一覧",
+    "homeField_judo": "道場：{{name}}"
   },
   "team": {
     "players_other": "{{count}} 人",
@@ -70,7 +76,12 @@
     "schedule": "チームの日程",
     "roster": "選手一覧",
     "mine": "マイチーム",
-    "shopSoon": "チームショップは第2期に公開"
+    "shopSoon": "チームショップは第2期に公開",
+    "players_judo_one": "{{count}} 人",
+    "players_judo_other": "{{count}} 人",
+    "schedule_judo": "クラスの日程",
+    "mine_judo": "所属クラス",
+    "shopSoon_judo": "クラブショップはフェーズ2で公開予定"
   },
   "player": {
     "title": "選手",
@@ -84,7 +95,9 @@
     "noStats": "成績はまだ記録されていません。",
     "statsNote": "コーチが試合後に成績を入力すると、ここに自動で反映されます。",
     "privacy": "公開プロフィールには背番号・ポジション・保護者が許可した写真のみ表示されます。誕生日と連絡先はチームのコーチと保護者のみ閲覧できます。",
-    "batsThrows": "{{throws}}投{{bats}}打"
+    "batsThrows": "{{throws}}投{{bats}}打",
+    "title_judo": "選手",
+    "privacy_judo": "クラブのメンバーには名前・クラス・帯・保護者が許可した写真が表示されます。誕生日・ライセンス・連絡先はクラスの指導者と保護者のみ閲覧できます。"
   },
   "positions": {
     "P": "投手",
@@ -129,13 +142,18 @@
     "allTeams": "全チーム",
     "empty": "予定はありません。",
     "upcoming": "今後の予定",
-    "past": "過去の予定"
+    "past": "過去の予定",
+    "myTeams_judo": "所属クラス",
+    "allTeams_judo": "全クラス"
   },
   "eventType": {
     "game": "試合",
     "practice": "練習",
     "camp": "合宿",
-    "event": "イベント"
+    "event": "イベント",
+    "grading": "昇級審査",
+    "game_judo": "大会",
+    "practice_judo": "稽古"
   },
   "event": {
     "title": "予定",
@@ -166,7 +184,8 @@
     "sentMaybe": "未定にしました。当日までに確定してください。",
     "attendance_other": "出欠（{{count}} 人）",
     "checkIn": "出欠確認",
-    "present": "出席"
+    "present": "出席",
+    "attendance_judo_other": "出欠（{{count}} 人）"
   },
   "notifications": {
     "title": "通知",
@@ -232,11 +251,13 @@
     "team": "チームのみ",
     "publicHint": "アカウントのないファンにも表示されます。",
     "membersHint": "承認済みのクラブメンバーに表示されます。",
-    "teamHint": "チームの選手・保護者・コーチに表示されます。"
+    "teamHint": "チームの選手・保護者・コーチに表示されます。",
+    "team_judo": "クラスのみ",
+    "teamHint_judo": "クラスの選手・保護者・指導者に表示されます。"
   },
   "onboarding": {
     "title": "ようこそ",
-    "subtitle": "野球クラブのニュース、日程、チーム。",
+    "subtitle": "スポーツクラブのニュース、日程、チーム。",
     "whoAreYou": "あなたは？",
     "staffHint": "コーチ、チームマネージャー、クラブ役員。クラブ管理者がアカウントを承認します。",
     "parentHint": "お子さんのチームをフォローし、試合や練習の出欠を回答。コーチがアカウントを承認します。",
@@ -276,7 +297,9 @@
     "rejected": "{{club}}は前回の申請を承認しませんでした。新しく申請できます。",
     "guestTitle": "まずアカウントを作成",
     "guestBody": "スタッフ・保護者・選手としてクラブに参加したり、今後ショップで購入したりするにはアカウントが必要です。スタッフ・保護者・選手はクラブが承認します。",
-    "createAccount": "アカウント作成またはログイン"
+    "createAccount": "アカウント作成またはログイン",
+    "team_judo": "所属クラス",
+    "childTeam_judo": "お子さまのクラス"
   },
   "pending": {
     "title": "承認待ち",
@@ -358,7 +381,9 @@
     "endBeforeStart": "開始より後にしてください。",
     "meetAfterStart": "開始より前にしてください。",
     "fixErrors": "赤い項目を修正してください。",
-    "notAllowed": "クラブ管理者とチームのコーチだけが操作できます。"
+    "notAllowed": "クラブ管理者とチームのコーチだけが操作できます。",
+    "team_judo": "クラス",
+    "eventTitlePlaceholder_judo": "例：キッズ稽古"
   },
   "approvals": {
     "title": "参加申請",
@@ -417,6 +442,51 @@
     "shown": "表示中",
     "declined": "保護者が前回の写真を拒否しました",
     "removeTitle": "写真を削除しますか？",
-    "removeBody": "{{name}}の写真が削除されます。"
+    "removeBody": "{{name}}の写真が削除されます。",
+    "coachHint_judo": "18歳未満の選手の写真は、保護者がアプリで同意すると表示されます。"
+  },
+  "sports": {
+    "baseball": "野球",
+    "judo": "柔道"
+  },
+  "judo": {
+    "grade": {
+      "6kyu": "白帯（6級）",
+      "5kyu": "黄帯（5級）",
+      "4kyu": "橙帯（4級）",
+      "3kyu": "緑帯（3級）",
+      "2kyu": "青帯（2級）",
+      "1kyu": "茶帯（1級）",
+      "1dan": "黒帯（初段）",
+      "2dan": "黒帯（二段）",
+      "3dan": "黒帯（三段）",
+      "4dan": "黒帯（四段）",
+      "5dan": "黒帯（五段）"
+    },
+    "belt": "帯",
+    "noGrade": "まだ級なし",
+    "since": "{{date}}から",
+    "next": "次：{{grade}}",
+    "ready": "受審可能",
+    "classesLeft_other": "あと{{count}}回",
+    "classesOf_other": "前回の審査から {{count}}／{{min}} 回",
+    "classesSince_other": "前回の審査から {{count}} 回",
+    "minAge": "{{age}}歳から",
+    "classesHint": "指導者の出席チェックから数えています。各帯の条件はクラブが設定します。",
+    "history": "審査履歴",
+    "addGrade": "合格した審査を記録",
+    "gradePassed": "合格した級",
+    "gradeDate": "日付",
+    "examiner": "審査員（任意）",
+    "licence": "ライセンス",
+    "weight": "階級",
+    "licenceNumber": "ライセンス番号",
+    "validUntil": "有効期限",
+    "expired": "期限切れ",
+    "expiresSoon": "まもなく期限切れ",
+    "valid": "有効",
+    "noLicence": "ライセンスは未登録です。",
+    "licenceHint": "公式大会に必要です。本人・保護者・指導者のみ閲覧できます。期限の30日前と7日前にアプリでお知らせします。",
+    "editLicence": "ライセンスを編集"
   }
 }

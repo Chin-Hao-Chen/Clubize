@@ -3,8 +3,10 @@ import { View } from 'react-native';
 
 import { EventRow, openPlayer } from '@/components/domain';
 import { Avatar, Badge, Card, Divider, Empty, ErrorView, Loading, Row, Screen, SectionHeader, T } from '@/components/ui';
-import { useEvents, usePlayers, useTeam } from '@/data/queries';
+import { useEvents, useJudoProgressList, usePermissions, usePlayers, useTeam } from '@/data/queries';
 import { useLang } from '@/i18n/useLang';
+import { avatarText, sportConfig } from '@/sports';
+import { Belt, progressLabel, useGradeName } from '@/sports/judo/JudoPlayerSections';
 
 export default function TeamScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -13,20 +15,34 @@ export default function TeamScreen() {
   const players = usePlayers(id);
   const from = new Date(new Date().setMinutes(0, 0, 0)).toISOString();
   const events = useEvents({ kind: 'team', teamId: id }, { from, limit: 3 });
+  const isJudo = team.data?.sport === 'judo';
+  const judo = useJudoProgressList(id, isJudo);
+  const perms = usePermissions();
+  const gradeName = useGradeName();
 
   if (team.isLoading) return <Loading />;
   if (team.error) return <ErrorView error={team.error} onRetry={team.refetch} />;
   const tm = team.data!;
+  const sport = sportConfig(tm.sport);
+  const isStaff = perms.canEditTeam(tm.id);
+  const progress = new Map((judo.data ?? []).map((p) => [p.playerId, p]));
+  const subtitleOf = (playerId: string, position: string | null) => {
+    if (!isJudo) return position ? t(`positions.${position}`) : undefined;
+    const p = progress.get(playerId);
+    if (!p) return undefined;
+    const extra = isStaff ? progressLabel(p, t) : '';
+    return [gradeName(p.grade), extra].filter(Boolean).join(' · ');
+  };
 
   return (
-    <Screen onRefresh={() => { players.refetch(); events.refetch(); }}>
+    <Screen onRefresh={() => { players.refetch(); events.refetch(); if (isJudo) judo.refetch(); }}>
       <Stack.Screen options={{ title: L(tm.name) }} />
       <Card>
         <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
           <Badge text={tm.abbr} size={56} />
           <View style={{ flex: 1 }}>
             <T variant="title">{L(tm.name)}</T>
-            <T variant="small">{`${t('team.players', { count: tm.playerCount })} · ${t('team.record', { w: tm.wins, l: tm.losses })}`}</T>
+            <T variant="small">{[t('team.players', { count: tm.playerCount }), sport.hasTeamRecord ? t('team.record', { w: tm.wins, l: tm.losses }) : null].filter(Boolean).join(' · ')}</T>
           </View>
         </View>
         {tm.headCoach ? <T variant="small">{t('team.headCoach', { name: tm.headCoach })}</T> : null}
@@ -43,9 +59,10 @@ export default function TeamScreen() {
           <View key={p.id}>
             {i > 0 ? <Divider /> : null}
             <Row
-              left={<Avatar url={p.photoStatus === 'approved' ? p.photoUrl : null} text={p.jerseyNumber ?? '–'} />}
+              left={<Avatar url={p.photoStatus === 'approved' ? p.photoUrl : null} text={avatarText(tm.sport, p)} />}
               title={`${p.firstName} ${p.lastName}`}
-              subtitle={p.position ? t(`positions.${p.position}`) : undefined}
+              subtitle={subtitleOf(p.id, p.position)}
+              right={isJudo && progress.get(p.id) ? <Belt grade={progress.get(p.id)!.grade} width={28} /> : undefined}
               onPress={() => openPlayer(p.id)}
             />
           </View>

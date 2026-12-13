@@ -4,24 +4,25 @@ import { KeyboardAvoidingView, Platform, View } from 'react-native';
 
 import { ChoiceChips, TextField } from '@/components/form';
 import { Button, Card, ErrorView, Loading, Screen, T } from '@/components/ui';
-import { useDeleteEvent, useEvent, useEventStatus, usePermissions, useSaveEvent, useTeams } from '@/data/queries';
+import { useClub, useDeleteEvent, useEvent, useEventStatus, usePermissions, useSaveEvent, useTeams } from '@/data/queries';
 import type { ClubEvent, EventInput, EventType, Visibility } from '@/data/types';
 import { withLocalized } from '@/i18n';
 import { useLang } from '@/i18n/useLang';
 import { clubDateKey, clubParts, clubWallTimeToIso, parseSwissDate, parseTime, toSwissDate } from '@/lib/dates';
 import { confirmAction, showError } from '@/lib/confirm';
+import { eventTypesFor, sportConfig } from '@/sports';
 import { useTheme } from '@/theme/ThemeProvider';
 
-const TYPES: EventType[] = ['game', 'practice', 'camp', 'event'];
 const CLUB = 'club';
 
-/** Add or change a game, practice, camp or club event. Works on phones and in the browser. */
+/** Add or change a game, practice, camp, grading or club event (the types depend on the sport). Works on phones and in the browser. */
 export default function EditEventScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const event = useEvent(id ?? '');
   const perms = usePermissions();
   const teams = useTeams();
-  if ((id && event.isLoading) || perms.loading || teams.isLoading) return <Loading />;
+  const club = useClub();
+  if ((id && event.isLoading) || perms.loading || teams.isLoading || club.isLoading) return <Loading />;
   if (id && event.error) return <ErrorView error={event.error} onRetry={event.refetch} />;
   return <EventForm key={id ?? 'new'} existing={id ? event.data : undefined} />;
 }
@@ -39,6 +40,7 @@ function EventForm({ existing }: { existing?: ClubEvent }) {
   const save = useSaveEvent();
   const setStatus = useEventStatus();
   const remove = useDeleteEvent();
+  const club = useClub();
 
   const teamOptions = [
     ...(perms.isClubAdmin ? [{ key: CLUB, label: t('event.clubWide') }] : []),
@@ -47,7 +49,7 @@ function EventForm({ existing }: { existing?: ClubEvent }) {
 
   const start = existing ? clubParts(existing.startsAt) : null;
   const [team, setTeam] = useState<string | null>(existing ? existing.teamId ?? CLUB : perms.staffTeamIds[0] ?? (perms.isClubAdmin ? CLUB : null));
-  const [type, setType] = useState<EventType>(existing?.type ?? 'practice');
+  const [pickedType, setType] = useState<EventType>(existing?.type ?? 'practice');
   const [visibility, setVisibility] = useState<Visibility | null>(existing?.visibility ?? null);
   const [title, setTitle] = useState(existing ? L(existing.title) : '');
   const [opponent, setOpponent] = useState(existing?.opponent ?? '');
@@ -63,12 +65,16 @@ function EventForm({ existing }: { existing?: ClubEvent }) {
   const [tried, setTried] = useState(false);
 
   const teamId = team === CLUB ? null : team;
+  const sports = teamId ? [teams.data?.find((x) => x.id === teamId)?.sport ?? 'baseball'] : club.data?.sports ?? ['baseball'];
+  const types = eventTypesFor(sports);
+  const type: EventType = types.includes(pickedType) ? pickedType : 'practice';
+  const hasOpponent = type === 'game' && sports.some((s) => sportConfig(s).hasOpponent);
   const vis = visibility ?? defaultVisibility(type, teamId);
   const dateKey = parseSwissDate(date);
   const startHm = parseTime(startTime);
   const endHm = endTime.trim() ? parseTime(endTime) : null;
   const meetHm = meetTime.trim() ? parseTime(meetTime) : null;
-  const autoTitle = type === 'game' && opponent.trim() ? t('editor.vs', { opponent: opponent.trim() }) : '';
+  const autoTitle = hasOpponent && opponent.trim() ? t('editor.vs', { opponent: opponent.trim() }) : '';
   const finalTitle = title.trim() || autoTitle;
 
   const errors = {
@@ -101,8 +107,8 @@ function EventForm({ existing }: { existing?: ClubEvent }) {
       locationName: locationName.trim() || null,
       locationAddress: address.trim() || null,
       kit: kit.trim() ? withLocalized(existing?.kit, lang, kit.trim()) : null,
-      opponent: type === 'game' ? opponent.trim() || null : null,
-      isHome: type === 'game' && isHome ? isHome === 'home' : null,
+      opponent: hasOpponent ? opponent.trim() || null : null,
+      isHome: hasOpponent && isHome ? isHome === 'home' : null,
     };
     save.mutate(
       { id: existing?.id, input },
@@ -142,8 +148,8 @@ function EventForm({ existing }: { existing?: ClubEvent }) {
         <Card>
           <ChoiceChips label={t('editor.team')} options={teamOptions} value={team} onChange={setTeam} />
           {show(errors.team) ? <T variant="caption" color={colors.danger}>{errors.team}</T> : null}
-          <ChoiceChips label={t('editor.type')} options={TYPES.map((k) => ({ key: k, label: t(`eventType.${k}`) }))} value={type} onChange={setType} />
-          {type === 'game' ? (
+          <ChoiceChips label={t('editor.type')} options={types.map((k) => ({ key: k, label: t(`eventType.${k}`) }))} value={type} onChange={setType} />
+          {hasOpponent ? (
             <>
               <TextField label={t('editor.opponent')} value={opponent} onChangeText={setOpponent} autoCapitalize="words" maxLength={80} />
               <ChoiceChips

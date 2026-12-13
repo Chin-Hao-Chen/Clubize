@@ -11,6 +11,8 @@ import { useJoinRequests, useMe, usePermissions, usePhotoActions, useTeams } fro
 import { LANGS, type Lang } from '@/data/types';
 import { LANGUAGE_NAMES, setLanguage } from '@/i18n';
 import { useLang } from '@/i18n/useLang';
+import { avatarText } from '@/sports';
+import { useClubSport } from '@/sports/SportContext';
 import { showError } from '@/lib/confirm';
 import { pickAvatar } from '@/lib/images';
 import { signOut } from '@/lib/push';
@@ -28,6 +30,7 @@ export default function MeScreen() {
   const requests = useJoinRequests(perms.canApprove);
   const { leaveGuest } = useDataActions();
   const access = me.data?.access;
+  const sport = useClubSport();
 
   const staffTeams = (me.data?.staffTeamIds ?? [])
     .map((id) => teams.data?.find((x) => x.id === id))
@@ -109,7 +112,7 @@ export default function MeScreen() {
             <View key={c.id}>
               {i > 0 ? <Divider /> : null}
               <Row
-                left={<Avatar url={c.photoStatus === 'approved' ? c.photoUrl : null} text={c.jerseyNumber ?? '–'} />}
+                left={<Avatar url={c.photoStatus === 'approved' ? c.photoUrl : null} text={avatarText(sport, c)} />}
                 title={`${c.firstName} ${c.lastName}`}
                 subtitle={L(teams.data?.find((x) => x.id === c.teamId)?.name)}
                 onPress={() => openPlayer(c.id)}

@@ -1,11 +1,11 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Tabs } from 'expo-router/js-tabs';
 import type { ColorValue } from 'react-native';
-import { useTranslation } from 'react-i18next';
 
 import { NotificationBell } from '@/components/domain';
 import type { IconName } from '@/components/ui';
 import { useClub, useMe } from '@/data/queries';
+import { useLang } from '@/i18n/useLang';
 import { useTheme } from '@/theme/ThemeProvider';
 
 const icon = (name: IconName, focusedName: IconName) =>
@@ -15,7 +15,7 @@ const icon = (name: IconName, focusedName: IconName) =>
 
 export default function TabLayout() {
   const { colors } = useTheme();
-  const { t } = useTranslation();
+  const { t } = useLang();
   const club = useClub();
   const me = useMe();
   const signedIn = !!me.data && me.data.access !== 'guest';

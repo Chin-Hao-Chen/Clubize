@@ -15,7 +15,8 @@
     "teams": "Teams",
     "schedule": "Spielplan",
     "shop": "Shop",
-    "me": "Ich"
+    "me": "Ich",
+    "teams_judo": "Gruppen"
   },
   "header": {
     "notifications": "Benachrichtigungen",
@@ -41,7 +42,9 @@
     "joinTitle": "Gehörst du zum Verein?",
     "joinGuest": "Du schaust als Fan rein. Vereinsmitarbeitende, Eltern und Spieler können ein Konto erstellen und um Beitritt bitten.",
     "joinFan": "Trainer, Elternteil oder Spieler? Bitte um Beitritt.",
-    "joinButton": "Dem Verein beitreten"
+    "joinButton": "Dem Verein beitreten",
+    "noReplyCount_judo_one": "Judoka ohne Antwort",
+    "noReplyCount_judo_other": "Judoka ohne Antwort"
   },
   "news": {
     "title": "News",
@@ -53,19 +56,23 @@
     "confirmRead": "Ich habe das gelesen",
     "readConfirmed": "Gelesen bestätigt",
     "readReceipt": "Von {{read}} von {{total}} gelesen",
-    "empty": "Noch keine News."
+    "empty": "Noch keine News.",
+    "filterMine_judo": "Meine Gruppen"
   },
   "postKind": {
     "news": "News",
     "notice": "Mitteilung",
     "report": "Spielbericht",
-    "tryout": "Probetraining"
+    "tryout": "Probetraining",
+    "report_judo": "Wettkampfbericht"
   },
   "club": {
     "overview": "Über den Verein",
     "founded": "Gegründet {{year}}",
     "homeField": "Heimplatz: {{name}}",
-    "ourTeams": "Unsere Teams"
+    "ourTeams": "Unsere Teams",
+    "ourTeams_judo": "Unsere Gruppen",
+    "homeField_judo": "Trainingsort: {{name}}"
   },
   "team": {
     "players_one": "{{count}} Spieler",
@@ -75,7 +82,12 @@
     "schedule": "Team-Spielplan",
     "roster": "Kader",
     "mine": "Mein Team",
-    "shopSoon": "Der Team-Shop kommt in Phase 2"
+    "shopSoon": "Der Team-Shop kommt in Phase 2",
+    "players_judo_one": "{{count}} Judoka",
+    "players_judo_other": "{{count}} Judoka",
+    "schedule_judo": "Termine der Gruppe",
+    "mine_judo": "Meine Gruppe",
+    "shopSoon_judo": "Der Vereinsshop kommt in Phase 2"
   },
   "player": {
     "title": "Spieler",
@@ -89,7 +101,9 @@
     "noStats": "Noch keine Statistiken erfasst.",
     "statsNote": "Die Coaches erfassen die Statistiken nach jedem Spiel; sie erscheinen hier automatisch.",
     "privacy": "Öffentliche Profile zeigen nur Nummer, Position und von den Eltern freigegebene Fotos. Geburtsdatum und Kontaktdaten sehen nur die Coaches und Eltern des Teams.",
-    "batsThrows": "Schlägt {{bats}} / Wirft {{throws}}"
+    "batsThrows": "Schlägt {{bats}} / Wirft {{throws}}",
+    "title_judo": "Judoka",
+    "privacy_judo": "Vereinsmitglieder sehen Name, Gruppe, Gurt und von den Eltern freigegebene Fotos. Geburtsdatum, Lizenz und Kontaktdaten sehen nur die Trainer und Eltern der Gruppe."
   },
   "positions": {
     "P": "Pitcher",
@@ -134,13 +148,18 @@
     "allTeams": "Alle Teams",
     "empty": "Nichts geplant.",
     "upcoming": "Demnächst",
-    "past": "Vergangen"
+    "past": "Vergangen",
+    "myTeams_judo": "Meine Gruppen",
+    "allTeams_judo": "Alle Gruppen"
   },
   "eventType": {
     "game": "Spiel",
     "practice": "Training",
     "camp": "Trainingslager",
-    "event": "Anlass"
+    "event": "Anlass",
+    "grading": "Gurtprüfung",
+    "game_judo": "Wettkampf",
+    "practice_judo": "Training"
   },
   "event": {
     "title": "Termin",
@@ -172,7 +191,9 @@
     "attendance_one": "Anwesenheit ({{count}} Spieler)",
     "attendance_other": "Anwesenheit ({{count}} Spieler)",
     "checkIn": "Einchecken",
-    "present": "Anwesend"
+    "present": "Anwesend",
+    "attendance_judo_one": "Anwesenheit ({{count}} Judoka)",
+    "attendance_judo_other": "Anwesenheit ({{count}} Judoka)"
   },
   "notifications": {
     "title": "Benachrichtigungen",
@@ -238,11 +259,13 @@
     "team": "Nur Team",
     "publicHint": "Auch für Fans ohne Konto sichtbar.",
     "membersHint": "Für bestätigte Mitglieder des Vereins sichtbar.",
-    "teamHint": "Für Spieler, Eltern und Trainer des Teams sichtbar."
+    "teamHint": "Für Spieler, Eltern und Trainer des Teams sichtbar.",
+    "team_judo": "Nur Gruppe",
+    "teamHint_judo": "Für Judoka, Eltern und Trainer der Gruppe sichtbar."
   },
   "onboarding": {
     "title": "Willkommen",
-    "subtitle": "News, Termine und Teams deines Baseballvereins.",
+    "subtitle": "News, Termine und Teams deines Sportvereins.",
     "whoAreYou": "Wer bist du?",
     "staffHint": "Trainer, Teammanager und Vorstand. Die Vereinsadmins bestätigen dein Konto.",
     "parentHint": "Folge dem Team deines Kindes und antworte auf Spiele und Trainings. Ein Trainer bestätigt dein Konto.",
@@ -282,7 +305,9 @@
     "rejected": "{{club}} hat deine letzte Anfrage nicht bestätigt. Du kannst eine neue senden.",
     "guestTitle": "Zuerst ein Konto erstellen",
     "guestBody": "Um als Vereinsmitarbeit, Elternteil oder Spieler beizutreten oder später im Shop einzukaufen, erstelle ein Konto. Der Verein bestätigt Mitarbeitende, Eltern und Spieler.",
-    "createAccount": "Konto erstellen oder anmelden"
+    "createAccount": "Konto erstellen oder anmelden",
+    "team_judo": "Deine Gruppe",
+    "childTeam_judo": "Gruppe deines Kindes"
   },
   "pending": {
     "title": "Warten auf Bestätigung",
@@ -364,7 +389,9 @@
     "endBeforeStart": "Muss nach dem Beginn sein.",
     "meetAfterStart": "Muss vor dem Beginn sein.",
     "fixErrors": "Bitte korrigiere die rot markierten Felder.",
-    "notAllowed": "Nur Vereinsadmins und die Trainer des Teams können das."
+    "notAllowed": "Nur Vereinsadmins und die Trainer des Teams können das.",
+    "team_judo": "Gruppe",
+    "eventTitlePlaceholder_judo": "z. B. Kindertraining"
   },
   "approvals": {
     "title": "Beitrittsanfragen",
@@ -423,6 +450,54 @@
     "shown": "Wird gezeigt",
     "declined": "Ein Elternteil hat das letzte Foto abgelehnt",
     "removeTitle": "Foto entfernen?",
-    "removeBody": "Das Foto von {{name}} wird gelöscht."
+    "removeBody": "Das Foto von {{name}} wird gelöscht.",
+    "coachHint_judo": "Fotos von Judoka unter 18 werden angezeigt, sobald ein Elternteil in der App zustimmt."
+  },
+  "sports": {
+    "baseball": "Baseball",
+    "judo": "Judo"
+  },
+  "judo": {
+    "grade": {
+      "6kyu": "Weisser Gurt (6. Kyu)",
+      "5kyu": "Gelber Gurt (5. Kyu)",
+      "4kyu": "Oranger Gurt (4. Kyu)",
+      "3kyu": "Grüner Gurt (3. Kyu)",
+      "2kyu": "Blauer Gurt (2. Kyu)",
+      "1kyu": "Brauner Gurt (1. Kyu)",
+      "1dan": "Schwarzer Gurt (1. Dan)",
+      "2dan": "Schwarzer Gurt (2. Dan)",
+      "3dan": "Schwarzer Gurt (3. Dan)",
+      "4dan": "Schwarzer Gurt (4. Dan)",
+      "5dan": "Schwarzer Gurt (5. Dan)"
+    },
+    "belt": "Gurt",
+    "noGrade": "Noch keine Prüfung",
+    "since": "Seit {{date}}",
+    "next": "Nächster Gurt: {{grade}}",
+    "ready": "Bereit für die Prüfung",
+    "classesLeft_one": "noch {{count}} Training",
+    "classesLeft_other": "noch {{count}} Trainings",
+    "classesOf_one": "{{count}} von {{min}} Trainings seit der letzten Prüfung",
+    "classesOf_other": "{{count}} von {{min}} Trainings seit der letzten Prüfung",
+    "classesSince_one": "{{count}} Training seit der letzten Prüfung",
+    "classesSince_other": "{{count}} Trainings seit der letzten Prüfung",
+    "minAge": "Ab {{age}} Jahren",
+    "classesHint": "Gezählt aus der Anwesenheitskontrolle der Trainer. Der Verein legt die Regeln für jeden Gurt fest.",
+    "history": "Prüfungen",
+    "addGrade": "Bestandene Prüfung eintragen",
+    "gradePassed": "Erreichter Grad",
+    "gradeDate": "Datum",
+    "examiner": "Prüfer/in (optional)",
+    "licence": "Lizenz",
+    "weight": "Gewichtsklasse",
+    "licenceNumber": "Lizenznummer",
+    "validUntil": "Gültig bis",
+    "expired": "Abgelaufen",
+    "expiresSoon": "Läuft bald ab",
+    "valid": "Gültig",
+    "noLicence": "Noch keine Lizenz erfasst.",
+    "licenceHint": "Für offizielle Wettkämpfe nötig. Nur der/die Judoka, die Eltern und die Trainer sehen diese Angaben. Die App erinnert 30 und 7 Tage vor Ablauf.",
+    "editLicence": "Lizenz bearbeiten"
   }
 }
