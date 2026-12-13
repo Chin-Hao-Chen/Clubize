@@ -1,9 +1,9 @@
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { View } from 'react-native';
 
 import { postTone } from '@/components/domain';
 import { Button, Card, Chip, ErrorView, Loading, Screen, T } from '@/components/ui';
-import { useConfirmRead, usePost, usePostRead, useReadReceipt, useTeams } from '@/data/queries';
+import { useConfirmRead, usePermissions, usePost, usePostRead, useReadReceipt, useTeams } from '@/data/queries';
 import { useLang } from '@/i18n/useLang';
 import { formatFullDate } from '@/lib/dates';
 
@@ -15,6 +15,7 @@ export default function NewsDetailScreen() {
   const receipt = useReadReceipt(post.data?.requiresAck ? id : undefined);
   const confirm = useConfirmRead();
   const teams = useTeams();
+  const perms = usePermissions();
 
   if (post.isLoading) return <Loading />;
   if (post.error) return <ErrorView error={post.error} onRetry={post.refetch} />;
@@ -35,7 +36,7 @@ export default function NewsDetailScreen() {
         <T>{L(p.body)}</T>
       </Card>
 
-      {p.requiresAck ? (
+      {p.requiresAck && perms.isMember ? (
         <Card>
           <Button
             label={done ? t('news.readConfirmed') : t('news.confirmRead')}
@@ -47,6 +48,15 @@ export default function NewsDetailScreen() {
           />
           {receipt.data ? <T variant="small">{t('news.readReceipt', { read: receipt.data.readBy, total: receipt.data.audience })}</T> : null}
         </Card>
+      ) : null}
+
+      {perms.canEditTeam(p.teamId) ? (
+        <Button
+          label={t('editor.editPost')}
+          icon="create-outline"
+          variant="secondary"
+          onPress={() => router.push({ pathname: '/news/edit', params: { id: p.id } })}
+        />
       ) : null}
     </Screen>
   );

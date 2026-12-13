@@ -1,5 +1,9 @@
 import type {
   AbsenceReason,
+  ApproveOptions,
+  EventInput,
+  JoinRequest,
+  PostInput,
   AppNotification,
   Attendance,
   AttendanceSummary,
@@ -48,6 +52,21 @@ export interface ClubRepository {
   confirmRead(postId: string): Promise<void>;
   /** Only staff of the post's team get a value; others get null. */
   getReadReceipt(postId: string): Promise<ReadReceipt | null>;
+
+  /** Club admins: any event; team staff: events of their teams. */
+  createEvent(input: EventInput): Promise<string>;
+  updateEvent(eventId: string, input: EventInput): Promise<void>;
+  setEventStatus(eventId: string, status: 'scheduled' | 'cancelled'): Promise<void>;
+  deleteEvent(eventId: string): Promise<void>;
+
+  createPost(input: PostInput): Promise<string>;
+  updatePost(postId: string, input: PostInput): Promise<void>;
+  deletePost(postId: string): Promise<void>;
+
+  /** Pending requests this user may decide on. */
+  listJoinRequests(): Promise<JoinRequest[]>;
+  approveJoin(requestId: string, options: ApproveOptions): Promise<void>;
+  rejectJoin(requestId: string, note: string | null): Promise<void>;
 
   listNotifications(): Promise<AppNotification[]>;
   markNotificationRead(id: string): Promise<void>;

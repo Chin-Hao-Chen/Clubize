@@ -3,6 +3,7 @@ import {
   demoAttendance,
   demoClub,
   demoEvents,
+  demoJoinRequests,
   demoNoticeReads,
   demoNotifications,
   demoPlayers,
@@ -14,6 +15,10 @@ import {
 import type { ClubRepository, EventScope, PostFilter } from './repository';
 import type {
   AbsenceReason,
+  ApproveOptions,
+  EventInput,
+  JoinRequest,
+  PostInput,
   AppNotification,
   Attendance,
   AttendanceSummary,
@@ -46,9 +51,11 @@ export class DemoRepository implements ClubRepository {
 
   private readonly today: string;
   private readonly season: number;
-  private readonly events: ClubEvent[];
-  private readonly posts: Post[];
-  private readonly players: Player[];
+  private events: ClubEvent[];
+  private posts: Post[];
+  private players: Player[];
+  private joinRequests: JoinRequest[];
+  private nextId = 1;
   private attendance: Attendance[];
   private notifications: AppNotification[];
   private readPosts = new Set<string>();
@@ -80,6 +87,7 @@ export class DemoRepository implements ClubRepository {
         teamId: e.teamId,
         type: e.type,
         status: e.teamScore !== null ? 'final' : 'scheduled',
+        visibility: 'public',
         title: e.title,
         startsAt: clubWallTimeToIso(day, e.start),
         endsAt: clubWallTimeToIso(day, e.end),
@@ -109,6 +117,12 @@ export class DemoRepository implements ClubRepository {
       publishedAt: new Date(now.getTime() - 3600_000 + p.dayOffset * 86400_000).toISOString(),
     }));
 
+    this.joinRequests = demoJoinRequests.map(({ minutesAgo, ...r }) => ({
+      ...r,
+      status: 'pending',
+      createdAt: new Date(now.getTime() - minutesAgo * 60000).toISOString(),
+    }));
+
     this.attendance = demoAttendance.map((a) => ({ ...a, checkedIn: false }));
 
     this.notifications = demoNotifications.map((n) => ({
@@ -129,6 +143,7 @@ export class DemoRepository implements ClubRepository {
   async getMe(): Promise<MyContext> {
     const children = this.players.filter((p) => demoUser.childPlayerIds.includes(p.id));
     return tick({
+      access: 'member',
       userId: demoUser.id,
       displayName: demoUser.displayName,
       children,
@@ -288,6 +303,103 @@ export class DemoRepository implements ClubRepository {
     if (!post.requiresAck || !post.teamId || !me.staffTeamIds.includes(post.teamId)) return null;
     if (postId !== this.reads.postId) return { readBy: 0, audience: 0 };
     return { readBy: this.reads.readBy, audience: this.reads.audience };
+  }
+
+  private newId(group: number): string {
+    // Same shape as the seeded ids, in a range the demo data does not use.
+    return `00000000-0000-4000-80${String(group).padStart(2, '0')}-${String(900000000000 + this.nextId++)}`;
+  }
+
+  /** The demo user may write for their own teams only (they are not a club admin). */
+  private async assertCanWrite(teamId: string | null) {
+    const me = await this.getMe();
+    if (!(me.isClubAdmin || (teamId !== null && me.staffTeamIds.includes(teamId)))) {
+      throw new Error('not allowed');
+    }
+  }
+
+  async createEvent(input: EventInput): Promise<string> {
+    await this.assertCanWrite(input.teamId);
+    const id = this.newId(7);
+    this.events.push({ ...input, id, clubId: demoClub.id, status: 'scheduled', teamScore: null, opponentScore: null });
+    return tick(id);
+  }
+
+  async updateEvent(eventId: string, input: EventInput): Promise<void> {
+    const e = await this.getEvent(eventId);
+    await this.assertCanWrite(e.teamId);
+    await this.assertCanWrite(input.teamId);
+    this.events = this.events.map((x) => (x.id === eventId ? { ...x, ...input } : x));
+  }
+
+  async setEventStatus(eventId: string, status: 'scheduled' | 'cancelled'): Promise<void> {
+    const e = await this.getEvent(eventId);
+    await this.assertCanWrite(e.teamId);
+    this.events = this.events.map((x) => (x.id === eventId ? { ...x, status } : x));
+  }
+
+  async deleteEvent(eventId: string): Promise<void> {
+    const e = await this.getEvent(eventId);
+    await this.assertCanWrite(e.teamId);
+    this.events = this.events.filter((x) => x.id !== eventId);
+  }
+
+  async createPost(input: PostInput): Promise<string> {
+    await this.assertCanWrite(input.teamId);
+    const id = this.newId(8);
+    this.posts.push({ ...input, id, clubId: demoClub.id, publishedAt: new Date().toISOString() });
+    return tick(id);
+  }
+
+  async updatePost(postId: string, input: PostInput): Promise<void> {
+    const p = await this.getPost(postId);
+    await this.assertCanWrite(p.teamId);
+    await this.assertCanWrite(input.teamId);
+    this.posts = this.posts.map((x) => (x.id === postId ? { ...x, ...input } : x));
+  }
+
+  async deletePost(postId: string): Promise<void> {
+    const p = await this.getPost(postId);
+    await this.assertCanWrite(p.teamId);
+    this.posts = this.posts.filter((x) => x.id !== postId);
+  }
+
+  async listJoinRequests(): Promise<JoinRequest[]> {
+    const me = await this.getMe();
+    return tick(
+      this.joinRequests.filter(
+        (r) => r.status === 'pending' && (me.isClubAdmin || (r.role !== 'staff' && r.teamId !== null && me.staffTeamIds.includes(r.teamId))),
+      ),
+    );
+  }
+
+  async approveJoin(requestId: string, o: ApproveOptions): Promise<void> {
+    const r = this.joinRequests.find((x) => x.id === requestId && x.status === 'pending');
+    if (!r) throw new NotFoundError('join request', requestId);
+    if (r.role !== 'staff' && !o.playerId && r.teamId) {
+      this.players.push({
+        id: this.newId(2),
+        clubId: demoClub.id,
+        teamId: r.teamId,
+        firstName: r.role === 'parent' ? r.childFirstName ?? '' : r.fullName.split(' ')[0],
+        lastName: r.role === 'parent' ? r.childLastName ?? '' : r.fullName.split(' ').slice(1).join(' '),
+        jerseyNumber: null,
+        position: null,
+        bats: null,
+        throws: null,
+        joinedYear: this.season,
+        photoUrl: null,
+      });
+    }
+    r.status = 'approved';
+    await tick(undefined);
+  }
+
+  async rejectJoin(requestId: string): Promise<void> {
+    const r = this.joinRequests.find((x) => x.id === requestId && x.status === 'pending');
+    if (!r) throw new NotFoundError('join request', requestId);
+    r.status = 'rejected';
+    await tick(undefined);
   }
 
   async listNotifications(): Promise<AppNotification[]> {

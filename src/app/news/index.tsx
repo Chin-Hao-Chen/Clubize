@@ -1,20 +1,23 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
 import { PostRow } from '@/components/domain';
-import { Card, Divider, Empty, ErrorView, Loading, Screen, Segmented } from '@/components/ui';
-import { usePosts, useTeams } from '@/data/queries';
+import { Button, Card, Divider, Empty, ErrorView, Loading, Screen, Segmented } from '@/components/ui';
+import { usePermissions, usePosts, useTeams } from '@/data/queries';
 import type { PostFilter } from '@/data/repository';
 import { useLang } from '@/i18n/useLang';
 
 export default function NewsListScreen() {
   const { t } = useLang();
+  const perms = usePermissions();
   const [filter, setFilter] = useState<PostFilter>('all');
   const posts = usePosts(filter);
   const teams = useTeams();
 
   return (
     <Screen onRefresh={() => posts.refetch()}>
+      {perms.canCreate ? <Button label={t('editor.newPost')} icon="create-outline" onPress={() => router.push('/news/edit')} /> : null}
       <Segmented
         options={[
           { key: 'all', label: t('news.filterAll') },

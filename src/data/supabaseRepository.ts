@@ -3,6 +3,11 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { ClubRepository, EventScope, PostFilter } from './repository';
 import type {
   AbsenceReason,
+  Access,
+  ApproveOptions,
+  EventInput,
+  JoinRequest,
+  PostInput,
   AppNotification,
   Attendance,
   AttendanceSummary,
@@ -58,6 +63,7 @@ const toEvent = (r: Row): ClubEvent => ({
   teamId: r.team_id,
   type: r.type,
   status: r.status,
+  visibility: r.visibility,
   title: r.title,
   startsAt: r.starts_at,
   endsAt: r.ends_at,
@@ -96,6 +102,52 @@ const toPitching = (r: Row): PitchingLine | null =>
     ? { g: r.pit_g, outs: r.outs, h: r.p_h, r: r.p_r, er: r.er, bb: r.p_bb, so: r.p_so, w: r.w, l: r.l, sv: r.sv }
     : null;
 
+const eventRow = (i: EventInput) => ({
+  team_id: i.teamId,
+  type: i.type,
+  visibility: i.visibility,
+  title: i.title,
+  starts_at: i.startsAt,
+  ends_at: i.endsAt,
+  meet_at: i.meetAt,
+  meet_point: i.meetPoint,
+  location_name: i.locationName,
+  location_address: i.locationAddress,
+  kit: i.kit,
+  opponent: i.opponent,
+  is_home: i.isHome,
+});
+
+const postRow = (i: PostInput) => ({
+  team_id: i.teamId,
+  kind: i.kind,
+  visibility: i.visibility,
+  title: i.title,
+  summary: i.summary,
+  body: i.body,
+  pinned: i.pinned,
+  requires_ack: i.requiresAck,
+});
+
+const toJoinRequest = (r: Row): JoinRequest => ({
+  id: r.id,
+  role: r.role,
+  teamId: r.team_id,
+  fullName: r.full_name,
+  email: r.email,
+  birthDate: r.birth_date,
+  childFirstName: r.child_first_name,
+  childLastName: r.child_last_name,
+  childBirthDate: r.child_birth_date,
+  message: r.message,
+  status: r.status,
+  createdAt: r.created_at,
+});
+
+function check(res: { error: { message: string } | null }) {
+  if (res.error) throw new Error(res.error.message);
+}
+
 /** Reads and writes go straight to Supabase; row level security decides what this user sees. */
 export class SupabaseRepository implements ClubRepository {
   readonly mode = 'supabase' as const;
@@ -103,7 +155,9 @@ export class SupabaseRepository implements ClubRepository {
   constructor(
     private readonly db: SupabaseClient,
     readonly clubId: string,
-    private readonly userId: string,
+    /** null for guests browsing without an account. */
+    private readonly userId: string | null,
+    private readonly access: Access = 'member',
   ) {}
 
   async getClub(): Promise<Club> {
@@ -111,6 +165,9 @@ export class SupabaseRepository implements ClubRepository {
   }
 
   async getMe(): Promise<MyContext> {
+    if (!this.userId) {
+      return { access: 'guest', userId: '', displayName: '', children: [], staffTeamIds: [], memberTeamIds: [], isClubAdmin: false };
+    }
     const [profile, guardianRows, staffRows, ownPlayers, membership] = await Promise.all([
       this.db.from('profiles').select('display_name').eq('id', this.userId).maybeSingle(),
       this.db.from('guardians').select('player:players(*)').eq('user_id', this.userId).eq('club_id', this.clubId),
@@ -120,6 +177,7 @@ export class SupabaseRepository implements ClubRepository {
     ]);
     const children = (guardianRows.data ?? []).map((g: Row) => toPlayer(g.player));
     return {
+      access: this.access,
       userId: this.userId,
       displayName: profile.data?.display_name ?? '',
       children,
@@ -234,6 +292,7 @@ export class SupabaseRepository implements ClubRepository {
   }
 
   async hasRead(postId: string): Promise<boolean> {
+    if (!this.userId) return false;
     const { data } = await this.db.from('post_reads').select('post_id').eq('post_id', postId).eq('user_id', this.userId).maybeSingle();
     return !!data;
   }
@@ -252,7 +311,61 @@ export class SupabaseRepository implements ClubRepository {
     return { readBy: data[0].read_by, audience: data[0].audience };
   }
 
+  async createEvent(input: EventInput): Promise<string> {
+    const { id } = must<Row>(await this.db.from('events').insert({ ...eventRow(input), club_id: this.clubId }).select('id').single());
+    return id;
+  }
+
+  async updateEvent(eventId: string, input: EventInput): Promise<void> {
+    check(await this.db.from('events').update(eventRow(input)).eq('id', eventId));
+  }
+
+  async setEventStatus(eventId: string, status: 'scheduled' | 'cancelled'): Promise<void> {
+    check(await this.db.from('events').update({ status }).eq('id', eventId));
+  }
+
+  async deleteEvent(eventId: string): Promise<void> {
+    check(await this.db.from('events').delete().eq('id', eventId));
+  }
+
+  async createPost(input: PostInput): Promise<string> {
+    const { id } = must<Row>(await this.db.from('posts').insert({ ...postRow(input), club_id: this.clubId }).select('id').single());
+    return id;
+  }
+
+  async updatePost(postId: string, input: PostInput): Promise<void> {
+    check(await this.db.from('posts').update(postRow(input)).eq('id', postId));
+  }
+
+  async deletePost(postId: string): Promise<void> {
+    check(await this.db.from('posts').delete().eq('id', postId));
+  }
+
+  async listJoinRequests(): Promise<JoinRequest[]> {
+    if (!this.userId) return [];
+    const rows = must(
+      await this.db.from('join_requests').select('*').eq('club_id', this.clubId).eq('status', 'pending')
+        .neq('user_id', this.userId).order('created_at'),
+    );
+    return rows.map(toJoinRequest);
+  }
+
+  async approveJoin(requestId: string, o: ApproveOptions): Promise<void> {
+    check(await this.db.rpc('approve_join', {
+      p_request: requestId,
+      p_player: o.playerId ?? null,
+      p_staff_role: o.staffRole ?? 'coach',
+      p_make_admin: o.makeAdmin ?? false,
+      p_team: o.teamId ?? null,
+    }));
+  }
+
+  async rejectJoin(requestId: string, note: string | null): Promise<void> {
+    check(await this.db.rpc('reject_join', { p_request: requestId, p_note: note }));
+  }
+
   async listNotifications(): Promise<AppNotification[]> {
+    if (!this.userId) return [];
     const rows = must(
       await this.db.from('notifications').select('*').eq('club_id', this.clubId).order('created_at', { ascending: false }).limit(100),
     );

@@ -98,6 +98,7 @@ export type ClubEvent = {
   teamId: string | null;
   type: EventType;
   status: EventStatus;
+  visibility: Visibility;
   title: Localized;
   startsAt: string; // ISO timestamp
   endsAt: string | null;
@@ -160,11 +161,19 @@ export type AppNotification = {
   createdAt: string;
   readAt: string | null;
   /** Where tapping the notification goes. */
-  link: { type: 'event' | 'post'; id: string } | null;
+  link: { type: 'event' | 'post' | 'join_request'; id: string } | null;
 };
 
 /** What the signed-in user is to the current club. Drives the role cards on Home. */
+/**
+ * How the user relates to the club: an approved member, a fan with an account,
+ * or a guest browsing without an account. Fans and guests only see public content.
+ */
+export type Access = 'member' | 'fan' | 'guest';
+
 export type MyContext = {
+  access: Access;
+  /** Empty for guests. */
   userId: string;
   displayName: string;
   /** Players this user is a guardian of. */
@@ -174,4 +183,61 @@ export type MyContext = {
   /** Teams of the user's children or of the user as a player. */
   memberTeamIds: string[];
   isClubAdmin: boolean;
+};
+
+export type StaffRole = 'head_coach' | 'coach' | 'team_admin';
+export type JoinRole = 'staff' | 'parent' | 'player';
+export type JoinStatus = 'pending' | 'approved' | 'rejected';
+
+/** A request to join the club, decided by club admins (all) or team coaches (parents and players). */
+export type JoinRequest = {
+  id: string;
+  role: JoinRole;
+  teamId: string | null;
+  fullName: string;
+  email: string | null;
+  birthDate: string | null;
+  childFirstName: string | null;
+  childLastName: string | null;
+  childBirthDate: string | null;
+  message: string | null;
+  status: JoinStatus;
+  createdAt: string;
+};
+
+export type ApproveOptions = {
+  /** Link to this existing player; when empty a new player is added to the team. */
+  playerId?: string | null;
+  staffRole?: StaffRole;
+  makeAdmin?: boolean;
+  /** Club admins can move the request to another team. */
+  teamId?: string | null;
+};
+
+/** Fields a coach or club admin fills in to add or change an event. */
+export type EventInput = {
+  teamId: string | null;
+  type: EventType;
+  visibility: Visibility;
+  title: Localized;
+  startsAt: string;
+  endsAt: string | null;
+  meetAt: string | null;
+  meetPoint: Localized | null;
+  locationName: string | null;
+  locationAddress: string | null;
+  kit: Localized | null;
+  opponent: string | null;
+  isHome: boolean | null;
+};
+
+export type PostInput = {
+  teamId: string | null;
+  kind: PostKind;
+  visibility: Visibility;
+  title: Localized;
+  summary: Localized | null;
+  body: Localized;
+  pinned: boolean;
+  requiresAck: boolean;
 };

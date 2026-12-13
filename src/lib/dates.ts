@@ -96,3 +96,45 @@ export function currentSeason(now: Date = new Date()): number {
   const [y, m] = clubDateKey(now).split('-').map(Number);
   return m <= 2 ? y - 1 : y;
 }
+
+/** Parses a Swiss date as typed (20.12.2026, 20.12.26, 1.3.2027) into YYYY-MM-DD, or null. */
+export function parseSwissDate(text: string): string | null {
+  const m = text.trim().match(/^(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{2}|\d{4})$/);
+  if (!m) return null;
+  const day = Number(m[1]);
+  const month = Number(m[2]);
+  const year = m[3].length === 2 ? 2000 + Number(m[3]) : Number(m[3]);
+  const dt = new Date(Date.UTC(year, month - 1, day));
+  if (dt.getUTCFullYear() !== year || dt.getUTCMonth() !== month - 1 || dt.getUTCDate() !== day) return null;
+  return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+
+/** YYYY-MM-DD → 20.12.2026 (how dates are written in Switzerland). */
+export function toSwissDate(dateKey: string): string {
+  const [y, m, d] = dateKey.split('-');
+  return `${d}.${m}.${y}`;
+}
+
+/** Parses a 24-hour time as typed (9:30, 09.30, 0930, 18) into HH:MM, or null. */
+export function parseTime(text: string): string | null {
+  const m = text.trim().match(/^(\d{1,2})(?:[:.h]?(\d{2}))?$/);
+  if (!m) return null;
+  const hh = Number(m[1]);
+  const mm = m[2] ? Number(m[2]) : 0;
+  if (hh > 23 || mm > 59) return null;
+  return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+}
+
+/** The club-time date (YYYY-MM-DD) and time (HH:MM) of an instant, for editing. */
+export function clubParts(iso: string): { date: string; time: string } {
+  const at = new Date(iso);
+  const time = new Intl.DateTimeFormat('en-GB', { timeZone: CLUB_TIME_ZONE, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(at);
+  return { date: clubDateKey(at), time };
+}
+
+/** Whole years between a birth date and a day (both YYYY-MM-DD). */
+export function ageOn(birthKey: string, dayKey: string): number {
+  const [by, bm, bd] = birthKey.split('-').map(Number);
+  const [y, m, d] = dayKey.split('-').map(Number);
+  return y - by - (m < bm || (m === bm && d < bd) ? 1 : 0);
+}

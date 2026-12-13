@@ -1,11 +1,12 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import Constants from 'expo-constants';
+import { router } from 'expo-router';
 import { Alert, Platform, View } from 'react-native';
 
 import { openPlayer } from '@/components/domain';
 import { Badge, Card, Chip, Divider, Row, Screen, Segmented, SectionHeader, T } from '@/components/ui';
-import { useRepo } from '@/data/DataProvider';
-import { useMe, useTeams } from '@/data/queries';
+import { useDataActions, useRepo } from '@/data/DataProvider';
+import { useJoinRequests, useMe, usePermissions, useTeams } from '@/data/queries';
 import { LANGS, type Lang } from '@/data/types';
 import { LANGUAGE_NAMES, setLanguage } from '@/i18n';
 import { useLang } from '@/i18n/useLang';
@@ -19,6 +20,10 @@ export default function MeScreen() {
   const { t, L, lang } = useLang();
   const me = useMe();
   const teams = useTeams();
+  const perms = usePermissions();
+  const requests = useJoinRequests(perms.canApprove);
+  const { leaveGuest } = useDataActions();
+  const access = me.data?.access;
 
   const staffTeams = (me.data?.staffTeamIds ?? [])
     .map((id) => teams.data?.find((x) => x.id === id))
@@ -57,11 +62,36 @@ export default function MeScreen() {
             <Ionicons name="person" size={28} color={colors.muted} />
           </View>
           <View style={{ flex: 1, gap: 4 }}>
-            <T variant="heading">{me.data?.displayName || '—'}</T>
+            <T variant="heading">{access === 'guest' ? t('me.guest') : me.data?.displayName || '—'}</T>
+            {me.data?.isClubAdmin ? <Chip label={t('me.clubAdmin')} tone="purple" /> : null}
             {staffTeams.length ? <Chip label={t('me.coachOf', { teams: staffTeams.join(', ') })} tone="blue" /> : null}
+            {access === 'fan' ? <Chip label={t('roles.fan')} tone="orange" /> : null}
           </View>
         </View>
       </Card>
+
+      {access === 'guest' ? (
+        <Card>
+          <T variant="small">{t('me.guestBody')}</T>
+          <Row title={t('me.signInOrCreate')} onPress={leaveGuest} left={<Ionicons name="log-in-outline" size={20} color={colors.accentText} />} />
+        </Card>
+      ) : null}
+
+      {access === 'fan' || perms.canApprove ? (
+        <Card>
+          {access === 'fan' ? (
+            <Row title={t('home.joinButton')} subtitle={t('home.joinFan')} onPress={() => router.push('/join')} left={<Ionicons name="person-add-outline" size={20} color={colors.accentText} />} />
+          ) : null}
+          {perms.canApprove ? (
+            <Row
+              title={t('approvals.title')}
+              onPress={() => router.push('/approvals')}
+              left={<Ionicons name="person-add-outline" size={20} color={colors.accentText} />}
+              right={requests.data?.length ? <Chip label={String(requests.data.length)} tone="orange" /> : undefined}
+            />
+          ) : null}
+        </Card>
+      ) : null}
 
       {me.data?.children.length ? (
         <Card>
@@ -109,8 +139,17 @@ export default function MeScreen() {
       </Card>
 
       <Card>
-        <Row title={t('me.notificationSettings')} right={<Chip label={t('common.comingSoon')} />} chevron={false} />
-        <Divider />
+        <Row title={t('privacy.title')} onPress={() => router.push('/privacy')} left={<Ionicons name="shield-checkmark-outline" size={20} color={colors.accentText} />} />
+        {access === 'guest' ? null : (
+          <>
+            <Divider />
+            <Row title={t('me.notificationSettings')} right={<Chip label={t('common.comingSoon')} />} chevron={false} />
+          </>
+        )}
+      </Card>
+
+      {access === 'guest' ? null : (
+      <Card>
         {supabase ? (
           <>
             <Row title={t('me.signOut')} onPress={() => supabase!.auth.signOut()} chevron={false} />
@@ -124,6 +163,7 @@ export default function MeScreen() {
           left={<Ionicons name="trash-outline" size={20} color={colors.danger} />}
         />
       </Card>
+      )}
 
       <T variant="caption" style={{ textAlign: 'center' }}>{t('me.version', { version: Constants.expoConfig?.version ?? '' })}</T>
     </Screen>

@@ -1,6 +1,8 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
+import type { SignUpRole } from '@/data/DataProvider';
 import { useLang } from '@/i18n/useLang';
 import { supabase } from '@/lib/supabase';
 import { radius, space } from '@/theme/palette';
@@ -12,7 +14,7 @@ import { Button, Card, T } from './ui';
  * Supabase Auth sign-in: e-mail + password (also what App Review test accounts use),
  * or a one-time code by e-mail. Apple and Google sign-in come with the store builds.
  */
-export function SignIn() {
+export function SignIn({ role = null, onBack }: { role?: SignUpRole | null; onBack?: () => void } = {}) {
   const { colors } = useTheme();
   const { t } = useLang();
   const [mode, setMode] = useState<'password' | 'code'>('password');
@@ -67,7 +69,14 @@ export function SignIn() {
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={[styles.wrap, { backgroundColor: colors.bg }]}>
       <Card style={{ width: '100%', maxWidth: 420 }}>
-        <T variant="title">{t('auth.title')}</T>
+        {onBack ? (
+          <Pressable onPress={onBack} accessibilityRole="button" hitSlop={8} style={styles.back}>
+            <Ionicons name="chevron-back" size={18} color={colors.accentText} />
+            <T variant="smallStrong" color={colors.accentText}>{t('common.back')}</T>
+          </Pressable>
+        ) : null}
+        <T variant="title">{role ? t('auth.createAs', { role: t(`roles.${role}`) }) : t('auth.title')}</T>
+        {role && role !== 'fan' ? <T variant="small">{t('auth.approvalNote')}</T> : null}
         <T variant="small">
           {mode === 'password' ? t('auth.introPassword') : codeSentTo ? t('auth.sent', { email: codeSentTo }) : t('auth.intro')}
         </T>
@@ -120,8 +129,17 @@ export function SignIn() {
         <View style={{ gap: space.sm }}>
           {mode === 'password' ? (
             <>
-              <Button label={t('auth.signIn')} onPress={signIn} disabled={busy || !emailOk || password.length < 8} />
-              <Button label={t('auth.createAccount')} variant="secondary" onPress={signUp} disabled={busy || !emailOk || password.length < 8} />
+              <Button
+                label={role ? t('auth.createAccount') : t('auth.signIn')}
+                onPress={role ? signUp : signIn}
+                disabled={busy || !emailOk || password.length < 8}
+              />
+              <Button
+                label={role ? t('auth.signIn') : t('auth.createAccount')}
+                variant="secondary"
+                onPress={role ? signIn : signUp}
+                disabled={busy || !emailOk || password.length < 8}
+              />
             </>
           ) : codeSentTo ? (
             <Button label={t('auth.verify')} onPress={verifyCode} disabled={busy || code.trim().length < 6} />
@@ -141,6 +159,7 @@ export function SignIn() {
 }
 
 const styles = StyleSheet.create({
+  back: { flexDirection: 'row', alignItems: 'center', gap: 2, alignSelf: 'flex-start' },
   wrap: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: space.lg },
   input: { minHeight: 48, borderWidth: 1, borderRadius: radius.md, paddingHorizontal: space.md, fontSize: 16 },
 });

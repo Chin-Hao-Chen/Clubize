@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Linking, Platform, Pressable, StyleSheet, Switch, View } from 'react-native';
 
@@ -10,6 +10,7 @@ import {
   useAttendanceSummary,
   useEvent,
   useMe,
+  usePermissions,
   usePlayers,
   useSetCheckIn,
   useSetRsvp,
@@ -36,6 +37,7 @@ export default function EventScreen() {
   const event = useEvent(id);
   const me = useMe();
   const teams = useTeams();
+  const perms = usePermissions();
 
   if (event.isLoading || me.isLoading) return <Loading />;
   if (event.error) return <ErrorView error={event.error} onRetry={event.refetch} />;
@@ -75,6 +77,15 @@ export default function EventScreen() {
       {e.status === 'scheduled'
         ? myPlayers.map((p) => <RsvpCard key={p.id} event={e} player={p} />)
         : null}
+
+      {perms.canEditTeam(e.teamId) ? (
+        <Button
+          label={t('editor.editEvent')}
+          icon="create-outline"
+          variant="secondary"
+          onPress={() => router.push({ pathname: '/event/edit', params: { id: e.id } })}
+        />
+      ) : null}
 
       {isStaff ? <CoachPanel event={e} /> : null}
     </Screen>

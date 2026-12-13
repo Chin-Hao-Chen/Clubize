@@ -271,7 +271,8 @@ const textVariants = StyleSheet.create({
 });
 
 const styles = StyleSheet.create({
-  screen: { padding: space.lg, gap: space.lg, paddingBottom: space.xl * 2 },
+  // On wide browser windows the content stays a readable column.
+  screen: { padding: space.lg, gap: space.lg, paddingBottom: space.xl * 2, width: '100%', maxWidth: 760, alignSelf: 'center' },
   card: { borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, padding: space.lg, gap: space.md },
   pressed: { opacity: 0.6 },
   sectionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },

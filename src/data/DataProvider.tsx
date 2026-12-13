@@ -1,21 +1,59 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { Session } from '@supabase/supabase-js';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 
 import { DemoRepository } from './demoRepository';
 import type { ClubRepository } from './repository';
 import { SupabaseRepository } from './supabaseRepository';
+import type { JoinRole } from './types';
+
+/** A club as listed by my_access(): the user's standing with it. */
+export type ClubAccess = {
+  clubId: string;
+  clubName: string;
+  access: 'member' | 'pending' | 'fan' | 'rejected' | 'none';
+  requestId: string | null;
+  requestRole: JoinRole | null;
+  requestTeam: string | null;
+  decisionNote: string | null;
+};
+
+/** Roles offered on the first screen. Fans may also browse without an account. */
+export type SignUpRole = JoinRole | 'fan';
 
 export type DataState =
   | { status: 'loading' }
-  | { status: 'signedOut' }
-  | { status: 'noClub' }
+  /** Signed out and not browsing: show the role chooser. */
+  | { status: 'welcome' }
+  /** Signed in but not (yet) part of a club: show the join form. */
+  | { status: 'join'; clubs: ClubAccess[]; rejected: ClubAccess | null }
+  /** Join request sent, waiting for the club. */
+  | { status: 'pending'; club: ClubAccess }
   | { status: 'error'; message: string }
   | { status: 'ready'; repo: ClubRepository };
 
+type Actions = {
+  /** Fans: look around without an account. */
+  browseAsGuest: () => void;
+  /** Guests: go back to the first screen to sign in or create an account. */
+  leaveGuest: () => void;
+  /** Re-check the user's standing (after sending, cancelling or being approved). */
+  refresh: () => void;
+  /** The role picked on the first screen, kept until the join form is sent. */
+  intendedRole: SignUpRole | null;
+  setIntendedRole: (role: SignUpRole | null) => void;
+};
+
 const DataContext = createContext<DataState>({ status: 'loading' });
+const ActionsContext = createContext<Actions | null>(null);
+
+const GUEST_KEY = 'clubize.guest';
+const ROLE_KEY = 'clubize.signupRole';
+/** Optional: pin the app to one club (white-label builds). Otherwise the first club is used. */
+const CLUB_SLUG = process.env.EXPO_PUBLIC_CLUB_SLUG;
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 30_000, retry: 1 } },
@@ -35,52 +73,145 @@ function useSupabaseSession(): Session | null | undefined {
   return session;
 }
 
-type ClubLookup = { userId: string; state: DataState };
+/** Chooses which club to open when the user could see several. */
+export function pickClub<T extends { clubId: string }>(rows: T[], slugs: Record<string, string>): T | undefined {
+  if (CLUB_SLUG) {
+    const pinned = rows.find((r) => slugs[r.clubId] === CLUB_SLUG);
+    if (pinned) return pinned;
+  }
+  return rows[0];
+}
+
+/** Turns my_access() rows into what the app should show. */
+export function resolveAccess(
+  rows: ClubAccess[],
+  slugs: Record<string, string>,
+  make: (clubId: string, access: 'member' | 'fan') => ClubRepository,
+): DataState {
+  const by = (a: ClubAccess['access']) => rows.filter((r) => r.access === a);
+  const member = pickClub(by('member'), slugs);
+  if (member) return { status: 'ready', repo: make(member.clubId, 'member') };
+  const pending = pickClub(by('pending'), slugs);
+  if (pending) return { status: 'pending', club: pending };
+  const fan = pickClub(by('fan'), slugs);
+  if (fan) return { status: 'ready', repo: make(fan.clubId, 'fan') };
+  const clubs = CLUB_SLUG ? rows.filter((r) => slugs[r.clubId] === CLUB_SLUG) : rows;
+  return { status: 'join', clubs: clubs.length ? clubs : rows, rejected: by('rejected')[0] ?? null };
+}
+
+type Lookup = { key: string; state: DataState };
 
 /**
- * Chooses the data source: the demo club when no Supabase project is configured,
- * otherwise the signed-in user's first club.
+ * Chooses the data source and the screen to show: the demo club when no Supabase project is
+ * configured; otherwise the role chooser, guest browsing, the join form, the waiting screen,
+ * or the user's club.
  */
 export function DataProvider({ children }: { children: ReactNode }) {
   const session = useSupabaseSession();
   const [demo] = useState(() => (isSupabaseConfigured ? null : new DemoRepository()));
-  const [lookup, setLookup] = useState<ClubLookup | null>(null);
+  const [guest, setGuest] = useState<boolean | undefined>(undefined);
+  const [intendedRole, setRole] = useState<SignUpRole | null>(null);
+  const [version, setVersion] = useState(0);
+  const [lookup, setLookup] = useState<Lookup | null>(null);
   const userId = session?.user.id;
 
   useEffect(() => {
-    if (!supabase || !userId) return;
-    let cancelled = false;
-    supabase.rpc('my_clubs').then(({ data, error }) => {
-      if (cancelled) return;
-      const state: DataState = error
-        ? { status: 'error', message: error.message }
-        : !data?.length
-          ? { status: 'noClub' }
-          : { status: 'ready', repo: new SupabaseRepository(supabase!, data[0].id, userId) };
-      setLookup({ userId, state });
+    AsyncStorage.multiGet([GUEST_KEY, ROLE_KEY]).then(([[, g], [, r]]) => {
+      setGuest(g === '1');
+      setRole((r as SignUpRole | null) ?? null);
     });
+  }, []);
+
+  // What to look up: the signed-in user's standing, or the club a guest browses.
+  const key = userId ? `user:${userId}:${version}` : guest ? `guest:${version}` : null;
+
+  useEffect(() => {
+    if (!supabase || !key) return;
+    const db = supabase;
+    let cancelled = false;
+    const done = (state: DataState) => !cancelled && setLookup({ key, state });
+
+    (async () => {
+      const clubs = await db.from('clubs').select('id, slug, name').eq('status', 'active').order('name');
+      if (clubs.error) return done({ status: 'error', message: clubs.error.message });
+      const slugs = Object.fromEntries(clubs.data.map((c) => [c.id, c.slug]));
+
+      if (!userId) {
+        const club = pickClub(clubs.data.map((c) => ({ ...c, clubId: c.id })), slugs);
+        return done(club ? { status: 'ready', repo: new SupabaseRepository(db, club.id, null, 'guest') } : { status: 'welcome' });
+      }
+
+      const { data, error } = await db.rpc('my_access');
+      if (error) return done({ status: 'error', message: error.message });
+      const rows: ClubAccess[] = (data ?? []).map((r: Record<string, any>) => ({
+        clubId: r.club_id,
+        clubName: r.club_name,
+        access: r.access,
+        requestId: r.request_id,
+        requestRole: r.request_role,
+        requestTeam: r.request_team,
+        decisionNote: r.decision_note,
+      }));
+      done(resolveAccess(rows, slugs, (clubId, access) => new SupabaseRepository(db, clubId, userId, access)));
+    })();
+
     return () => {
       cancelled = true;
     };
-  }, [userId]);
+  }, [key, userId]);
 
   const value = useMemo<DataState>(() => {
     if (demo) return { status: 'ready', repo: demo };
-    if (session === undefined) return { status: 'loading' };
-    if (session === null) return { status: 'signedOut' };
-    if (!lookup || lookup.userId !== session.user.id) return { status: 'loading' };
+    if (session === undefined || guest === undefined) return { status: 'loading' };
+    if (!key) return { status: 'welcome' };
+    if (!lookup || lookup.key !== key) return { status: 'loading' };
     return lookup.state;
-  }, [demo, session, lookup]);
+  }, [demo, session, guest, key, lookup]);
+
+  const setIntendedRole = useCallback((role: SignUpRole | null) => {
+    setRole(role);
+    if (role) AsyncStorage.setItem(ROLE_KEY, role);
+    else AsyncStorage.removeItem(ROLE_KEY);
+  }, []);
+
+  const actions = useMemo<Actions>(
+    () => ({
+      browseAsGuest: () => {
+        AsyncStorage.setItem(GUEST_KEY, '1');
+        setGuest(true);
+      },
+      leaveGuest: () => {
+        AsyncStorage.removeItem(GUEST_KEY);
+        queryClient.clear();
+        setGuest(false);
+      },
+      refresh: () => {
+        queryClient.clear();
+        setVersion((v) => v + 1);
+      },
+      intendedRole,
+      setIntendedRole,
+    }),
+    [intendedRole, setIntendedRole],
+  );
 
   return (
     <QueryClientProvider client={queryClient}>
-      <DataContext.Provider value={value}>{children}</DataContext.Provider>
+      <ActionsContext.Provider value={actions}>
+        <DataContext.Provider value={value}>{children}</DataContext.Provider>
+      </ActionsContext.Provider>
     </QueryClientProvider>
   );
 }
 
 export function useDataState(): DataState {
   return useContext(DataContext);
+}
+
+export function useDataActions(): Actions {
+  const actions = useContext(ActionsContext);
+  if (!actions) throw new Error('useDataActions outside DataProvider');
+  return actions;
 }
 
 /** The repository for screens rendered after the app is ready. */

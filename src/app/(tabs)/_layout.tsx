@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 
 import { NotificationBell } from '@/components/domain';
 import type { IconName } from '@/components/ui';
-import { useClub } from '@/data/queries';
+import { useClub, useMe } from '@/data/queries';
 import { useTheme } from '@/theme/ThemeProvider';
 
 const icon = (name: IconName, focusedName: IconName) =>
@@ -17,6 +17,8 @@ export default function TabLayout() {
   const { colors } = useTheme();
   const { t } = useTranslation();
   const club = useClub();
+  const me = useMe();
+  const signedIn = !!me.data && me.data.access !== 'guest';
 
   return (
     <Tabs
@@ -25,7 +27,7 @@ export default function TabLayout() {
         headerTintColor: colors.onNavy,
         headerTitleStyle: { fontWeight: '700' },
         headerTitleAlign: 'left',
-        headerRight: () => <NotificationBell />,
+        headerRight: () => (signedIn ? <NotificationBell /> : null),
         tabBarActiveTintColor: colors.accentText,
         tabBarInactiveTintColor: colors.muted,
         tabBarStyle: { backgroundColor: colors.card, borderTopColor: colors.line },
