@@ -20,7 +20,7 @@ npx expo start          # press i / a, or scan the QR code with Expo Go
 
 With no Supabase settings the app runs on **Demo Baseball Club**, a fictional club built into the app (`src/data/demo.ts`). The demo user is the parent of Luca Meier (U12) and an assistant coach of U12, so both the parent and the coach cards show on Home.
 
-To use a real Supabase project, copy `.env.example` to `.env` and fill in the URL and publishable (anon) key. Sign-in is by e-mail code; Apple and Google sign-in come with the store builds.
+`.env` points the app at the club's Supabase project (Zurich). To use the demo club instead, clear the two values in `.env` and restart `npx expo start`. Sign-in is by e-mail code; Apple and Google sign-in come with the store builds.
 
 ## Database
 
@@ -28,15 +28,18 @@ To use a real Supabase project, copy `.env.example` to `.env` and fill in the UR
 supabase/
   migrations/20261213000000_phase1_schema.sql   tables, RLS policies, RPCs
   seed.sql                                      demo club (generated — npm run db:seed)
+  dev/setup-all.sql                             migrations + seed in one file for the SQL Editor (generated)
   dev/link-demo-user.sql                        makes your account the demo parent/coach (dev only)
   tests/rls_test.sql                            permission tests
 ```
 
-Set up a project:
+Set up a new development project (no database password needed):
 
-1. Create the Supabase project in **Zurich (eu-central-2)**.
-2. Run the migration (`supabase db push`, or paste it into the SQL editor).
-3. Optional, for a development project: run `seed.sql`, sign in once in the app, then run `dev/link-demo-user.sql` with your e-mail address.
+1. Supabase → **SQL Editor** → paste `supabase/dev/setup-all.sql` (schema + demo club) → Run.
+2. Supabase → **Authentication → Emails → Magic Link** template: add `{{ .Token }}` to the body so the e-mail contains the sign-in code the app asks for.
+3. Sign in once in the app with your e-mail, then in the SQL Editor run `supabase/dev/link-demo-user.sql` with your address in place of `you@example.com`. You are now Luca Meier's parent and a U12 coach in the demo club.
+
+Later schema changes are new files in `supabase/migrations/` (`supabase db push`, or paste them into the SQL Editor).
 
 How clubs stay apart:
 

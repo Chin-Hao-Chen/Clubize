@@ -368,6 +368,12 @@ language sql stable security definer set search_path = '' as $$
   )
 $$;
 
+-- Table privileges for the Data API roles. RLS below decides which rows they reach.
+-- (Spelled out so the migration does not depend on a project's default privileges.)
+grant usage on schema public to anon, authenticated;
+grant select on all tables in schema public to anon;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+
 -- ─────────────────────────────────────────────────────────────────────────────
 -- Row level security
 -- ─────────────────────────────────────────────────────────────────────────────
