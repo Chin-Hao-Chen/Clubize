@@ -13,7 +13,8 @@ insert into auth.users (id, email) values
   ('00000000-0000-4000-8000-0000000000cc', 'coach-u18@example.com'),
   ('00000000-0000-4000-8000-0000000000dd', 'parent-other-club@example.com'),
   ('00000000-0000-4000-8000-0000000000ee', 'outsider@example.com'),
-  ('00000000-0000-4000-8000-0000000000ff', 'club-admin@example.com');
+  ('00000000-0000-4000-8000-0000000000ff', 'club-admin@example.com'),
+  ('00000000-0000-4000-8000-000000000011', 'teen-player@example.com');
 
 insert into public.clubs (id, slug, name, short_name) values
   ('00000000-0000-4000-8000-000000000002', 'other', 'Other Club', 'OC');
@@ -179,6 +180,99 @@ select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000
 insert into public.posts (club_id, title, body) values (:club1, '{"en":"Club news"}', '{"en":"x"}');
 select pg_temp.check((select total = 10 from public.attendance_summary(:u12_game)), 'club admin gets any team summary');
 select pg_temp.check((select count(*) from public.players where club_id <> :club1) = 0, 'club admin cannot see other clubs');
+rollback;
+
+-- ── Join requests: parent (user E) approved by the U12 coach (user A) ──────
+begin;
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000ee"}', true);
+select pg_temp.check((select access from public.my_access() where club_id = :club1) = 'none', 'E starts with no access');
+select pg_temp.fails($$select public.request_join('00000000-0000-4000-8000-000000000001', 'parent', 'Eva Muster', '')$$, 'request needs privacy consent');
+select pg_temp.fails($$select public.request_join('00000000-0000-4000-8000-000000000001', 'parent', 'Eva Muster', '2026-12', null)$$, 'parent request needs a team');
+select public.request_join(:club1, 'parent', 'Eva Muster', '2026-12', :u12, null, 'Mia', 'Muster', '2016-03-01');
+select pg_temp.check((select access from public.my_access() where club_id = :club1) = 'pending', 'E is pending');
+select pg_temp.check((select privacy_version = '2026-12' and display_name = 'Eva Muster' from public.profiles where id = '00000000-0000-4000-8000-0000000000ee'), 'consent and name are recorded');
+select pg_temp.check((select count(*) from public.players) = 0, 'pending E still sees no players');
+select pg_temp.fails($$select public.approve_join((select id from public.join_requests limit 1))$$, 'E cannot approve own request');
+select pg_temp.fails($$insert into public.join_requests (club_id, user_id, role, full_name) values ('00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-0000000000ee', 'staff', 'Sneaky')$$, 'no direct writes to join requests');
+-- B (a U12 parent, not staff) does not see it
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000bb"}', true);
+select pg_temp.check((select count(*) from public.join_requests) = 0, 'B cannot see join requests');
+-- C coaches U18: neither sees nor decides U12 requests
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000cc"}', true);
+select pg_temp.check((select count(*) from public.join_requests) = 0, 'U18 coach cannot see U12 requests');
+-- A coaches U12
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000aa"}', true);
+select pg_temp.check((select count(*) from public.notifications where link_type = 'join_request') = 1, 'U12 coach is notified of the request');
+select pg_temp.fails($$select public.approve_join((select id from public.join_requests where full_name = 'Eva Muster'), null, 'coach', true)$$, 'coach cannot make a club admin');
+select public.approve_join((select id from public.join_requests where full_name = 'Eva Muster'));
+select pg_temp.check((select status = 'approved' and player_id is not null from public.join_requests where full_name = 'Eva Muster'), 'request approved and linked');
+select pg_temp.check((select count(*) from public.players where first_name = 'Mia' and last_name = 'Muster' and team_id = :u12) = 1, 'child added to U12');
+select pg_temp.check((select birth_date = '2016-03-01' from public.player_private p join public.players x on x.id = p.player_id where x.last_name = 'Muster'), 'child birth date kept private');
+select pg_temp.fails($$select public.reject_join((select id from public.join_requests where full_name = 'Eva Muster'))$$, 'decided request cannot be decided again');
+-- E is now in
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000ee"}', true);
+select pg_temp.check((select access from public.my_access() where club_id = :club1) = 'member', 'E is a member after approval');
+select pg_temp.check((select count(*) from public.guardians where user_id = '00000000-0000-4000-8000-0000000000ee') = 1, 'E is guardian of Mia');
+select pg_temp.check((select count(*) from public.notifications where title->>'en' like 'Welcome%') = 1, 'E is told about the approval');
+select pg_temp.fails($$select public.request_join('00000000-0000-4000-8000-000000000001', 'parent', 'Eva', '2026-12', '00000000-0000-4000-8001-000000000001', null, 'A', 'B')$$, 'members cannot request again');
+rollback;
+
+-- ── Join requests: staff only by club admins, players by age ───────────────
+begin;
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000ee"}', true);
+select public.request_join(:club1, 'staff', 'Eva Coach', '2026-12', :u12);
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-000000000011"}', true);
+select pg_temp.fails($$select public.request_join('00000000-0000-4000-8000-000000000001', 'player', 'Tim Jung', '2026-12', '00000000-0000-4000-8001-000000000001', (current_date - interval '12 years')::date)$$, 'under-14 players cannot have their own account');
+select public.request_join(:club1, 'player', 'Tim Teen', '2026-12', :u12, (current_date - interval '15 years')::date);
+select pg_temp.check((select count(*) from public.join_requests) = 1, 'applicant sees only own request');
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000aa"}', true);
+select pg_temp.check((select count(*) from public.join_requests where status = 'pending') = 1, 'coach sees player request but not staff request');
+select pg_temp.fails($$select public.approve_join((select r.id from public.join_requests r where r.role = 'staff'))$$, 'coach cannot approve staff');
+select public.reject_join((select id from public.join_requests where full_name = 'Tim Teen'), 'Please come to a practice first');
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-000000000011"}', true);
+select pg_temp.check((select access = 'rejected' and decision_note like 'Please%' from public.my_access() where club_id = :club1), 'player sees the rejection and note');
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000ff"}', true);
+select pg_temp.check((select count(*) from public.join_requests where status = 'pending') = 1, 'club admin sees staff request');
+select public.approve_join((select id from public.join_requests where full_name = 'Eva Coach'), null, 'head_coach');
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000ee"}', true);
+select pg_temp.check((select role = 'head_coach' from public.team_staff where user_id = '00000000-0000-4000-8000-0000000000ee'), 'approved staff coaches U12');
+insert into public.events (club_id, team_id, type, visibility, title, starts_at)
+values (:club1, :u12, 'practice', 'team', '{"en":"Extra practice"}', now() + interval '3 days');
+rollback;
+
+-- ── Fans ────────────────────────────────────────────────────────────────────
+begin;
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000ee"}', true);
+select public.follow_club(:club1, '2026-12');
+select pg_temp.check((select access from public.my_access() where club_id = :club1) = 'fan', 'E follows as a fan');
+select pg_temp.check((select count(*) from public.players) = 0, 'fans see no roster');
+select pg_temp.check(not exists (select 1 from public.posts where id = :u12_notice), 'fans cannot see team notices');
+rollback;
+
+-- ── Creating and changing the schedule notifies the team ───────────────────
+begin;
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000aa"}', true);
+insert into public.events (id, club_id, team_id, type, visibility, title, starts_at)
+values ('00000000-0000-4000-8003-0000000000f1', :club1, :u12, 'practice', 'team', '{"en":"Extra practice"}', now() + interval '3 days');
+select pg_temp.check((select created_by = '00000000-0000-4000-8000-0000000000aa' from public.events where id = '00000000-0000-4000-8003-0000000000f1'), 'created_by is filled in');
+select pg_temp.check((select count(*) from public.notifications where link_id = '00000000-0000-4000-8003-0000000000f1') = 0, 'the author is not notified');
+select pg_temp.fails($$insert into public.events (club_id, type, title, starts_at) values ('00000000-0000-4000-8000-000000000001', 'event', '{"en":"x"}', now())$$, 'coach cannot add club-wide events');
+update public.events set starts_at = starts_at + interval '1 hour' where id = '00000000-0000-4000-8003-0000000000f1';
+update public.events set status = 'cancelled' where id = '00000000-0000-4000-8003-0000000000f1';
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000bb"}', true);
+select pg_temp.check((select count(*) from public.notifications where link_id = '00000000-0000-4000-8003-0000000000f1') = 3, 'U12 parent gets new, changed and cancelled');
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000cc"}', true);
+select pg_temp.check((select count(*) from public.notifications where link_id = '00000000-0000-4000-8003-0000000000f1') = 0, 'U18 coach is not notified');
+update public.events set title = '{"en":"hijacked"}' where id = '00000000-0000-4000-8003-0000000000f1';
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000ff"}', true);
+select pg_temp.check((select title->>'en' from public.events where id = '00000000-0000-4000-8003-0000000000f1') = 'Extra practice', 'U18 coach cannot edit U12 events');
+insert into public.posts (club_id, kind, visibility, title, body) values (:club1, 'news', 'public', '{"en":"Club party"}', '{"en":"x"}');
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000cc"}', true);
+select pg_temp.check((select count(*) from public.notifications where title->>'en' = 'Club party') = 1, 'club-wide post reaches all members');
 rollback;
 
 -- ── Integrity across clubs (as owner, bypassing RLS) ────────────────────────

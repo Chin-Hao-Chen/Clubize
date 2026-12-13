@@ -120,6 +120,20 @@ export const demoUser = {
   staffTeamIds: [U12],
 };
 
+/** Pending join requests the demo coach (U12) can decide on. */
+export const demoJoinRequests = [
+  {
+    id: uuid(6, 1), role: 'parent' as const, teamId: U12, fullName: 'Sara Brunner', email: 'sara@example.com',
+    birthDate: null, childFirstName: 'Elia', childLastName: 'Brunner', childBirthDate: '2016-05-14',
+    message: 'Elia joined two trial practices.', minutesAgo: 90,
+  },
+  {
+    id: uuid(6, 2), role: 'parent' as const, teamId: U12, fullName: 'Marc Huber', email: 'marc@example.com',
+    birthDate: null, childFirstName: 'Mia', childLastName: 'Huber', childBirthDate: '2015-09-02',
+    message: null, minutesAgo: 300,
+  },
+];
+
 type B = Omit<BattingLine, never>;
 const bat = (g: number, ab: number, r: number, h: number, d: number, t: number, hr: number, rbi: number, bb: number, hbp: number, sf: number, so: number, sb: number): B =>
   ({ g, ab, r, h, doubles: d, triples: t, hr, rbi, bb, hbp, sf, so, sb });

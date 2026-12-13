@@ -8,7 +8,9 @@ import {
   useAttendance,
   useAttendanceSummary,
   useEvents,
+  useJoinRequests,
   useMe,
+  usePermissions,
   usePosts,
   useReadReceipt,
   useTeams,
@@ -41,6 +43,10 @@ export default function HomeScreen() {
   return (
     <Screen onRefresh={refresh}>
       {repo.mode === 'demo' ? <DemoBanner /> : null}
+
+      {me.data && me.data.access !== 'member' ? <JoinCard guest={me.data.access === 'guest'} /> : null}
+
+      <StaffActions />
 
       {me.data?.children.map((child) => (
         <ChildCard key={child.id} child={child} event={nextFor(child.teamId)} />
@@ -142,5 +148,45 @@ function Kpi({ value, label, color }: { value: number | undefined; label: string
       <T variant="title" color={color}>{value ?? '–'}</T>
       <T variant="caption">{label}</T>
     </View>
+  );
+}
+
+/** Coaches and club admins: add to the schedule, post, and decide on join requests. */
+function StaffActions() {
+  const { t } = useLang();
+  const perms = usePermissions();
+  const requests = useJoinRequests(perms.canApprove);
+  if (!perms.canCreate) return null;
+  const pending = requests.data?.length ?? 0;
+  return (
+    <Card>
+      <T variant="heading">{perms.isClubAdmin ? t('home.adminTools') : t('home.coachTools')}</T>
+      <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+        <View style={{ flexGrow: 1, flexBasis: 140 }}>
+          <Button label={t('editor.newEvent')} icon="calendar-outline" variant="secondary" onPress={() => router.push('/event/edit')} />
+        </View>
+        <View style={{ flexGrow: 1, flexBasis: 140 }}>
+          <Button label={t('editor.newPost')} icon="create-outline" variant="secondary" onPress={() => router.push('/news/edit')} />
+        </View>
+      </View>
+      <Button
+        label={pending ? t('home.approvalsPending', { count: pending }) : t('approvals.title')}
+        icon="person-add-outline"
+        variant={pending ? 'primary' : 'secondary'}
+        onPress={() => router.push('/approvals')}
+      />
+    </Card>
+  );
+}
+
+/** Fans and guests see public content; this invites them to join the club. */
+function JoinCard({ guest }: { guest: boolean }) {
+  const { t } = useLang();
+  return (
+    <Card>
+      <T variant="heading">{t('home.joinTitle')}</T>
+      <T variant="small">{guest ? t('home.joinGuest') : t('home.joinFan')}</T>
+      <Button label={t('home.joinButton')} icon="person-add-outline" onPress={() => router.push('/join')} />
+    </Card>
   );
 }

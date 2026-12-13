@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Stack } from 'expo-router';
+import { router, Stack } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { openEvent, openPost } from '@/components/domain';
@@ -29,6 +29,7 @@ export default function NotificationsScreen() {
     if (!n.readAt) mark.mutate(n.id);
     if (n.link?.type === 'event') openEvent(n.link.id);
     if (n.link?.type === 'post') openPost(n.link.id);
+    if (n.link?.type === 'join_request') router.push('/approvals');
   };
 
   if (list.isLoading) return <Loading />;

@@ -4,9 +4,11 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { SignIn } from '@/components/SignIn';
-import { ErrorView, Loading, Screen, T } from '@/components/ui';
-import { DataProvider, useDataState } from '@/data/DataProvider';
+import { JoinForm } from '@/components/onboarding/JoinForm';
+import { Onboarding } from '@/components/onboarding/Onboarding';
+import { Pending } from '@/components/onboarding/Pending';
+import { ErrorView, Loading } from '@/components/ui';
+import { DataProvider, useDataActions, useDataState } from '@/data/DataProvider';
 import { restoreLanguage } from '@/i18n'; // also initialises i18next
 import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
 
@@ -16,21 +18,17 @@ function AppStack() {
   const { colors } = useTheme();
   const { t } = useTranslation();
   const data = useDataState();
+  const { refresh } = useDataActions();
 
   useEffect(() => {
     if (data.status !== 'loading') SplashScreen.hideAsync();
   }, [data.status]);
 
   if (data.status === 'loading') return <Loading />;
-  if (data.status === 'signedOut') return <SignIn />;
-  if (data.status === 'error') return <ErrorView error={data.message} />;
-  if (data.status === 'noClub') {
-    return (
-      <Screen>
-        <T>{t('auth.noClub')}</T>
-      </Screen>
-    );
-  }
+  if (data.status === 'welcome') return <Onboarding />;
+  if (data.status === 'join') return <JoinForm clubs={data.clubs} rejected={data.rejected} />;
+  if (data.status === 'pending') return <Pending club={data.club} />;
+  if (data.status === 'error') return <ErrorView error={data.message} onRetry={refresh} />;
 
   return (
     <>
@@ -50,6 +48,11 @@ function AppStack() {
         <Stack.Screen name="player/[id]" options={{ title: t('player.title') }} />
         <Stack.Screen name="event/[id]" options={{ title: t('event.title') }} />
         <Stack.Screen name="notifications" options={{ title: t('notifications.title') }} />
+        <Stack.Screen name="event/edit" options={{ title: t('editor.eventTitle') }} />
+        <Stack.Screen name="news/edit" options={{ title: t('editor.postTitle') }} />
+        <Stack.Screen name="approvals" options={{ title: t('approvals.title') }} />
+        <Stack.Screen name="join" options={{ title: t('join.title') }} />
+        <Stack.Screen name="privacy" options={{ title: t('privacy.title') }} />
       </Stack>
     </>
   );

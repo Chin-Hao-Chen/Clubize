@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useRepo } from './DataProvider';
 import type { EventScope, PostFilter } from './repository';
-import type { AbsenceReason, RsvpStatus } from './types';
+import type { AbsenceReason, ApproveOptions, EventInput, PostInput, RsvpStatus } from './types';
 
 /** React Query hooks over the repository. Keys start with the club id so clubs never share cache. */
 const useKey = () => useRepo().clubId;
@@ -53,7 +53,7 @@ export function useEvents(scope: EventScope, opts: { from?: string; limit?: numb
 
 export function useEvent(eventId: string) {
   const repo = useRepo();
-  return useQuery({ queryKey: [useKey(), 'event', eventId], queryFn: () => repo.getEvent(eventId) });
+  return useQuery({ queryKey: [useKey(), 'event', eventId], queryFn: () => repo.getEvent(eventId), enabled: !!eventId });
 }
 
 export function useAttendance(eventId: string | undefined) {
@@ -105,7 +105,7 @@ export function usePosts(filter: PostFilter, opts: { limit?: number } = {}) {
 
 export function usePost(postId: string) {
   const repo = useRepo();
-  return useQuery({ queryKey: [useKey(), 'post', postId], queryFn: () => repo.getPost(postId) });
+  return useQuery({ queryKey: [useKey(), 'post', postId], queryFn: () => repo.getPost(postId), enabled: !!postId });
 }
 
 export function usePostRead(postId: string) {
@@ -148,4 +148,97 @@ export function useMarkNotificationRead() {
     mutationFn: (id: string | 'all') => (id === 'all' ? repo.markAllNotificationsRead() : repo.markNotificationRead(id)),
     onSuccess: () => qc.invalidateQueries({ queryKey: [key, 'notifications'] }),
   });
+}
+
+/** Everything that lists events or posts, after a coach or admin changed one. */
+function useInvalidateContent() {
+  const qc = useQueryClient();
+  const key = useKey();
+  return (what: 'event' | 'post', id?: string) => {
+    qc.invalidateQueries({ queryKey: [key, what === 'event' ? 'events' : 'posts'] });
+    if (id) qc.invalidateQueries({ queryKey: [key, what, id] });
+  };
+}
+
+export function useSaveEvent() {
+  const repo = useRepo();
+  const invalidate = useInvalidateContent();
+  return useMutation({
+    mutationFn: (v: { id?: string; input: EventInput }) =>
+      v.id ? repo.updateEvent(v.id, v.input).then(() => v.id!) : repo.createEvent(v.input),
+    onSuccess: (id) => invalidate('event', id),
+  });
+}
+
+export function useEventStatus() {
+  const repo = useRepo();
+  const invalidate = useInvalidateContent();
+  return useMutation({
+    mutationFn: (v: { id: string; status: 'scheduled' | 'cancelled' }) => repo.setEventStatus(v.id, v.status),
+    onSuccess: (_d, v) => invalidate('event', v.id),
+  });
+}
+
+export function useDeleteEvent() {
+  const repo = useRepo();
+  const invalidate = useInvalidateContent();
+  return useMutation({
+    mutationFn: (id: string) => repo.deleteEvent(id),
+    onSuccess: () => invalidate('event'),
+  });
+}
+
+export function useSavePost() {
+  const repo = useRepo();
+  const invalidate = useInvalidateContent();
+  return useMutation({
+    mutationFn: (v: { id?: string; input: PostInput }) =>
+      v.id ? repo.updatePost(v.id, v.input).then(() => v.id!) : repo.createPost(v.input),
+    onSuccess: (id) => invalidate('post', id),
+  });
+}
+
+export function useDeletePost() {
+  const repo = useRepo();
+  const invalidate = useInvalidateContent();
+  return useMutation({
+    mutationFn: (id: string) => repo.deletePost(id),
+    onSuccess: () => invalidate('post'),
+  });
+}
+
+export function useJoinRequests(enabled = true) {
+  const repo = useRepo();
+  return useQuery({ queryKey: [useKey(), 'joinRequests'], queryFn: () => repo.listJoinRequests(), enabled });
+}
+
+export function useDecideJoin() {
+  const repo = useRepo();
+  const qc = useQueryClient();
+  const key = useKey();
+  return useMutation({
+    mutationFn: (v: { id: string; approve: true; options: ApproveOptions } | { id: string; approve: false; note: string | null }) =>
+      v.approve ? repo.approveJoin(v.id, v.options) : repo.rejectJoin(v.id, v.note),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: [key, 'joinRequests'] });
+      qc.invalidateQueries({ queryKey: [key, 'players'] });
+      qc.invalidateQueries({ queryKey: [key, 'teams'] });
+    },
+  });
+}
+
+/** What the signed-in user may create: club admins anything, coaches their teams. */
+export function usePermissions() {
+  const me = useMe();
+  const staffTeamIds = me.data?.staffTeamIds ?? [];
+  const isClubAdmin = !!me.data?.isClubAdmin;
+  return {
+    loading: me.isLoading,
+    isMember: me.data?.access === 'member',
+    isClubAdmin,
+    staffTeamIds,
+    canCreate: isClubAdmin || staffTeamIds.length > 0,
+    canEditTeam: (teamId: string | null) => isClubAdmin || (teamId !== null && staffTeamIds.includes(teamId)),
+    canApprove: isClubAdmin || staffTeamIds.length > 0,
+  };
 }

@@ -1,14 +1,18 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
 import { EventRow } from '@/components/domain';
-import { Card, Divider, Empty, ErrorView, Loading, Screen, Segmented, SectionHeader } from '@/components/ui';
-import { useEvents, useTeams } from '@/data/queries';
+import { Button, Card, Divider, Empty, ErrorView, Loading, Screen, Segmented, SectionHeader } from '@/components/ui';
+import { useEvents, usePermissions, useTeams } from '@/data/queries';
 import { useLang } from '@/i18n/useLang';
 
 export default function ScheduleScreen() {
   const { t } = useLang();
-  const [scope, setScope] = useState<'mine' | 'all'>('mine');
+  const perms = usePermissions();
+  const [picked, setScope] = useState<'mine' | 'all'>('mine');
+  // Fans and guests have no teams of their own: show the whole public schedule.
+  const scope = perms.isMember ? picked : 'all';
   const events = useEvents({ kind: scope });
   const teams = useTeams();
 
@@ -18,14 +22,15 @@ export default function ScheduleScreen() {
 
   return (
     <Screen onRefresh={() => events.refetch()}>
-      <Segmented
+      {perms.canCreate ? <Button label={t('editor.newEvent')} icon="add" onPress={() => router.push('/event/edit')} /> : null}
+      {perms.isMember ? <Segmented
         options={[
           { key: 'mine', label: t('schedule.myTeams') },
           { key: 'all', label: t('schedule.allTeams') },
         ]}
         value={scope}
         onChange={setScope}
-      />
+      /> : null}
       {events.isLoading ? (
         <Loading />
       ) : events.error ? (

@@ -27,9 +27,11 @@ With no Supabase settings the app runs on **Demo Baseball Club**, a fictional cl
 ```
 supabase/
   migrations/20261213000000_phase1_schema.sql   tables, RLS policies, RPCs
+  migrations/20261213120000_join_requests_and_editing.sql   sign-up by role, club approval, fans, notifications
   seed.sql                                      demo club (generated — npm run db:seed)
   dev/setup-all.sql                             migrations + seed in one file for the SQL Editor (generated)
   dev/link-demo-user.sql                        makes your account the demo parent/coach (dev only)
+  dev/make-club-admin.sql                       makes your account a club admin of the demo club (dev only)
   tests/rls_test.sql                            permission tests
 ```
 
@@ -40,6 +42,14 @@ Set up a new development project (no database password needed):
 3. In the app tap **Create account** with your e-mail and a password, then in the SQL Editor run `supabase/dev/link-demo-user.sql` with your address in place of `you@example.com`. You are now Luca Meier's parent and a U12 coach in the demo club.
 
 Later schema changes are new files in `supabase/migrations/` (`supabase db push`, or paste them into the SQL Editor).
+A project set up before the join requests arrived only needs `migrations/20261213120000_join_requests_and_editing.sql` run once in the SQL Editor.
+
+Sign-up and approval (all done by the club, never by platform staff):
+
+- First launch asks: club staff, parent, player or fan. Fans can browse public news, teams and the public schedule without an account.
+- Staff, parents and players create an account and send a join request (`request_join`). Club admins approve everyone; coaches approve parents and players of their own team (`approve_join` / `reject_join`). Approving a parent links or adds the child; approving staff can make them coach of a team or club admin.
+- Club admins add events and posts for the whole club or any team; coaches for their own teams. New events, time/place changes, cancellations and new posts notify the team (database triggers).
+- Swiss data protection (nDSG): data in Zurich, each account records which privacy notice version it accepted, players under the club's minimum age (default 14, `clubs.min_own_account_age`) are signed up by a parent, and join requests ask only what the club needs.
 
 How clubs stay apart:
 
