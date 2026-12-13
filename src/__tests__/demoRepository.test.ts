@@ -4,10 +4,10 @@ const LUCA = '00000000-0000-4000-8002-000000000001';
 const NEXT_GAME = '00000000-0000-4000-8003-000000000003';
 
 describe('DemoRepository', () => {
-  it('knows the demo user as Luca’s parent and U12 coach', async () => {
+  it('knows the demo user as the parent of Luca and Elena, and U12 coach', async () => {
     const repo = new DemoRepository(new Date('2026-12-12T10:00:00Z'));
     const me = await repo.getMe();
-    expect(me.children.map((c) => c.firstName)).toEqual(['Luca']);
+    expect(me.children.map((c) => c.firstName)).toEqual(['Luca', 'Elena']);
     expect(me.staffTeamIds).toHaveLength(1);
   });
 

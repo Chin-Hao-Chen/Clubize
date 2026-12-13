@@ -14,9 +14,10 @@ const uuid = (group: number, n: number) =>
 export const DEMO_JUDO_CLUB_ID = uuid(100, 1);
 
 const KIDS = uuid(101, 1);
+const MIDS = uuid(101, 5);
 const YOUTH = uuid(101, 2);
-const ADULTS = uuid(101, 3);
-const SQUAD = uuid(101, 4);
+const TEAM_B = uuid(101, 3);
+const SQUAD = uuid(101, 4); // Competition Team A
 
 const club: DemoDataset['club'] = {
   id: DEMO_JUDO_CLUB_ID,
@@ -28,61 +29,91 @@ const club: DemoDataset['club'] = {
   homeField: 'Demo Dojo',
   sports: ['judo'],
   description: {
-    en: 'A fictional club used to demonstrate Clubize for judo. Kids, youth, adults and a competition squad train at the Demo Dojo.',
-    fr: 'Un club fictif pour présenter Clubize pour le judo. Enfants, jeunes, adultes et un groupe compétition s’entraînent au Demo Dojo.',
-    de: 'Ein fiktiver Verein zur Vorführung von Clubize für Judo. Kinder, Jugendliche, Erwachsene und ein Wettkampfkader trainieren im Demo Dojo.',
-    ja: 'Clubize の柔道向けデモ用の架空クラブです。キッズ、ユース、一般、選手クラスが Demo Dojo で稽古しています。',
+    en: 'A fictional club used to demonstrate Clubize for judo. Thirty children in three age groups and two adult competition teams train at the Demo Dojo.',
+    fr: 'Un club fictif pour présenter Clubize pour le judo. Trente enfants en trois groupes d’âge et deux équipes de compétition adultes s’entraînent au Demo Dojo.',
+    de: 'Ein fiktiver Verein zur Vorführung von Clubize für Judo. Dreissig Kinder in drei Altersgruppen und zwei Wettkampfteams der Erwachsenen trainieren im Demo Dojo.',
+    ja: 'Clubize の柔道向けデモ用の架空クラブです。3つの年齢別クラスの子ども30人と、大人の競技チーム2つが Demo Dojo で稽古しています。',
   },
 };
 
 const teams: DemoDataset['teams'] = [
-  { id: KIDS, sport: 'judo', abbr: 'K', name: { en: 'Kids (6–9)', fr: 'Enfants (6–9)', de: 'Kinder (6–9)', ja: 'キッズ（6〜9歳）' }, ageGroup: '6–9', level: 'youth', headCoach: 'Sandra Wenger', wins: 0, losses: 0, sort: 1 },
-  { id: YOUTH, sport: 'judo', abbr: 'J', name: { en: 'Youth (10–14)', fr: 'Jeunes (10–14)', de: 'Jugend (10–14)', ja: 'ユース（10〜14歳）' }, ageGroup: '10–14', level: 'youth', headCoach: 'Patrick Zbinden', wins: 0, losses: 0, sort: 2 },
-  { id: ADULTS, sport: 'judo', abbr: 'A', name: { en: 'Adults', fr: 'Adultes', de: 'Erwachsene', ja: '一般' }, ageGroup: null, level: 'recreational', headCoach: 'Patrick Zbinden', wins: 0, losses: 0, sort: 3 },
-  { id: SQUAD, sport: 'judo', abbr: 'C', name: { en: 'Competition squad', fr: 'Groupe compétition', de: 'Wettkampfkader', ja: '選手クラス' }, ageGroup: null, level: 'competitive', headCoach: 'Sandra Wenger', wins: 0, losses: 0, sort: 4 },
+  { id: KIDS, sport: 'judo', abbr: 'K', name: { en: 'Kids (6–8)', fr: 'Enfants (6–8)', de: 'Kinder (6–8)', ja: 'キッズ（6〜8歳）' }, ageGroup: '6–8', level: 'youth', headCoach: 'Sandra Wenger', wins: 0, losses: 0, sort: 1 },
+  { id: MIDS, sport: 'judo', abbr: 'M', name: { en: 'Kids (9–11)', fr: 'Enfants (9–11)', de: 'Kinder (9–11)', ja: 'キッズ（9〜11歳）' }, ageGroup: '9–11', level: 'youth', headCoach: 'Sandra Wenger', wins: 0, losses: 0, sort: 2 },
+  { id: YOUTH, sport: 'judo', abbr: 'J', name: { en: 'Youth (12–15)', fr: 'Jeunes (12–15)', de: 'Jugend (12–15)', ja: 'ユース（12〜15歳）' }, ageGroup: '12–15', level: 'youth', headCoach: 'Patrick Zbinden', wins: 0, losses: 0, sort: 3 },
+  { id: SQUAD, sport: 'judo', abbr: 'A', name: { en: 'Competition Team A', fr: 'Équipe compétition A', de: 'Wettkampfteam A', ja: '競技チームA' }, ageGroup: null, level: 'competitive', headCoach: 'Sandra Wenger', wins: 0, losses: 0, sort: 4 },
+  { id: TEAM_B, sport: 'judo', abbr: 'B', name: { en: 'Competition Team B', fr: 'Équipe compétition B', de: 'Wettkampfteam B', ja: '競技チームB' }, ageGroup: null, level: 'competitive', headCoach: 'Patrick Zbinden', wins: 0, losses: 0, sort: 5 },
 ];
 
-const j = (n: number, teamId: string, firstName: string, lastName: string, age: number, joinedYearOffset: number): DemoPlayer => ({
-  id: uuid(102, n), teamId, firstName, lastName, jerseyNumber: null, position: null, bats: null, throws: null, joinedYearOffset, age,
-});
-
-const players: DemoPlayer[] = [
-  j(1, KIDS, 'Lena', 'Zimmermann', 8, 1),
-  j(2, KIDS, 'Tim', 'Steiner', 7, 0),
-  j(3, KIDS, 'Aiko', 'Nakamura', 9, 2),
-  j(4, KIDS, 'Luis', 'Frey', 8, 1),
-  j(5, KIDS, 'Elin', 'Moser', 6, 0),
-  j(6, KIDS, 'Noé', 'Perret', 9, 2),
-  j(11, YOUTH, 'Jan', 'Kunz', 12, 4),
-  j(12, YOUTH, 'Sofia', 'Marti', 13, 5),
-  j(13, YOUTH, 'Robin', 'Hofer', 11, 3),
-  j(14, YOUTH, 'Lara', 'Bühler', 14, 6),
-  j(21, ADULTS, 'Thomas', 'Egli', 34, 9),
-  j(22, ADULTS, 'Céline', 'Roux', 28, 4),
-  j(23, ADULTS, 'Daniel', 'Suter', 45, 20),
-  j(31, SQUAD, 'Nils', 'Ammann', 16, 8),
-  j(32, SQUAD, 'Mara', 'Lehmann', 17, 9),
-  j(33, SQUAD, 'Kai', 'Vogel', 19, 11),
+/**
+ * Every judoka: number, group, name, age, grades passed ([grade, days ago]), and classes
+ * attended since the last grade. 30 children in three age groups, two adult competition teams.
+ */
+type Row = [number, string, string, string, number, [JudoGrade, number][], number];
+const rows: Row[] = [
+  // Kids (6–8)
+  [1, KIDS, 'Lena', 'Zimmermann', 8, [['6kyu', 200]], 27],
+  [2, KIDS, 'Tim', 'Steiner', 7, [], 14],
+  [4, KIDS, 'Luis', 'Frey', 8, [['6kyu', 120]], 18],
+  [5, KIDS, 'Elin', 'Moser', 6, [], 9],
+  [7, KIDS, 'Mila', 'Graf', 6, [], 22],
+  [8, KIDS, 'Jonah', 'Bieri', 7, [['6kyu', 90]], 12],
+  [9, KIDS, 'Lou', 'Chevalier', 7, [], 20],
+  [10, KIDS, 'Emil', 'Kaufmann', 8, [['6kyu', 260]], 31],
+  [11, KIDS, 'Nora', 'Wirth', 6, [], 5],
+  [12, KIDS, 'Paul', 'Studer', 8, [['6kyu', 330]], 26],
+  // Kids (9–11)
+  [3, MIDS, 'Aiko', 'Nakamura', 9, [['6kyu', 600], ['5kyu', 250]], 42],
+  [6, MIDS, 'Noé', 'Perret', 9, [['6kyu', 480], ['5kyu', 100]], 25],
+  [13, MIDS, 'Robin', 'Hofer', 11, [['6kyu', 640], ['5kyu', 270]], 41],
+  [14, MIDS, 'Mara', 'Schmid', 10, [['6kyu', 700], ['5kyu', 220]], 38],
+  [15, MIDS, 'Leo', 'Gasser', 11, [['5kyu', 500], ['4kyu', 120]], 15],
+  [16, MIDS, 'Ella', 'Rüegg', 10, [['6kyu', 230]], 33],
+  [17, MIDS, 'Timo', 'Lang', 9, [], 25],
+  [18, MIDS, 'Alina', 'Berger', 11, [['5kyu', 210]], 30],
+  [19, MIDS, 'Diego', 'Costa', 10, [['6kyu', 210]], 19],
+  [20, MIDS, 'Yara', 'Haas', 9, [['6kyu', 150]], 16],
+  // Youth (12–15)
+  [21, YOUTH, 'Jan', 'Kunz', 12, [['5kyu', 700], ['4kyu', 260]], 35],
+  [22, YOUTH, 'Sofia', 'Marti', 13, [['4kyu', 640], ['3kyu', 230]], 52],
+  [23, YOUTH, 'Lara', 'Bühler', 14, [['3kyu', 150]], 20],
+  [24, YOUTH, 'Matteo', 'Bassi', 15, [['3kyu', 500], ['2kyu', 230]], 48],
+  [25, YOUTH, 'Lia', 'Zürcher', 12, [['4kyu', 220]], 51],
+  [26, YOUTH, 'Fynn', 'Bucher', 13, [['5kyu', 230]], 44],
+  [27, YOUTH, 'Elif', 'Yilmaz', 14, [['4kyu', 230]], 47],
+  [28, YOUTH, 'Joel', 'Arnold', 15, [['2kyu', 200]], 40],
+  [29, YOUTH, 'Zoe', 'Imboden', 12, [['5kyu', 230]], 28],
+  [30, YOUTH, 'Ruben', 'Pereira', 13, [['4kyu', 180]], 30],
+  // Competition Team A (adults)
+  [31, SQUAD, 'Nils', 'Ammann', 19, [['1kyu', 200]], 30],
+  [32, SQUAD, 'Mara', 'Lehmann', 21, [['1kyu', 900], ['1dan', 220]], 28],
+  [33, SQUAD, 'Kai', 'Vogel', 23, [['1dan', 600], ['2dan', 180]], 24],
+  [34, SQUAD, 'Jasmin', 'Huber', 20, [['1kyu', 150]], 22],
+  [35, SQUAD, 'Lukas', 'Brand', 25, [['1dan', 220]], 30],
+  [36, SQUAD, 'Céline', 'Roux', 28, [['2kyu', 400], ['1kyu', 100]], 12],
+  [37, SQUAD, 'Ivan', 'Novak', 22, [['1kyu', 230]], 29],
+  [38, SQUAD, 'Sina', 'Furrer', 24, [['1dan', 230]], 26],
+  // Competition Team B (adults)
+  [41, TEAM_B, 'Thomas', 'Egli', 34, [['1kyu', 230]], 27],
+  [42, TEAM_B, 'Daniel', 'Suter', 45, [['1dan', 3000], ['2dan', 1200]], 25],
+  [43, TEAM_B, 'Marco', 'Bühlmann', 29, [['2kyu', 200]], 18],
+  [44, TEAM_B, 'Anja', 'Rohner', 31, [['1kyu', 230]], 30],
+  [45, TEAM_B, 'Samuel', 'Tschopp', 27, [['2kyu', 120]], 11],
+  [46, TEAM_B, 'Petra', 'Imhof', 38, [['1dan', 900]], 29],
+  [47, TEAM_B, 'Kenta', 'Mori', 33, [['2dan', 2000], ['3dan', 700]], 30],
+  [48, TEAM_B, 'Remo', 'Bianchi', 26, [['1kyu', 90]], 10],
 ];
+
+const players: DemoPlayer[] = rows.map(([n, teamId, firstName, lastName, age]) => ({
+  id: uuid(102, n), teamId, firstName, lastName, jerseyNumber: null, position: null, bats: null, throws: null,
+  joinedYearOffset: Math.min(age - 5, 3 + (n % 7)), age,
+}));
 const P = (n: number) => uuid(102, n);
 
-/** Grades: the newest one is the judoka's current belt. Beginners have none yet. */
-const g = (n: number, grade: JudoGrade, daysAgo: number, examiner: string | null = 'Sandra Wenger') => ({ playerId: P(n), grade, daysAgo, examiner });
+const examinerOf = (teamId: string) => (teamId === KIDS || teamId === MIDS || teamId === SQUAD ? 'Sandra Wenger' : 'Patrick Zbinden');
 const judo: DemoJudo = {
-  grades: [
-    g(1, '6kyu', 200),
-    g(3, '6kyu', 600), g(3, '5kyu', 250),
-    g(4, '6kyu', 120),
-    g(6, '6kyu', 480), g(6, '5kyu', 100),
-    g(11, '5kyu', 700, 'Patrick Zbinden'), g(11, '4kyu', 260, 'Patrick Zbinden'),
-    g(12, '4kyu', 640, 'Patrick Zbinden'), g(12, '3kyu', 230, 'Patrick Zbinden'),
-    g(13, '5kyu', 270, 'Patrick Zbinden'),
-    g(14, '3kyu', 150, 'Patrick Zbinden'),
-    g(21, '1kyu', 400, 'Patrick Zbinden'),
-    g(22, '2kyu', 300, 'Patrick Zbinden'),
-    g(23, '1dan', 3000, null), g(23, '2dan', 1200, null),
-    g(31, '1kyu', 200), g(32, '1kyu', 320), g(33, '1dan', 180, null),
-  ],
+  grades: rows.flatMap(([n, teamId, , , , grades]) =>
+    grades.map(([grade, daysAgo]) => ({ playerId: P(n), grade, daysAgo, examiner: daysAgo > 1000 ? null : examinerOf(teamId) })),
+  ),
   // Example rules in the style of Swiss clubs (yellow belt from 8 years and 30 classes). Each club sets its own.
   rules: [
     { grade: '6kyu', minAge: 6, minSessions: 20 },
@@ -94,10 +125,14 @@ const judo: DemoJudo = {
     { grade: '1dan', minAge: 15, minSessions: 100 },
   ],
   profiles: [
-    { playerId: P(31), weightCategory: '-73 kg', licenceNumber: 'SJV-DEMO-3101', licenceExpiresInDays: 21 },
-    { playerId: P(32), weightCategory: '-57 kg', licenceNumber: 'SJV-DEMO-3102', licenceExpiresInDays: 200 },
-    { playerId: P(33), weightCategory: '-81 kg', licenceNumber: 'SJV-DEMO-3103', licenceExpiresInDays: -5 },
-    { playerId: P(12), weightCategory: '-48 kg', licenceNumber: 'SJV-DEMO-1202', licenceExpiresInDays: 150 },
+    // Competition teams need a valid Swiss Judo licence; one runs out soon, one has expired.
+    ...rows.filter(([, teamId]) => teamId === SQUAD || teamId === TEAM_B).map(([n, , , , age]) => ({
+      playerId: P(n),
+      weightCategory: ['-60 kg', '-66 kg', '-73 kg', '-81 kg', '-57 kg', '-63 kg', '-70 kg', '-90 kg'][n % 8],
+      licenceNumber: `SJV-DEMO-${String(n).padStart(4, '0')}`,
+      licenceExpiresInDays: n === 31 ? 21 : n === 33 ? -5 : 60 + ((n * 37 + age) % 280),
+    })),
+    { playerId: P(22), weightCategory: '-48 kg', licenceNumber: 'SJV-DEMO-0022', licenceExpiresInDays: 150 },
     { playerId: P(1), weightCategory: '-28 kg', licenceNumber: null, licenceExpiresInDays: null },
   ],
 };
@@ -108,12 +143,16 @@ const blank = { meetPoint: null, locationAddress: null, kit: null, opponent: nul
 
 // Past classes: Kids and Youth train twice a week. Classes attended count towards the next belt.
 const kidsTitle = T('Kids training', 'Entraînement enfants', 'Kindertraining', 'キッズ稽古');
+const midsTitle = T('Kids training (9–11)', 'Entraînement enfants (9–11)', 'Kindertraining (9–11)', 'キッズ稽古（9〜11歳）');
 const youthTitle = T('Youth training', 'Entraînement jeunes', 'Jugendtraining', 'ユース稽古');
+const randoriTitle = T('Randori training', 'Entraînement randori', 'Randori-Training', '乱取り稽古');
 const pastEvents: DemoEvent[] = [];
 for (let w = 1; w <= 34; w++) {
   for (const [k, back] of [[0, 7 * w - 3], [1, 7 * w]] as const) {
     pastEvents.push({ id: uuid(103, w * 10 + k), teamId: KIDS, type: 'practice', dayOffset: -back, start: '17:00', end: '18:00', meet: null, title: kidsTitle, locationName: DOJO, ...blank });
+    pastEvents.push({ id: uuid(109, w * 10 + k), teamId: MIDS, type: 'practice', dayOffset: -back, start: '18:00', end: '19:15', meet: null, title: midsTitle, locationName: DOJO, ...blank });
     pastEvents.push({ id: uuid(104, w * 10 + k), teamId: YOUTH, type: 'practice', dayOffset: -back, start: '18:15', end: '19:45', meet: null, title: youthTitle, locationName: DOJO, ...blank });
+    pastEvents.push({ id: uuid(110, w * 10 + k), teamId: k === 0 ? SQUAD : TEAM_B, type: 'practice', dayOffset: -back, start: '19:45', end: '21:30', meet: null, title: randoriTitle, locationName: DOJO, ...blank });
   }
 }
 
@@ -122,7 +161,14 @@ const upcoming: DemoEvent[] = [
   { id: uuid(105, 1), teamId: KIDS, type: 'practice', dayOffset: 1, start: '17:00', end: '18:00', meet: '16:45', title: kidsTitle, locationName: DOJO, ...blank, kit: giKit },
   { id: uuid(105, 2), teamId: KIDS, type: 'practice', dayOffset: 4, start: '17:00', end: '18:00', meet: '16:45', title: kidsTitle, locationName: DOJO, ...blank, kit: giKit },
   { id: uuid(105, 3), teamId: YOUTH, type: 'practice', dayOffset: 1, start: '18:15', end: '19:45', meet: null, title: youthTitle, locationName: DOJO, ...blank, kit: giKit },
-  { id: uuid(105, 4), teamId: SQUAD, type: 'practice', dayOffset: 2, start: '19:00', end: '21:00', meet: null, title: T('Randori training', 'Entraînement randori', 'Randori-Training', '乱取り稽古'), locationName: DOJO, ...blank },
+  { id: uuid(105, 4), teamId: SQUAD, type: 'practice', dayOffset: 2, start: '19:45', end: '21:30', meet: null, title: randoriTitle, locationName: DOJO, ...blank },
+  { id: uuid(105, 9), teamId: MIDS, type: 'practice', dayOffset: 2, start: '18:00', end: '19:15', meet: '17:45', title: midsTitle, locationName: DOJO, ...blank, kit: giKit },
+  { id: uuid(105, 10), teamId: TEAM_B, type: 'practice', dayOffset: 3, start: '19:45', end: '21:30', meet: null, title: randoriTitle, locationName: DOJO, ...blank },
+  { id: uuid(105, 11), teamId: TEAM_B, type: 'game', dayOffset: 16, start: '10:00', end: '16:00', meet: '09:00',
+    title: T('Team league, round 3', 'Championnat par équipes, 3e tour', 'Mannschaftsmeisterschaft, 3. Runde', '団体リーグ第3戦'),
+    meetPoint: T('In front of the dojo', 'Devant le dojo', 'Vor dem Dojo', '道場前'), locationName: 'Riverside Sports Centre', locationAddress: null,
+    kit: T('Judogi white and blue, licence', 'Judogi blanc et bleu, licence', 'Judogi weiss und blau, Lizenz', '白と青の柔道着、ライセンス'),
+    opponent: null, isHome: null, teamScore: null, opponentScore: null },
   { id: uuid(105, 5), teamId: SQUAD, type: 'game', dayOffset: 11, start: '08:30', end: '17:00', meet: '07:30',
     title: T('Lakeside Youth Cup', 'Coupe jeunesse de Lakeside', 'Lakeside Jugend-Cup', 'Lakeside ユースカップ'),
     meetPoint: T('In front of the dojo', 'Devant le dojo', 'Vor dem Dojo', '道場前'), locationName: 'Lakeside Sports Hall', locationAddress: null,
@@ -139,17 +185,12 @@ const upcoming: DemoEvent[] = [
     meetPoint: null, locationName: DOJO, locationAddress: null, kit: null, opponent: null, isHome: null, teamScore: null, opponentScore: null },
 ];
 
-/** Classes each judoka attended since their last grade (most recent classes first). */
-const attendedSinceGrade: [number, string, number][] = [
-  [1, KIDS, 27], [2, KIDS, 14], [3, KIDS, 42], [4, KIDS, 18], [5, KIDS, 9], [6, KIDS, 25],
-  [11, YOUTH, 35], [12, YOUTH, 52], [13, YOUTH, 41], [14, YOUTH, 20],
-];
 const attendance: DemoAttendance[] = [];
-for (const [n, teamId, count] of attendedSinceGrade) {
+for (const [n, teamId, , , , grades, count] of rows) {
   const own = pastEvents.filter((e) => e.teamId === teamId).sort((a, b) => b.dayOffset - a.dayOffset);
-  const since = judo.grades.filter((x) => x.playerId === P(n)).reduce((min, x) => Math.min(min, x.daysAgo), Infinity);
+  const since = grades.reduce((min, [, daysAgo]) => Math.min(min, daysAgo), Infinity);
   // Skip every fourth class so the pattern looks real, then take as many as needed.
-  own.filter((e, i) => -e.dayOffset <= since && i % 4 !== 3).slice(0, count)
+  own.filter((e, i) => -e.dayOffset <= since && (i + n) % 4 !== 3).slice(0, count)
     .forEach((e) => attendance.push({ eventId: e.id, playerId: P(n), status: 'going', reason: null, checkedIn: true }));
 }
 attendance.push(
@@ -171,7 +212,7 @@ export const judoDemo: DemoDataset = {
   joinRequests: [
     {
       id: uuid(107, 1), role: 'parent', teamId: KIDS, fullName: 'Petra Graf', email: 'petra@example.com', birthDate: null,
-      childFirstName: 'Mila', childLastName: 'Graf', childBirthDate: '2019-03-08', message: 'Mila did two trial classes.', minutesAgo: 120,
+      childFirstName: 'Anouk', childLastName: 'Graf', childBirthDate: '2019-03-08', message: 'Anouk did two trial classes.', minutesAgo: 120,
     },
   ],
   seasonStats: [],
@@ -197,10 +238,10 @@ export const judoDemo: DemoDataset = {
       title: T('Two medals at the Hilltop Open', 'Deux médailles au Hilltop Open', 'Zwei Medaillen am Hilltop Open', 'Hilltop Open でメダル2個'),
       summary: T('Mara Lehmann won gold at -57 kg, Nils Ammann bronze at -73 kg.', 'Mara Lehmann en or en -57 kg, Nils Ammann en bronze en -73 kg.', 'Gold für Mara Lehmann (-57 kg), Bronze für Nils Ammann (-73 kg).', 'マーラ・レーマンが-57kg級で金、ニルス・アマンが-73kg級で銅。'),
       body: T(
-        'Our competition squad brought home two medals from the Hilltop Open.\n\nMara Lehmann won all four of her fights at -57 kg. Nils Ammann took bronze at -73 kg.\n\nNext up: the Lakeside Youth Cup.',
-        'Notre groupe compétition rapporte deux médailles du Hilltop Open.\n\nMara Lehmann a gagné ses quatre combats en -57 kg. Nils Ammann prend le bronze en -73 kg.\n\nProchaine étape : la Coupe jeunesse de Lakeside.',
-        'Unser Wettkampfkader bringt zwei Medaillen vom Hilltop Open nach Hause.\n\nMara Lehmann gewann alle vier Kämpfe in der Kategorie -57 kg. Nils Ammann holte Bronze in der Kategorie -73 kg.\n\nAls Nächstes: der Lakeside Jugend-Cup.',
-        '選手クラスが Hilltop Open でメダル2個を獲得しました。\n\nマーラ・レーマンは-57kg級で4試合すべてに勝利。ニルス・アマンは-73kg級で銅メダルでした。\n\n次は Lakeside ユースカップです。'),
+        'Competition Team A brought home two medals from the Hilltop Open.\n\nMara Lehmann won all four of her fights at -57 kg. Nils Ammann took bronze at -73 kg.\n\nNext up: the Lakeside Youth Cup.',
+        'L’équipe compétition A rapporte deux médailles du Hilltop Open.\n\nMara Lehmann a gagné ses quatre combats en -57 kg. Nils Ammann prend le bronze en -73 kg.\n\nProchaine étape : la Coupe jeunesse de Lakeside.',
+        'Das Wettkampfteam A bringt zwei Medaillen vom Hilltop Open nach Hause.\n\nMara Lehmann gewann alle vier Kämpfe in der Kategorie -57 kg. Nils Ammann holte Bronze in der Kategorie -73 kg.\n\nAls Nächstes: der Lakeside Jugend-Cup.',
+        '競技チームAが Hilltop Open でメダル2個を獲得しました。\n\nマーラ・レーマンは-57kg級で4試合すべてに勝利。ニルス・アマンは-73kg級で銅メダルでした。\n\n次は Lakeside ユースカップです。'),
     },
     {
       id: uuid(106, 3), teamId: null, kind: 'tryout', visibility: 'public', dayOffset: -3, pinned: false, requiresAck: false,
@@ -233,6 +274,6 @@ export const judoDemo: DemoDataset = {
       link: { type: 'player', id: P(31) },
     },
   ],
-  noticeReads: { postId: gradingNotice, readBy: 4, audience: 6 },
+  noticeReads: { postId: gradingNotice, readBy: 6, audience: 10 },
   judo,
 };

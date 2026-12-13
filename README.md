@@ -35,6 +35,7 @@ supabase/
   migrations/20261214120000_team_management.sql             teams managed in the app: levels, seasons, archive, coaches
   seed.sql                                      demo clubs, baseball and judo (generated — npm run db:seed)
   dev/demo-judo-club.sql                        adds only the Demo Judo Club to an existing project (generated)
+  dev/reset-demo-clubs.sql                      wipes both demo clubs and loads the current demo data again (generated)
   dev/setup-all.sql                             migrations + seed in one file for the SQL Editor (generated)
   dev/link-demo-user.sql                        makes your account the demo parent/coach (dev only)
   dev/make-club-admin.sql                       makes your account a club admin of the demo club (dev only)
@@ -45,7 +46,7 @@ Set up a new development project (no database password needed):
 
 1. Supabase → **SQL Editor** → paste `supabase/dev/setup-all.sql` (schema + demo club) → Run.
 2. Development only: Supabase → **Authentication → Sign In / Providers → Email** → turn off **Confirm email**, so new accounts can sign in right away. (Turn it back on, with custom SMTP, before launch.)
-3. In the app tap **Create account** with your e-mail and a password, then in the SQL Editor run `supabase/dev/link-demo-user.sql` with your address in place of `you@example.com`. You are now Luca Meier's parent and a U12 coach in the demo club.
+3. In the app tap **Create account** with your e-mail and a password, then in the SQL Editor run `supabase/dev/link-demo-user.sql` with your address in place of `you@example.com`. You are now the parent of Luca (U12) and Elena Meier (U15) and a U12 coach in the demo club.
 
 Later schema changes are new files in `supabase/migrations/` (`supabase db push`, or paste them into the SQL Editor).
 A project set up before the join requests arrived only needs `migrations/20261213120000_join_requests_and_editing.sql` run once in the SQL Editor.
@@ -57,7 +58,7 @@ Several sports:
 - Baseball: batting and pitching stats (`season_stats`, `game_stats`).
 - Judo: belts (`judo_grades`, 6. Kyu white to Dan black), the club's rules per belt (`judo_grade_rules`: minimum age and classes), weight category and Swiss Judo licence (`judo_profiles`, only the judoka, parents and the group's coaches). Classes are counted from coaches' check-ins at trainings since the last grade (`judo_progress`); coaches see who is ready for the grading, parents see how many classes are still missing. Grading exams are an event type.
 - Licence reminders 30 and 7 days before expiry: enable **pg_cron** (Database → Extensions) before running the migration, or afterwards run `select cron.schedule('judo-licence-reminders', '0 7 * * *', 'select public.notify_licence_expiry()');` once.
-- Demo mode has a Baseball / Judo switch on Home. In a Supabase project, `supabase/dev/demo-judo-club.sql` adds the Demo Judo Club; set `EXPO_PUBLIC_CLUB_SLUG=demo-judo` to open it.
+- Demo mode has a Baseball / Judo switch on Home. In a Supabase project, `supabase/dev/demo-judo-club.sql` adds the Demo Judo Club; set `EXPO_PUBLIC_CLUB_SLUG=demo-judo` to open it. After the demo data changes, `supabase/dev/reset-demo-clubs.sql` rebuilds both demo clubs (it deletes everything in them, including linked members, so link your test accounts again afterwards).
 - Adding a sport: add it to `SPORTS` in `src/data/types.ts` and `public.sports`, describe it in `src/sports/index.ts`, add its tables and player sections, and `_<sport>` wording where it differs.
 
 Teams and groups (club admins, phone or browser: Teams → Manage):

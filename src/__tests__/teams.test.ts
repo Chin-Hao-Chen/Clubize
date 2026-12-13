@@ -31,7 +31,7 @@ describe('team management (demo)', () => {
     const repo = new DemoRepository(new Date(), judoDemo);
     const next = await repo.startNewSeason(KIDS, { season: 2030, movePlayers: true, archiveOld: true });
     expect((await repo.getTeam(next)).season).toBe(2030);
-    expect((await repo.listPlayers(next)).length).toBe(6);
+    expect((await repo.listPlayers(next)).length).toBe(10);
     expect((await repo.getTeam(KIDS)).archived).toBe(true);
     // The demo user coached Kids, so they coach the new season too
     expect((await repo.getMe()).staffTeamIds).toContain(next);
