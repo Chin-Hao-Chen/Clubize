@@ -1,0 +1,206 @@
+{
+  "common": {
+    "back": "戻る",
+    "retry": "再試行",
+    "loading": "読み込み中…",
+    "error": "エラーが発生しました。",
+    "seeAll": "すべて見る",
+    "cancel": "キャンセル",
+    "comingSoon": "近日公開",
+    "demoBanner": "デモモード：架空のクラブです。実データを使うには Supabase に接続してください。"
+  },
+  "tabs": {
+    "home": "ホーム",
+    "teams": "チーム",
+    "schedule": "日程",
+    "shop": "ショップ",
+    "me": "マイページ"
+  },
+  "header": {
+    "notifications": "通知",
+    "notificationsUnread_other": "通知（未読 {{count}} 件）"
+  },
+  "home": {
+    "nextFor": "{{name}} の次の予定",
+    "reply": "出欠を回答",
+    "yourReply": "回答済み：{{status}}",
+    "coachTodo": "{{team}} · コーチのやること",
+    "noReplyCount_other": "人が未回答",
+    "unreadCount_other": "家庭がお知らせ未読",
+    "viewAttendance": "出欠を見る",
+    "latestNews": "最新ニュース",
+    "nothingUpcoming": "予定はまだありません。"
+  },
+  "news": {
+    "title": "ニュース",
+    "filterAll": "すべて",
+    "filterClub": "クラブ",
+    "filterMine": "マイチーム",
+    "pinned": "固定",
+    "onlyEnglish": "英語のみ",
+    "confirmRead": "読みました",
+    "readConfirmed": "既読を確認済み",
+    "readReceipt": "{{total}} 人中 {{read}} 人が既読",
+    "empty": "ニュースはまだありません。"
+  },
+  "postKind": {
+    "news": "ニュース",
+    "notice": "お知らせ",
+    "report": "試合レポート",
+    "tryout": "体験会"
+  },
+  "club": {
+    "overview": "クラブ紹介",
+    "founded": "{{year}} 年創立",
+    "homeField": "本拠地：{{name}}",
+    "ourTeams": "チーム一覧"
+  },
+  "team": {
+    "players_other": "{{count}} 人",
+    "record": "{{w}}勝{{l}}敗",
+    "headCoach": "監督：{{name}}",
+    "schedule": "チームの日程",
+    "roster": "選手一覧",
+    "mine": "マイチーム",
+    "shopSoon": "チームショップは第2期に公開"
+  },
+  "player": {
+    "title": "選手",
+    "since": "{{year}} 年から在籍",
+    "season": "{{year}} 年シーズン",
+    "career": "通算",
+    "batting": "打撃",
+    "pitching": "投球",
+    "seasonCol": "年度",
+    "total": "通算",
+    "noStats": "成績はまだ記録されていません。",
+    "statsNote": "コーチが試合後に成績を入力すると、ここに自動で反映されます。",
+    "privacy": "公開プロフィールには背番号・ポジション・保護者が許可した写真のみ表示されます。誕生日と連絡先はチームのコーチと保護者のみ閲覧できます。",
+    "batsThrows": "{{throws}}投{{bats}}打"
+  },
+  "positions": {
+    "P": "投手",
+    "C": "捕手",
+    "1B": "一塁手",
+    "2B": "二塁手",
+    "3B": "三塁手",
+    "SS": "遊撃手",
+    "LF": "左翼手",
+    "CF": "中堅手",
+    "RF": "右翼手",
+    "UT": "ユーティリティ"
+  },
+  "hand": {
+    "R": "右",
+    "L": "左",
+    "S": "両"
+  },
+  "stats": {
+    "g": "試合",
+    "ab": "打数",
+    "r": "得点",
+    "h": "安打",
+    "hr": "本塁打",
+    "rbi": "打点",
+    "bb": "四球",
+    "so": "三振",
+    "sb": "盗塁",
+    "avg": "打率",
+    "obp": "出塁率",
+    "slg": "長打率",
+    "ops": "OPS",
+    "ip": "投球回",
+    "era": "防御率",
+    "whip": "WHIP",
+    "wl": "勝敗",
+    "k": "奪三振",
+    "sv": "S"
+  },
+  "schedule": {
+    "myTeams": "マイチーム",
+    "allTeams": "全チーム",
+    "empty": "予定はありません。",
+    "upcoming": "今後の予定",
+    "past": "過去の予定"
+  },
+  "eventType": {
+    "game": "試合",
+    "practice": "練習",
+    "camp": "合宿",
+    "event": "イベント"
+  },
+  "event": {
+    "title": "予定",
+    "clubWide": "クラブ全体",
+    "when": "日時",
+    "meet": "集合",
+    "where": "場所",
+    "kit": "服装",
+    "openMaps": "地図で開く",
+    "final": "試合終了",
+    "home": "ホーム",
+    "away": "アウェイ",
+    "cancelled": "中止",
+    "willAttend": "{{name}} は参加しますか？",
+    "going": "参加",
+    "absent": "欠席",
+    "maybe": "未定",
+    "noReply": "未回答",
+    "reason": "欠席理由",
+    "reasons": {
+      "sick": "体調不良",
+      "family": "家庭の事情",
+      "school": "学業",
+      "other": "その他"
+    },
+    "sentGoing": "送信しました：参加。コーチの集計に反映されました。",
+    "sentAbsent": "欠席を送信しました（{{reason}}）。コーチの集計に反映されました。",
+    "sentMaybe": "未定にしました。当日までに確定してください。",
+    "attendance_other": "出欠（{{count}} 人）",
+    "checkIn": "出欠確認",
+    "present": "出席"
+  },
+  "notifications": {
+    "title": "通知",
+    "markAll": "すべて既読にする",
+    "empty": "新しい通知はありません。"
+  },
+  "shop": {
+    "title": "ショップは第2期に公開",
+    "body": "クラブグッズ、チーム用品、会員価格とポイント。"
+  },
+  "me": {
+    "children": "子ども",
+    "coachOf": "{{teams}} のコーチ",
+    "appearance": "外観",
+    "themeLight": "ライト",
+    "themeDark": "ダーク",
+    "themeSystem": "システム",
+    "language": "言語",
+    "notificationSettings": "通知設定",
+    "deleteAccount": "アカウントを削除",
+    "deleteTitle": "アカウントを削除しますか？",
+    "deleteBody": "プロフィール、出欠の回答、通知が削除されます。元に戻すことはできません。",
+    "deleteConfirm": "削除",
+    "deleteDemo": "デモモードでは削除するアカウントがありません。",
+    "signOut": "ログアウト",
+    "version": "バージョン {{version}}"
+  },
+  "auth": {
+    "title": "ログイン",
+    "intro": "メールアドレスを入力すると、ログインコードをお送りします。",
+    "email": "メールアドレス",
+    "sendCode": "コードを送信",
+    "code": "メールに記載のコード",
+    "verify": "ログイン",
+    "sent": "{{email}} にコードを送信しました。",
+    "noClub": "アカウントはまだクラブに登録されていません。コーチに招待コードをお尋ねください。",
+    "password": "パスワード（8文字以上）",
+    "signIn": "ログイン",
+    "createAccount": "アカウントを作成",
+    "checkEmail": "アカウントを作成しました。{{email}} に送ったリンクで確認してから、ログインしてください。",
+    "useCode": "メールのコードでログイン",
+    "usePassword": "パスワードでログイン",
+    "introPassword": "メールアドレスとパスワードでログインするか、アカウントを作成してください。"
+  }
+}

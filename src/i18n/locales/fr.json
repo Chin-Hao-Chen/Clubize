@@ -1,0 +1,216 @@
+{
+  "common": {
+    "back": "Retour",
+    "retry": "Réessayer",
+    "loading": "Chargement…",
+    "error": "Une erreur s'est produite.",
+    "seeAll": "Tout voir",
+    "cancel": "Annuler",
+    "comingSoon": "Bientôt disponible",
+    "demoBanner": "Mode démo : ce club est fictif. Connectez Supabase pour utiliser de vraies données."
+  },
+  "tabs": {
+    "home": "Accueil",
+    "teams": "Équipes",
+    "schedule": "Calendrier",
+    "shop": "Boutique",
+    "me": "Moi"
+  },
+  "header": {
+    "notifications": "Notifications",
+    "notificationsUnread_one": "Notifications ({{count}} non lue)",
+    "notificationsUnread_many": "Notifications ({{count}} non lues)",
+    "notificationsUnread_other": "Notifications ({{count}} non lues)"
+  },
+  "home": {
+    "nextFor": "Prochain rendez-vous de {{name}}",
+    "reply": "Répondre",
+    "yourReply": "Votre réponse : {{status}}",
+    "coachTodo": "{{team}} · À faire",
+    "noReplyCount_one": "joueur sans réponse",
+    "noReplyCount_many": "joueurs sans réponse",
+    "noReplyCount_other": "joueurs sans réponse",
+    "unreadCount_one": "famille n'a pas lu l'avis",
+    "unreadCount_many": "familles n'ont pas lu l'avis",
+    "unreadCount_other": "familles n'ont pas lu l'avis",
+    "viewAttendance": "Voir les présences",
+    "latestNews": "Dernières nouvelles",
+    "nothingUpcoming": "Rien de prévu pour l'instant."
+  },
+  "news": {
+    "title": "Nouvelles",
+    "filterAll": "Tout",
+    "filterClub": "Club",
+    "filterMine": "Mes équipes",
+    "pinned": "Épinglé",
+    "onlyEnglish": "Disponible en anglais uniquement",
+    "confirmRead": "J'ai lu cet avis",
+    "readConfirmed": "Lecture confirmée",
+    "readReceipt": "Lu par {{read}} sur {{total}}",
+    "empty": "Aucune nouvelle pour l'instant."
+  },
+  "postKind": {
+    "news": "Nouvelle",
+    "notice": "Avis",
+    "report": "Compte rendu",
+    "tryout": "Recrutement"
+  },
+  "club": {
+    "overview": "Présentation du club",
+    "founded": "Fondé en {{year}}",
+    "homeField": "Terrain : {{name}}",
+    "ourTeams": "Nos équipes"
+  },
+  "team": {
+    "players_one": "{{count}} joueur",
+    "players_many": "{{count}} joueurs",
+    "players_other": "{{count}} joueurs",
+    "record": "{{w}}–{{l}} V–D",
+    "headCoach": "Entraîneur principal : {{name}}",
+    "schedule": "Calendrier de l'équipe",
+    "roster": "Effectif",
+    "mine": "Mon équipe",
+    "shopSoon": "La boutique de l'équipe arrive en phase 2"
+  },
+  "player": {
+    "title": "Joueur",
+    "since": "Au club depuis {{year}}",
+    "season": "Saison {{year}}",
+    "career": "Carrière",
+    "batting": "Frappe",
+    "pitching": "Lancer",
+    "seasonCol": "Saison",
+    "total": "Total",
+    "noStats": "Aucune statistique enregistrée.",
+    "statsNote": "Les coachs saisissent les statistiques après chaque match ; elles s'affichent ici automatiquement.",
+    "privacy": "Le profil public n'affiche que le numéro, la position et les photos approuvées par un parent. La date de naissance et les coordonnées ne sont visibles que par les coachs et les parents de l'équipe.",
+    "batsThrows": "Frappe {{bats}} / Lance {{throws}}"
+  },
+  "positions": {
+    "P": "Lanceur",
+    "C": "Receveur",
+    "1B": "Première base",
+    "2B": "Deuxième base",
+    "3B": "Troisième base",
+    "SS": "Arrêt-court",
+    "LF": "Champ gauche",
+    "CF": "Champ centre",
+    "RF": "Champ droit",
+    "UT": "Polyvalent"
+  },
+  "hand": {
+    "R": "D",
+    "L": "G",
+    "S": "D/G"
+  },
+  "stats": {
+    "g": "MJ",
+    "ab": "AB",
+    "r": "PM",
+    "h": "CS",
+    "hr": "CC",
+    "rbi": "PP",
+    "bb": "BB",
+    "so": "RB",
+    "sb": "BV",
+    "avg": "MOY",
+    "obp": "OBP",
+    "slg": "SLG",
+    "ops": "OPS",
+    "ip": "ML",
+    "era": "MPM",
+    "whip": "WHIP",
+    "wl": "V–D",
+    "k": "RB",
+    "sv": "SV"
+  },
+  "schedule": {
+    "myTeams": "Mes équipes",
+    "allTeams": "Toutes les équipes",
+    "empty": "Rien de prévu.",
+    "upcoming": "À venir",
+    "past": "Passés"
+  },
+  "eventType": {
+    "game": "Match",
+    "practice": "Entraînement",
+    "camp": "Camp",
+    "event": "Événement"
+  },
+  "event": {
+    "title": "Événement",
+    "clubWide": "Tout le club",
+    "when": "Quand",
+    "meet": "Rendez-vous",
+    "where": "Lieu",
+    "kit": "Tenue",
+    "openMaps": "Ouvrir dans Plans",
+    "final": "Final",
+    "home": "Domicile",
+    "away": "Extérieur",
+    "cancelled": "Annulé",
+    "willAttend": "{{name}} sera-t-il présent ?",
+    "going": "Présent",
+    "absent": "Absent",
+    "maybe": "Peut-être",
+    "noReply": "Pas encore répondu",
+    "reason": "Motif",
+    "reasons": {
+      "sick": "Malade",
+      "family": "Famille",
+      "school": "École",
+      "other": "Autre"
+    },
+    "sentGoing": "Envoyé : présent. Le décompte du coach est à jour.",
+    "sentAbsent": "Absence envoyée ({{reason}}). Le décompte du coach est à jour.",
+    "sentMaybe": "Marqué « peut-être ». Merci de confirmer avant le jour J.",
+    "attendance_one": "Présences ({{count}} joueur)",
+    "attendance_many": "Présences ({{count}} joueurs)",
+    "attendance_other": "Présences ({{count}} joueurs)",
+    "checkIn": "Appel",
+    "present": "Présent"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "markAll": "Tout marquer comme lu",
+    "empty": "Vous êtes à jour."
+  },
+  "shop": {
+    "title": "La boutique arrive en phase 2",
+    "body": "Articles du club, équipement d'équipe, prix membres et points."
+  },
+  "me": {
+    "children": "Mes enfants",
+    "coachOf": "Coach de {{teams}}",
+    "appearance": "Apparence",
+    "themeLight": "Clair",
+    "themeDark": "Sombre",
+    "themeSystem": "Système",
+    "language": "Langue",
+    "notificationSettings": "Réglages des notifications",
+    "deleteAccount": "Supprimer le compte",
+    "deleteTitle": "Supprimer votre compte ?",
+    "deleteBody": "Votre profil, vos réponses et vos notifications seront supprimés. Cette action est irréversible.",
+    "deleteConfirm": "Supprimer",
+    "deleteDemo": "Il n'y a pas de compte à supprimer en mode démo.",
+    "signOut": "Se déconnecter",
+    "version": "Version {{version}}"
+  },
+  "auth": {
+    "title": "Connexion",
+    "intro": "Saisissez votre adresse e-mail et nous vous enverrons un code de connexion.",
+    "email": "E-mail",
+    "sendCode": "Envoyer le code",
+    "code": "Code reçu par e-mail",
+    "verify": "Se connecter",
+    "sent": "Nous avons envoyé un code à {{email}}.",
+    "noClub": "Votre compte n'est encore lié à aucun club. Demandez un code d'invitation à votre coach.",
+    "password": "Mot de passe (8 caractères minimum)",
+    "signIn": "Se connecter",
+    "createAccount": "Créer un compte",
+    "checkEmail": "Compte créé. Confirmez-le avec le lien envoyé à {{email}}, puis connectez-vous.",
+    "useCode": "Se connecter avec un code par e-mail",
+    "usePassword": "Se connecter avec un mot de passe",
+    "introPassword": "Connectez-vous avec votre e-mail et votre mot de passe, ou créez un compte."
+  }
+}

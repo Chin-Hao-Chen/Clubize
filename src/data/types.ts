@@ -1,0 +1,177 @@
+/**
+ * Domain types shared by the app, the demo data and the Supabase repository.
+ * Field names mirror the database columns in supabase/migrations (camelCase here).
+ */
+
+export const LANGS = ['en', 'fr', 'de', 'ja'] as const;
+export type Lang = (typeof LANGS)[number];
+
+/** Text stored in several languages. English is always present and is the fallback. */
+export type Localized = { en: string } & Partial<Record<Exclude<Lang, 'en'>, string>>;
+
+export type Club = {
+  id: string;
+  slug: string;
+  name: string;
+  shortName: string;
+  primaryColor: string;
+  description: Localized;
+  foundedYear: number | null;
+  homeField: string | null;
+};
+
+export type Team = {
+  id: string;
+  clubId: string;
+  abbr: string;
+  name: Localized;
+  ageGroup: string | null;
+  headCoach: string | null;
+  wins: number;
+  losses: number;
+  playerCount: number;
+  sort: number;
+};
+
+export type Bats = 'R' | 'L' | 'S';
+export type Throws = 'R' | 'L';
+export type Position = 'P' | 'C' | '1B' | '2B' | '3B' | 'SS' | 'LF' | 'CF' | 'RF' | 'UT';
+
+export type Player = {
+  id: string;
+  clubId: string;
+  teamId: string;
+  firstName: string;
+  lastName: string;
+  jerseyNumber: string | null;
+  position: Position | null;
+  bats: Bats | null;
+  throws: Throws | null;
+  joinedYear: number | null;
+  /** Only set when a parent approved a public photo. */
+  photoUrl: string | null;
+};
+
+/** Counting stats for batting. Rates (AVG, OBP…) are derived in src/lib/stats.ts. */
+export type BattingLine = {
+  g: number;
+  ab: number;
+  r: number;
+  h: number;
+  doubles: number;
+  triples: number;
+  hr: number;
+  rbi: number;
+  bb: number;
+  hbp: number;
+  sf: number;
+  so: number;
+  sb: number;
+};
+
+export type PitchingLine = {
+  g: number;
+  /** Outs recorded; 3 outs = 1 inning. */
+  outs: number;
+  h: number;
+  r: number;
+  er: number;
+  bb: number;
+  so: number;
+  w: number;
+  l: number;
+  sv: number;
+};
+
+export type SeasonStats = {
+  season: number;
+  batting: BattingLine | null;
+  pitching: PitchingLine | null;
+};
+
+export type EventType = 'game' | 'practice' | 'camp' | 'event';
+export type EventStatus = 'scheduled' | 'cancelled' | 'final';
+
+export type ClubEvent = {
+  id: string;
+  clubId: string;
+  teamId: string | null;
+  type: EventType;
+  status: EventStatus;
+  title: Localized;
+  startsAt: string; // ISO timestamp
+  endsAt: string | null;
+  meetAt: string | null; // ISO timestamp
+  meetPoint: Localized | null;
+  locationName: string | null;
+  locationAddress: string | null;
+  kit: Localized | null;
+  opponent: string | null;
+  isHome: boolean | null;
+  teamScore: number | null;
+  opponentScore: number | null;
+};
+
+export type RsvpStatus = 'going' | 'absent' | 'maybe';
+export type AbsenceReason = 'sick' | 'family' | 'school' | 'other';
+
+export type Attendance = {
+  eventId: string;
+  playerId: string;
+  status: RsvpStatus | null;
+  reason: AbsenceReason | null;
+  checkedIn: boolean;
+};
+
+export type AttendanceSummary = {
+  going: number;
+  absent: number;
+  maybe: number;
+  noReply: number;
+  total: number;
+};
+
+export type PostKind = 'news' | 'notice' | 'report' | 'tryout';
+export type Visibility = 'public' | 'members' | 'team';
+
+export type Post = {
+  id: string;
+  clubId: string;
+  teamId: string | null;
+  kind: PostKind;
+  visibility: Visibility;
+  title: Localized;
+  summary: Localized | null;
+  body: Localized;
+  pinned: boolean;
+  requiresAck: boolean;
+  publishedAt: string;
+};
+
+export type ReadReceipt = { readBy: number; audience: number };
+
+export type NotificationKind = 'rsvp_request' | 'notice' | 'schedule_change' | 'score' | 'general';
+
+export type AppNotification = {
+  id: string;
+  kind: NotificationKind;
+  title: Localized;
+  body: Localized | null;
+  createdAt: string;
+  readAt: string | null;
+  /** Where tapping the notification goes. */
+  link: { type: 'event' | 'post'; id: string } | null;
+};
+
+/** What the signed-in user is to the current club. Drives the role cards on Home. */
+export type MyContext = {
+  userId: string;
+  displayName: string;
+  /** Players this user is a guardian of. */
+  children: Player[];
+  /** Teams this user coaches or manages. */
+  staffTeamIds: string[];
+  /** Teams of the user's children or of the user as a player. */
+  memberTeamIds: string[];
+  isClubAdmin: boolean;
+};

@@ -1,0 +1,40 @@
+import { addDays, clubDateKey, clubWallTimeToIso, currentSeason, formatRelative, formatTime } from '@/lib/dates';
+
+describe('club time zone', () => {
+  it('converts Zurich wall time to UTC in winter and summer', () => {
+    expect(clubWallTimeToIso('2026-12-20', '08:00')).toBe('2026-12-20T07:00:00.000Z');
+    expect(clubWallTimeToIso('2026-07-04', '08:00')).toBe('2026-07-04T06:00:00.000Z');
+  });
+
+  it('formats times in club time whatever the device zone', () => {
+    expect(formatTime('2026-12-20T07:00:00.000Z', 'de')).toBe('08:00');
+  });
+
+  it('uses the Zurich calendar day', () => {
+    expect(clubDateKey(new Date('2026-12-12T23:30:00Z'))).toBe('2026-12-13');
+    expect(addDays('2026-12-30', 3)).toBe('2027-01-02');
+  });
+
+  it('counts January and February as the previous season', () => {
+    expect(currentSeason(new Date('2027-02-10T12:00:00Z'))).toBe(2026);
+    expect(currentSeason(new Date('2027-03-01T12:00:00Z'))).toBe(2027);
+  });
+});
+
+describe('relative times', () => {
+  const now = new Date('2026-12-13T12:00:00Z');
+  it('uses Intl.RelativeTimeFormat when available', () => {
+    expect(formatRelative('2026-12-13T11:25:00Z', 'en', now)).toBe('35 minutes ago');
+  });
+  it('falls back when the engine has no RelativeTimeFormat (Hermes on iOS)', () => {
+    const original = Intl.RelativeTimeFormat;
+    Object.defineProperty(Intl, 'RelativeTimeFormat', { value: undefined, configurable: true, writable: true });
+    try {
+      expect(formatRelative('2026-12-13T11:25:00Z', 'en', now)).toBe('35 min ago');
+      expect(formatRelative('2026-12-12T12:00:00Z', 'ja', now)).toBe('昨日');
+      expect(formatRelative('2026-12-13T11:59:30Z', 'de', now)).toBe('gerade eben');
+    } finally {
+      Object.defineProperty(Intl, 'RelativeTimeFormat', { value: original, configurable: true, writable: true });
+    }
+  });
+});
