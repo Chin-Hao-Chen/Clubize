@@ -197,7 +197,6 @@
     "themeDark": "Sombre",
     "themeSystem": "Système",
     "language": "Langue",
-    "notificationSettings": "Réglages des notifications",
     "deleteAccount": "Supprimer le compte",
     "deleteTitle": "Supprimer votre compte ?",
     "deleteBody": "Votre profil, vos réponses et vos notifications seront supprimés. Cette action est irréversible.",
@@ -394,5 +393,13 @@
     "noteHint": "Elle la voit en ouvrant l'app.",
     "adminOnly": "Seuls les admins du club approuvent le staff.",
     "notAllowed": "Seuls les admins du club et les entraîneurs peuvent approuver les demandes."
+  },
+  "push": {
+    "title": "Notifications push",
+    "hint": "Nouveaux événements, changements d'horaire, avis et demandes d'adhésion sur ce téléphone.",
+    "unsupported": "Les notifications push nécessitent l'app installée (TestFlight ou App Store). Ici, les nouvelles notifications apparaissent sous la cloche.",
+    "noProject": "Le push n'est pas encore configuré pour cette version. Les nouvelles notifications apparaissent sous la cloche.",
+    "denied": "Les notifications sont désactivées pour cette app dans les réglages du téléphone.",
+    "openSettings": "Ouvrir les réglages"
   }
 }

@@ -191,7 +191,6 @@
     "themeDark": "Dark",
     "themeSystem": "System",
     "language": "Language",
-    "notificationSettings": "Notification settings",
     "deleteAccount": "Delete account",
     "deleteTitle": "Delete your account?",
     "deleteBody": "Your profile, replies and notifications will be removed. This can't be undone.",
@@ -388,5 +387,13 @@
     "noteHint": "They see it when they open the app.",
     "adminOnly": "Only club admins can approve club staff.",
     "notAllowed": "Only club admins and coaches can approve join requests."
+  },
+  "push": {
+    "title": "Push notifications",
+    "hint": "New events, schedule changes, notices and join requests on this phone.",
+    "unsupported": "Push messages need the installed app (TestFlight or the App Store). Here, new notifications appear under the bell.",
+    "noProject": "Push isn't set up for this build yet. New notifications appear under the bell.",
+    "denied": "Notifications are turned off for this app in the phone's settings.",
+    "openSettings": "Open settings"
   }
 }

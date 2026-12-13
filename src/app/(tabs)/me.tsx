@@ -4,12 +4,14 @@ import { router } from 'expo-router';
 import { Alert, Platform, View } from 'react-native';
 
 import { openPlayer } from '@/components/domain';
+import { PushSetting } from '@/components/PushSetting';
 import { Badge, Card, Chip, Divider, Row, Screen, Segmented, SectionHeader, T } from '@/components/ui';
 import { useDataActions, useRepo } from '@/data/DataProvider';
 import { useJoinRequests, useMe, usePermissions, useTeams } from '@/data/queries';
 import { LANGS, type Lang } from '@/data/types';
 import { LANGUAGE_NAMES, setLanguage } from '@/i18n';
 import { useLang } from '@/i18n/useLang';
+import { signOut } from '@/lib/push';
 import { supabase } from '@/lib/supabase';
 import { useTheme, type ThemePreference } from '@/theme/ThemeProvider';
 
@@ -143,7 +145,7 @@ export default function MeScreen() {
         {access === 'guest' ? null : (
           <>
             <Divider />
-            <Row title={t('me.notificationSettings')} right={<Chip label={t('common.comingSoon')} />} chevron={false} />
+            <PushSetting />
           </>
         )}
       </Card>
@@ -152,7 +154,7 @@ export default function MeScreen() {
       <Card>
         {supabase ? (
           <>
-            <Row title={t('me.signOut')} onPress={() => supabase!.auth.signOut()} chevron={false} />
+            <Row title={t('me.signOut')} onPress={signOut} chevron={false} />
             <Divider />
           </>
         ) : null}

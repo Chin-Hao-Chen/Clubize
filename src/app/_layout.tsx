@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { JoinForm } from '@/components/onboarding/JoinForm';
 import { Onboarding } from '@/components/onboarding/Onboarding';
 import { Pending } from '@/components/onboarding/Pending';
+import { PushManager } from '@/components/PushManager';
 import { ErrorView, Loading } from '@/components/ui';
 import { DataProvider, useDataActions, useDataState } from '@/data/DataProvider';
 import { restoreLanguage } from '@/i18n'; // also initialises i18next
@@ -33,6 +34,7 @@ function AppStack() {
   return (
     <>
       <StatusBar style="light" />
+      <PushManager />
       <Stack
         screenOptions={{
           headerStyle: { backgroundColor: colors.navy },

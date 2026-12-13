@@ -28,6 +28,7 @@ With no Supabase settings the app runs on **Demo Baseball Club**, a fictional cl
 supabase/
   migrations/20261213000000_phase1_schema.sql   tables, RLS policies, RPCs
   migrations/20261213120000_join_requests_and_editing.sql   sign-up by role, club approval, fans, notifications
+  migrations/20261213160000_push_notifications.sql          push tokens, sending via Expo Push Service (pg_net)
   seed.sql                                      demo club (generated — npm run db:seed)
   dev/setup-all.sql                             migrations + seed in one file for the SQL Editor (generated)
   dev/link-demo-user.sql                        makes your account the demo parent/coach (dev only)
@@ -43,6 +44,12 @@ Set up a new development project (no database password needed):
 
 Later schema changes are new files in `supabase/migrations/` (`supabase db push`, or paste them into the SQL Editor).
 A project set up before the join requests arrived only needs `migrations/20261213120000_join_requests_and_editing.sql` run once in the SQL Editor.
+
+Push notifications:
+
+- Every row in `notifications` is also sent as a push message (Expo Push Service, via the `pg_net` extension, in batches of 100) to the recipient's phones, in the language of their profile, with the unread count as the app badge. Tapping it opens the event, post or join requests.
+- Phones register a token after the user allows notifications; Me has an on/off switch, and signing out removes the phone's token.
+- Push needs an installed build (development build, TestFlight or store), not Expo Go or the web. Before the first build run `npx eas-cli init` (adds the EAS project id to app.json); iOS push needs the Apple Developer Program, Android needs FCM credentials in EAS.
 
 Sign-up and approval (all done by the club, never by platform staff):
 

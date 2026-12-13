@@ -191,7 +191,6 @@
     "themeDark": "Dunkel",
     "themeSystem": "System",
     "language": "Sprache",
-    "notificationSettings": "Benachrichtigungseinstellungen",
     "deleteAccount": "Konto löschen",
     "deleteTitle": "Konto löschen?",
     "deleteBody": "Dein Profil, deine Antworten und Benachrichtigungen werden entfernt. Das kann nicht rückgängig gemacht werden.",
@@ -388,5 +387,13 @@
     "noteHint": "Sie sieht sie beim Öffnen der App.",
     "adminOnly": "Nur Vereinsadmins bestätigen Vereinsmitarbeitende.",
     "notAllowed": "Nur Vereinsadmins und Trainer können Beitrittsanfragen bestätigen."
+  },
+  "push": {
+    "title": "Push-Mitteilungen",
+    "hint": "Neue Termine, Zeitänderungen, Mitteilungen und Beitrittsanfragen auf diesem Telefon.",
+    "unsupported": "Push-Mitteilungen brauchen die installierte App (TestFlight oder App Store). Hier erscheinen neue Mitteilungen unter der Glocke.",
+    "noProject": "Push ist für diesen Build noch nicht eingerichtet. Neue Mitteilungen erscheinen unter der Glocke.",
+    "denied": "Mitteilungen sind für diese App in den Telefoneinstellungen ausgeschaltet.",
+    "openSettings": "Einstellungen öffnen"
   }
 }
