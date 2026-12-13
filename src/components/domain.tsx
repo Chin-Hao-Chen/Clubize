@@ -1,4 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -55,7 +56,8 @@ export function PostRow({ post, teams }: { post: Post; teams?: Team[] }) {
   const { t, L, lang, isFallback } = useLang();
   const team = teams?.find((x) => x.id === post.teamId);
   return (
-    <Pressable onPress={() => openPost(post.id)} accessibilityRole="button" style={({ pressed }) => [{ gap: 4, paddingVertical: space.sm }, pressed && { opacity: 0.6 }]}>
+    <Pressable onPress={() => openPost(post.id)} accessibilityRole="button" style={({ pressed }) => [styles.postRow, pressed && { opacity: 0.6 }]}>
+      <View style={{ flex: 1, gap: 4 }}>
       <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
         <Chip label={t(`postKind.${post.kind}`)} tone={postTone[post.kind]} />
         {post.pinned ? <Chip label={t('news.pinned')} tone="warn" /> : null}
@@ -64,6 +66,8 @@ export function PostRow({ post, teams }: { post: Post; teams?: Team[] }) {
       <T variant="bodyStrong" numberOfLines={2}>{L(post.title)}</T>
       {post.summary ? <T variant="small" numberOfLines={2}>{L(post.summary)}</T> : null}
       {isFallback(post.title) ? <T variant="caption">{t('news.onlyEnglish')}</T> : null}
+      </View>
+      {post.imageUrl ? <Image source={{ uri: post.imageUrl }} style={styles.thumb} contentFit="cover" /> : null}
     </Pressable>
   );
 }
@@ -103,6 +107,8 @@ export function DemoBanner() {
 }
 
 const styles = StyleSheet.create({
+  postRow: { flexDirection: 'row', gap: space.md, alignItems: 'center', paddingVertical: space.sm },
+  thumb: { width: 72, height: 72, borderRadius: radius.md },
   eventRow: { flexDirection: 'row', gap: space.md, alignItems: 'center', paddingVertical: space.sm },
   dateBlock: { width: 68, paddingVertical: space.sm, borderRadius: radius.md, alignItems: 'center' },
   bell: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginRight: 4 },

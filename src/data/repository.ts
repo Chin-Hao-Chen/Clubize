@@ -62,6 +62,10 @@ export interface ClubRepository {
   createPost(input: PostInput): Promise<string>;
   updatePost(postId: string, input: PostInput): Promise<void>;
   deletePost(postId: string): Promise<void>;
+  /** Uploads a prepared photo (see lib/images) and returns its storage path and a URL to show it. */
+  uploadPostImage(localUri: string): Promise<{ path: string; url: string }>;
+  /** Removes a photo that is no longer used. */
+  removePostImage(path: string): Promise<void>;
 
   /** Pending requests this user may decide on. */
   listJoinRequests(): Promise<JoinRequest[]>;

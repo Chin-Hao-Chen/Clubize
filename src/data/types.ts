@@ -147,6 +147,10 @@ export type Post = {
   pinned: boolean;
   requiresAck: boolean;
   publishedAt: string;
+  /** Storage path of the photo, if any. */
+  imagePath: string | null;
+  /** A short-lived URL to show the photo (signed, because team photos are private). */
+  imageUrl: string | null;
 };
 
 export type ReadReceipt = { readBy: number; audience: number };
@@ -240,4 +244,7 @@ export type PostInput = {
   body: Localized;
   pinned: boolean;
   requiresAck: boolean;
+  imagePath: string | null;
+  /** The author confirmed that the people on the photo (parents for minors) agreed. */
+  imageConsent: boolean;
 };

@@ -395,5 +395,16 @@
     "noProject": "Push ist für diesen Build noch nicht eingerichtet. Neue Mitteilungen erscheinen unter der Glocke.",
     "denied": "Mitteilungen sind für diese App in den Telefoneinstellungen ausgeschaltet.",
     "openSettings": "Einstellungen öffnen"
+  },
+  "photo": {
+    "title": "Foto",
+    "add": "Foto hinzufügen",
+    "change": "Ändern",
+    "remove": "Entfernen",
+    "hint": "Optional. Wird vor dem Hochladen verkleinert; Standortdaten werden entfernt.",
+    "consent": "Alle erkennbaren Personen auf dem Foto sind einverstanden, dass es hier gezeigt wird (bei Kindern: die Eltern).",
+    "consentRequired": "Bitte bestätige, dass die Personen auf dem Foto einverstanden sind.",
+    "uploading": "Foto wird hochgeladen…",
+    "uploadFailed": "Das Foto konnte nicht hochgeladen werden"
   }
 }
