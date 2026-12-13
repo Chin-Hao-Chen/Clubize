@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, StyleSheet, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { useLang } from '@/i18n/useLang';
 import { supabase } from '@/lib/supabase';
@@ -8,43 +8,71 @@ import { useTheme } from '@/theme/ThemeProvider';
 
 import { Button, Card, T } from './ui';
 
-/** E-mail one-time-code sign-in (Supabase Auth). Apple and Google sign-in come with the store builds. */
+/**
+ * Supabase Auth sign-in: e-mail + password (also what App Review test accounts use),
+ * or a one-time code by e-mail. Apple and Google sign-in come with the store builds.
+ */
 export function SignIn() {
   const { colors } = useTheme();
   const { t } = useLang();
+  const [mode, setMode] = useState<'password' | 'code'>('password');
   const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [code, setCode] = useState('');
-  const [sentTo, setSentTo] = useState<string | null>(null);
+  const [codeSentTo, setCodeSentTo] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const input = [styles.input, { borderColor: colors.line, color: colors.ink, backgroundColor: colors.card }];
+  const cleanEmail = email.trim();
+  const emailOk = cleanEmail.includes('@');
 
-  async function send() {
+  async function run(fn: () => Promise<{ error: { message: string } | null }>) {
     if (!supabase) return;
     setBusy(true);
     setError(null);
-    const { error: e } = await supabase.auth.signInWithOtp({ email: email.trim(), options: { shouldCreateUser: true } });
+    setNotice(null);
+    const { error: e } = await fn();
     setBusy(false);
     if (e) setError(e.message);
-    else setSentTo(email.trim());
   }
 
-  async function verify() {
-    if (!supabase || !sentTo) return;
-    setBusy(true);
+  const signIn = () => run(() => supabase!.auth.signInWithPassword({ email: cleanEmail, password }));
+
+  const signUp = () =>
+    run(async () => {
+      const res = await supabase!.auth.signUp({ email: cleanEmail, password });
+      // With "Confirm email" on, there is no session until the link in the e-mail is opened.
+      if (!res.error && !res.data.session) setNotice(t('auth.checkEmail', { email: cleanEmail }));
+      return res;
+    });
+
+  const sendCode = () =>
+    run(async () => {
+      const res = await supabase!.auth.signInWithOtp({ email: cleanEmail, options: { shouldCreateUser: true } });
+      if (!res.error) setCodeSentTo(cleanEmail);
+      return res;
+    });
+
+  const verifyCode = () => run(() => supabase!.auth.verifyOtp({ email: codeSentTo!, token: code.trim(), type: 'email' }));
+
+  const switchMode = () => {
+    setMode(mode === 'password' ? 'code' : 'password');
     setError(null);
-    const { error: e } = await supabase.auth.verifyOtp({ email: sentTo, token: code.trim(), type: 'email' });
-    setBusy(false);
-    if (e) setError(e.message);
-  }
+    setNotice(null);
+    setCodeSentTo(null);
+  };
 
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={[styles.wrap, { backgroundColor: colors.bg }]}>
       <Card style={{ width: '100%', maxWidth: 420 }}>
         <T variant="title">{t('auth.title')}</T>
-        <T variant="small">{sentTo ? t('auth.sent', { email: sentTo }) : t('auth.intro')}</T>
-        {sentTo ? (
+        <T variant="small">
+          {mode === 'password' ? t('auth.introPassword') : codeSentTo ? t('auth.sent', { email: codeSentTo }) : t('auth.intro')}
+        </T>
+
+        {mode === 'code' && codeSentTo ? (
           <TextInput
             style={input}
             value={code}
@@ -70,14 +98,43 @@ export function SignIn() {
             accessibilityLabel={t('auth.email')}
           />
         )}
+
+        {mode === 'password' ? (
+          <TextInput
+            style={input}
+            value={password}
+            onChangeText={setPassword}
+            placeholder={t('auth.password')}
+            placeholderTextColor={colors.muted}
+            secureTextEntry
+            autoCapitalize="none"
+            autoComplete="password"
+            textContentType="password"
+            accessibilityLabel={t('auth.password')}
+          />
+        ) : null}
+
         {error ? <T variant="small" color={colors.danger}>{error}</T> : null}
-        <View>
-          {sentTo ? (
-            <Button label={t('auth.verify')} onPress={verify} disabled={busy || code.trim().length < 6} />
+        {notice ? <T variant="small" color={colors.okFg}>{notice}</T> : null}
+
+        <View style={{ gap: space.sm }}>
+          {mode === 'password' ? (
+            <>
+              <Button label={t('auth.signIn')} onPress={signIn} disabled={busy || !emailOk || password.length < 8} />
+              <Button label={t('auth.createAccount')} variant="secondary" onPress={signUp} disabled={busy || !emailOk || password.length < 8} />
+            </>
+          ) : codeSentTo ? (
+            <Button label={t('auth.verify')} onPress={verifyCode} disabled={busy || code.trim().length < 6} />
           ) : (
-            <Button label={t('auth.sendCode')} onPress={send} disabled={busy || !email.includes('@')} />
+            <Button label={t('auth.sendCode')} onPress={sendCode} disabled={busy || !emailOk} />
           )}
         </View>
+
+        <Pressable onPress={switchMode} accessibilityRole="button" hitSlop={8} style={{ alignSelf: 'center', paddingVertical: space.xs }}>
+          <T variant="smallStrong" color={colors.accentText}>
+            {mode === 'password' ? t('auth.useCode') : t('auth.usePassword')}
+          </T>
+        </Pressable>
       </Card>
     </KeyboardAvoidingView>
   );

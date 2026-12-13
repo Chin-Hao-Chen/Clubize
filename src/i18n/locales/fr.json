@@ -204,6 +204,13 @@
     "code": "Code reçu par e-mail",
     "verify": "Se connecter",
     "sent": "Nous avons envoyé un code à {{email}}.",
-    "noClub": "Votre compte n'est encore lié à aucun club. Demandez un code d'invitation à votre coach."
+    "noClub": "Votre compte n'est encore lié à aucun club. Demandez un code d'invitation à votre coach.",
+    "password": "Mot de passe (8 caractères minimum)",
+    "signIn": "Se connecter",
+    "createAccount": "Créer un compte",
+    "checkEmail": "Compte créé. Confirmez-le avec le lien envoyé à {{email}}, puis connectez-vous.",
+    "useCode": "Se connecter avec un code par e-mail",
+    "usePassword": "Se connecter avec un mot de passe",
+    "introPassword": "Connectez-vous avec votre e-mail et votre mot de passe, ou créez un compte."
   }
 }

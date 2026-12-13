@@ -199,6 +199,13 @@
     "code": "Code from the e-mail",
     "verify": "Sign in",
     "sent": "We sent a code to {{email}}.",
-    "noClub": "Your account isn't linked to a club yet. Ask your coach for an invite code."
+    "noClub": "Your account isn't linked to a club yet. Ask your coach for an invite code.",
+    "password": "Password (at least 8 characters)",
+    "signIn": "Sign in",
+    "createAccount": "Create account",
+    "checkEmail": "Account created. Confirm it with the link we sent to {{email}}, then sign in.",
+    "useCode": "Sign in with an e-mail code instead",
+    "usePassword": "Sign in with a password instead",
+    "introPassword": "Sign in with your e-mail address and password, or create an account."
   }
 }

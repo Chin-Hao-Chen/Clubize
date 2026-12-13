@@ -199,6 +199,13 @@
     "code": "Code aus der E-Mail",
     "verify": "Anmelden",
     "sent": "Wir haben einen Code an {{email}} gesendet.",
-    "noClub": "Dein Konto ist noch keinem Verein zugeordnet. Frag deinen Coach nach einem Einladungscode."
+    "noClub": "Dein Konto ist noch keinem Verein zugeordnet. Frag deinen Coach nach einem Einladungscode.",
+    "password": "Passwort (mindestens 8 Zeichen)",
+    "signIn": "Anmelden",
+    "createAccount": "Konto erstellen",
+    "checkEmail": "Konto erstellt. Bestätige es über den Link an {{email}} und melde dich dann an.",
+    "useCode": "Stattdessen mit E-Mail-Code anmelden",
+    "usePassword": "Stattdessen mit Passwort anmelden",
+    "introPassword": "Melde dich mit E-Mail und Passwort an oder erstelle ein Konto."
   }
 }

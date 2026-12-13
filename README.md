@@ -20,7 +20,7 @@ npx expo start          # press i / a, or scan the QR code with Expo Go
 
 With no Supabase settings the app runs on **Demo Baseball Club**, a fictional club built into the app (`src/data/demo.ts`). The demo user is the parent of Luca Meier (U12) and an assistant coach of U12, so both the parent and the coach cards show on Home.
 
-`.env` points the app at the club's Supabase project (Zurich). To use the demo club instead, clear the two values in `.env` and restart `npx expo start`. Sign-in is by e-mail code; Apple and Google sign-in come with the store builds.
+`.env` points the app at the club's Supabase project (Zurich). To use the demo club instead, clear the two values in `.env` and restart `npx expo start`. Sign-in is by e-mail + password or an e-mail code; Apple and Google sign-in come with the store builds.
 
 ## Database
 
@@ -36,8 +36,8 @@ supabase/
 Set up a new development project (no database password needed):
 
 1. Supabase → **SQL Editor** → paste `supabase/dev/setup-all.sql` (schema + demo club) → Run.
-2. Supabase → **Authentication → Emails → Magic Link** template: add `{{ .Token }}` to the body so the e-mail contains the sign-in code the app asks for.
-3. Sign in once in the app with your e-mail, then in the SQL Editor run `supabase/dev/link-demo-user.sql` with your address in place of `you@example.com`. You are now Luca Meier's parent and a U12 coach in the demo club.
+2. Development only: Supabase → **Authentication → Sign In / Providers → Email** → turn off **Confirm email**, so new accounts can sign in right away. (Turn it back on, with custom SMTP, before launch.)
+3. In the app tap **Create account** with your e-mail and a password, then in the SQL Editor run `supabase/dev/link-demo-user.sql` with your address in place of `you@example.com`. You are now Luca Meier's parent and a U12 coach in the demo club.
 
 Later schema changes are new files in `supabase/migrations/` (`supabase db push`, or paste them into the SQL Editor).
 
