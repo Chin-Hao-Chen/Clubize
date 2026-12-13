@@ -62,15 +62,32 @@ export function formatTimeRange(startIso: string, endIso: string | null, lang: L
   return endIso ? `${formatTime(startIso, lang)}–${formatTime(endIso, lang)}` : formatTime(startIso, lang);
 }
 
-/** "5 min ago", "Yesterday"… using Intl.RelativeTimeFormat. */
+type Unit = 'second' | 'minute' | 'hour' | 'day';
+
+/** Used where the JS engine lacks Intl.RelativeTimeFormat (Hermes on iOS). */
+const RELATIVE_FALLBACK: Record<Lang, { now: string } & Record<Exclude<Unit, 'second'>, (n: number) => string>> = {
+  en: { now: 'just now', minute: (n) => `${n} min ago`, hour: (n) => `${n} h ago`, day: (n) => (n === 1 ? 'yesterday' : `${n} days ago`) },
+  fr: { now: "à l'instant", minute: (n) => `il y a ${n} min`, hour: (n) => `il y a ${n} h`, day: (n) => (n === 1 ? 'hier' : `il y a ${n} jours`) },
+  de: { now: 'gerade eben', minute: (n) => `vor ${n} Min.`, hour: (n) => `vor ${n} Std.`, day: (n) => (n === 1 ? 'gestern' : `vor ${n} Tagen`) },
+  ja: { now: 'たった今', minute: (n) => `${n}分前`, hour: (n) => `${n}時間前`, day: (n) => (n === 1 ? '昨日' : `${n}日前`) },
+};
+
+function relative(value: number, unit: Unit, lang: Lang): string {
+  if (typeof Intl.RelativeTimeFormat === 'function') {
+    return new Intl.RelativeTimeFormat(localeFor(lang), { numeric: 'auto' }).format(value, unit);
+  }
+  const f = RELATIVE_FALLBACK[lang];
+  return unit === 'second' ? f.now : f[unit](Math.abs(value));
+}
+
+/** "5 min ago", "yesterday"… for past times; older than a week shows the date. */
 export function formatRelative(iso: string, lang: Lang, now: Date = new Date()): string {
   const diffSec = Math.round((new Date(iso).getTime() - now.getTime()) / 1000);
-  const rtf = new Intl.RelativeTimeFormat(localeFor(lang), { numeric: 'auto' });
   const abs = Math.abs(diffSec);
-  if (abs < 60) return rtf.format(0, 'second');
-  if (abs < 3600) return rtf.format(Math.round(diffSec / 60), 'minute');
-  if (abs < 86400) return rtf.format(Math.round(diffSec / 3600), 'hour');
-  if (abs < 86400 * 7) return rtf.format(Math.round(diffSec / 86400), 'day');
+  if (abs < 60) return relative(0, 'second', lang);
+  if (abs < 3600) return relative(Math.round(diffSec / 60), 'minute', lang);
+  if (abs < 86400) return relative(Math.round(diffSec / 3600), 'hour', lang);
+  if (abs < 86400 * 7) return relative(Math.round(diffSec / 86400), 'day', lang);
   return formatDayMonth(iso, lang);
 }
 

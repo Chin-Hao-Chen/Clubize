@@ -1,3 +1,6 @@
+// Hermes on iOS has no Intl.PluralRules; i18next needs it for _one/_other keys.
+import 'intl-pluralrules';
+
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getLocales } from 'expo-localization';
 import { createInstance } from 'i18next';
