@@ -32,6 +32,7 @@ supabase/
   migrations/20261213170000_post_images.sql                 photos on posts (private Storage bucket post-images)
   migrations/20261213180000_profile_photos.sql              player and staff photos, parents' consent (bucket avatars)
   migrations/20261214090000_multi_sport.sql                 sports per club and team; judo belts, grading rules, licences
+  migrations/20261214120000_team_management.sql             teams managed in the app: levels, seasons, archive, coaches
   seed.sql                                      demo clubs, baseball and judo (generated — npm run db:seed)
   dev/demo-judo-club.sql                        adds only the Demo Judo Club to an existing project (generated)
   dev/setup-all.sql                             migrations + seed in one file for the SQL Editor (generated)
@@ -58,6 +59,14 @@ Several sports:
 - Licence reminders 30 and 7 days before expiry: enable **pg_cron** (Database → Extensions) before running the migration, or afterwards run `select cron.schedule('judo-licence-reminders', '0 7 * * *', 'select public.notify_licence_expiry()');` once.
 - Demo mode has a Baseball / Judo switch on Home. In a Supabase project, `supabase/dev/demo-judo-club.sql` adds the Demo Judo Club; set `EXPO_PUBLIC_CLUB_SLUG=demo-judo` to open it.
 - Adding a sport: add it to `SPORTS` in `src/data/types.ts` and `public.sports`, describe it in `src/sports/index.ts`, add its tables and player sections, and `_<sport>` wording where it differs.
+
+Teams and groups (club admins, phone or browser: Teams → Manage):
+
+- Add, rename and archive teams; set sport (when the club has several), level (youth, adults, recreational, competitive) and age group. Archived teams disappear from the app; their games, attendance and stats stay.
+- Assign coaches and team managers from everyone in the club with an account (`staff_candidates`); the head coach shown on the team follows the assigned head coach.
+- Move players to another team of the same sport (e.g. U12 up to U15).
+- New season (`start_new_season`): copies the team with its coaches, optionally takes the players along and archives the old season.
+- Choose the club's sports; a sport with teams can't be removed.
 
 Photos on posts:
 

@@ -36,10 +36,10 @@ const club: DemoDataset['club'] = {
 };
 
 const teams: DemoDataset['teams'] = [
-  { id: KIDS, sport: 'judo', abbr: 'K', name: { en: 'Kids (6–9)', fr: 'Enfants (6–9)', de: 'Kinder (6–9)', ja: 'キッズ（6〜9歳）' }, ageGroup: '6–9', headCoach: 'Sandra Wenger', wins: 0, losses: 0, sort: 1 },
-  { id: YOUTH, sport: 'judo', abbr: 'J', name: { en: 'Youth (10–14)', fr: 'Jeunes (10–14)', de: 'Jugend (10–14)', ja: 'ユース（10〜14歳）' }, ageGroup: '10–14', headCoach: 'Patrick Zbinden', wins: 0, losses: 0, sort: 2 },
-  { id: ADULTS, sport: 'judo', abbr: 'A', name: { en: 'Adults', fr: 'Adultes', de: 'Erwachsene', ja: '一般' }, ageGroup: null, headCoach: 'Patrick Zbinden', wins: 0, losses: 0, sort: 3 },
-  { id: SQUAD, sport: 'judo', abbr: 'C', name: { en: 'Competition squad', fr: 'Groupe compétition', de: 'Wettkampfkader', ja: '選手クラス' }, ageGroup: null, headCoach: 'Sandra Wenger', wins: 0, losses: 0, sort: 4 },
+  { id: KIDS, sport: 'judo', abbr: 'K', name: { en: 'Kids (6–9)', fr: 'Enfants (6–9)', de: 'Kinder (6–9)', ja: 'キッズ（6〜9歳）' }, ageGroup: '6–9', level: 'youth', headCoach: 'Sandra Wenger', wins: 0, losses: 0, sort: 1 },
+  { id: YOUTH, sport: 'judo', abbr: 'J', name: { en: 'Youth (10–14)', fr: 'Jeunes (10–14)', de: 'Jugend (10–14)', ja: 'ユース（10〜14歳）' }, ageGroup: '10–14', level: 'youth', headCoach: 'Patrick Zbinden', wins: 0, losses: 0, sort: 2 },
+  { id: ADULTS, sport: 'judo', abbr: 'A', name: { en: 'Adults', fr: 'Adultes', de: 'Erwachsene', ja: '一般' }, ageGroup: null, level: 'recreational', headCoach: 'Patrick Zbinden', wins: 0, losses: 0, sort: 3 },
+  { id: SQUAD, sport: 'judo', abbr: 'C', name: { en: 'Competition squad', fr: 'Groupe compétition', de: 'Wettkampfkader', ja: '選手クラス' }, ageGroup: null, level: 'competitive', headCoach: 'Sandra Wenger', wins: 0, losses: 0, sort: 4 },
 ];
 
 const j = (n: number, teamId: string, firstName: string, lastName: string, age: number, joinedYearOffset: number): DemoPlayer => ({
@@ -167,7 +167,7 @@ export const judoDemo: DemoDataset = {
   club,
   teams,
   players,
-  user: { id: '00000000-0000-4000-8000-0000000000aa', displayName: 'Demo Parent', childPlayerIds: [P(1)], staffTeamIds: [KIDS, SQUAD] },
+  user: { id: '00000000-0000-4000-8000-0000000000aa', displayName: 'Demo Parent', childPlayerIds: [P(1)], staffTeamIds: [KIDS, SQUAD], isClubAdmin: true },
   joinRequests: [
     {
       id: uuid(107, 1), role: 'parent', teamId: KIDS, fullName: 'Petra Graf', email: 'petra@example.com', birthDate: null,

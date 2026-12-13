@@ -64,6 +64,8 @@ function ClubStack() {
         <Stack.Screen name="news/index" options={{ title: t('news.title') }} />
         <Stack.Screen name="news/[id]" options={{ title: t('news.title') }} />
         <Stack.Screen name="team/[id]" options={{ title: '' }} />
+        <Stack.Screen name="team/manage" options={{ title: t('teamAdmin.manageTitle') }} />
+        <Stack.Screen name="team/edit" options={{ title: t('teamAdmin.editTitle') }} />
         <Stack.Screen name="player/[id]" options={{ title: t('player.title') }} />
         <Stack.Screen name="event/[id]" options={{ title: t('event.title') }} />
         <Stack.Screen name="notifications" options={{ title: t('notifications.title') }} />

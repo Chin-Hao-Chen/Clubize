@@ -1,12 +1,17 @@
 import { addDays, ageOn, clubDateKey, clubWallTimeToIso, currentSeason } from '../lib/dates';
 import { computeProgress } from '../sports/judo/grades';
-import { baseballDemo, type DemoDataset } from './demo';
+import { baseballDemo, type DemoDataset, type DemoTeam } from './demo';
 import type { ClubRepository, EventScope, PostFilter } from './repository';
 import type {
   AbsenceReason,
   ApproveOptions,
   EventInput,
   JoinRequest,
+  Person,
+  SportId,
+  StaffMember,
+  StaffRole,
+  TeamInput,
   JudoGradeRecord,
   JudoProfile,
   JudoProgress,
@@ -57,6 +62,9 @@ export class DemoRepository implements ClubRepository {
   private judoGrades: (JudoGradeRecord & { playerId: string })[];
   private judoProfiles = new Map<string, JudoProfile>();
   private birthDates = new Map<string, string>();
+  private teams: (DemoTeam & { sport: SportId; season: number | null; archived: boolean })[];
+  private staff: (StaffMember & { teamId: string })[];
+  private sports: SportId[];
 
   constructor(now: Date = new Date(), data: DemoDataset = baseballDemo) {
     this.data = data;
@@ -139,6 +147,14 @@ export class DemoRepository implements ClubRepository {
       readAt: n.read ? now.toISOString() : null,
     }));
 
+    this.sports = [...data.club.sports];
+    this.teams = data.teams.map((t) => ({ ...t, sport: t.sport ?? data.club.sports[0], season: null, archived: false }));
+    // Head coaches are fictional people; the demo user coaches their own teams.
+    this.staff = [
+      ...data.teams.map((t) => ({ teamId: t.id, userId: `coach:${t.headCoach}`, name: t.headCoach, role: 'head_coach' as const })),
+      ...data.user.staffTeamIds.map((teamId) => ({ teamId, userId: data.user.id, name: data.user.displayName, role: 'coach' as const })),
+    ];
+
     for (const p of data.players) {
       if (p.age !== undefined) this.birthDates.set(p.id, addDays(this.today, -Math.round(p.age * 365.25 + 40)));
     }
@@ -155,7 +171,7 @@ export class DemoRepository implements ClubRepository {
   }
 
   async getClub(): Promise<Club> {
-    return tick({ ...this.data.club, sports: [...this.data.club.sports] });
+    return tick({ ...this.data.club, sports: [...this.sports] });
   }
 
   async getMe(): Promise<MyContext> {
@@ -167,23 +183,28 @@ export class DemoRepository implements ClubRepository {
       userId: this.data.user.id,
       displayName: this.data.user.displayName,
       children,
-      staffTeamIds: this.data.user.staffTeamIds,
+      staffTeamIds: this.staff
+        .filter((x) => x.userId === this.data.user.id && this.teams.some((t) => t.id === x.teamId && !t.archived))
+        .map((x) => x.teamId),
       memberTeamIds: [...new Set(children.map((c) => c.teamId))],
-      isClubAdmin: false,
+      isClubAdmin: !!this.data.user.isClubAdmin,
     });
   }
 
   private teamOf(id: string): Team {
-    const t = this.data.teams.find((x) => x.id === id);
+    const t = this.teams.find((x) => x.id === id);
     if (!t) throw new NotFoundError('team', id);
     return {
       id: t.id,
       clubId: this.clubId,
-      sport: t.sport ?? this.data.club.sports[0],
+      sport: t.sport,
       abbr: t.abbr,
       name: t.name,
       ageGroup: t.ageGroup,
-      headCoach: t.headCoach,
+      level: t.level ?? null,
+      season: t.season,
+      archived: t.archived,
+      headCoach: this.staff.find((x) => x.teamId === t.id && x.role === 'head_coach')?.name ?? null,
       wins: t.wins,
       losses: t.losses,
       playerCount: this.players.filter((p) => p.teamId === t.id).length,
@@ -191,8 +212,81 @@ export class DemoRepository implements ClubRepository {
     };
   }
 
-  async listTeams(): Promise<Team[]> {
-    return tick(this.data.teams.map((t) => this.teamOf(t.id)).sort((a, b) => a.sort - b.sort));
+  async listTeams(opts: { includeArchived?: boolean } = {}): Promise<Team[]> {
+    return tick(
+      this.teams
+        .filter((t) => opts.includeArchived || !t.archived)
+        .map((t) => this.teamOf(t.id))
+        .sort((a, b) => a.sort - b.sort),
+    );
+  }
+
+  private async assertAdmin() {
+    if (!(await this.getMe()).isClubAdmin) throw new Error('not allowed');
+  }
+
+  async saveTeam(teamId: string | null, i: TeamInput): Promise<string> {
+    await this.assertAdmin();
+    if (!this.sports.includes(i.sport)) throw new Error('sport_not_offered');
+    if (teamId) {
+      this.teams = this.teams.map((t) => (t.id === teamId ? { ...t, ...i } : t));
+      return tick(teamId);
+    }
+    const id = this.newId(1);
+    this.teams.push({ id, ...i, headCoach: '', wins: 0, losses: 0, sort: Math.max(0, ...this.teams.map((t) => t.sort)) + 1, season: null, archived: false });
+    return tick(id);
+  }
+
+  async setTeamArchived(teamId: string, archived: boolean): Promise<void> {
+    await this.assertAdmin();
+    this.teams = this.teams.map((t) => (t.id === teamId ? { ...t, archived } : t));
+  }
+
+  async listTeamStaff(teamId: string): Promise<StaffMember[]> {
+    const order = { head_coach: 0, coach: 1, team_admin: 2 };
+    return tick(
+      this.staff.filter((x) => x.teamId === teamId).map(({ teamId: _t, ...m }) => m).sort((a, b) => order[a.role] - order[b.role]),
+    );
+  }
+
+  async listStaffCandidates(): Promise<Person[]> {
+    await this.assertAdmin();
+    const people = new Map<string, string>([[this.data.user.id, this.data.user.displayName]]);
+    for (const x of this.staff) people.set(x.userId, x.name);
+    return tick([...people].map(([userId, name]) => ({ userId, name })).sort((a, b) => a.name.localeCompare(b.name)));
+  }
+
+  async setTeamStaff(teamId: string, userId: string, role: StaffRole | null): Promise<void> {
+    await this.assertAdmin();
+    const name = (await this.listStaffCandidates()).find((p) => p.userId === userId)?.name ?? '';
+    this.staff = this.staff.filter((x) => !(x.teamId === teamId && x.userId === userId));
+    if (role) this.staff.push({ teamId, userId, name, role });
+  }
+
+  async movePlayers(playerIds: string[], teamId: string): Promise<void> {
+    await this.assertAdmin();
+    this.players = this.players.map((p) => (playerIds.includes(p.id) ? { ...p, teamId } : p));
+    await tick(undefined);
+  }
+
+  async startNewSeason(teamId: string, o: { season: number; movePlayers: boolean; archiveOld: boolean }): Promise<string> {
+    await this.assertAdmin();
+    const old = this.teams.find((t) => t.id === teamId);
+    if (!old) throw new NotFoundError('team', teamId);
+    const id = this.newId(1);
+    this.teams.push({ ...old, id, season: o.season, archived: false, wins: 0, losses: 0 });
+    this.staff.push(...this.staff.filter((x) => x.teamId === teamId).map((x) => ({ ...x, teamId: id })));
+    if (o.movePlayers) this.players = this.players.map((p) => (p.teamId === teamId ? { ...p, teamId: id } : p));
+    if (o.archiveOld) this.teams = this.teams.map((t) => (t.id === teamId ? { ...t, archived: true } : t));
+    return tick(id);
+  }
+
+  async setClubSports(sports: SportId[]): Promise<void> {
+    await this.assertAdmin();
+    if (!sports.length) throw new Error('at least one sport');
+    if (this.teams.some((t) => !sports.includes(t.sport))) throw new Error('sport_in_use');
+    this.sports = [...sports];
+    await tick(undefined);
   }
 
   async getTeam(teamId: string): Promise<Team> {

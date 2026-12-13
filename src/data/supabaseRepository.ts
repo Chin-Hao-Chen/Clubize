@@ -7,6 +7,11 @@ import type {
   ApproveOptions,
   EventInput,
   JoinRequest,
+  Person,
+  SportId,
+  StaffMember,
+  StaffRole,
+  TeamInput,
   JudoGradeRecord,
   JudoProfile,
   JudoProgress,
@@ -213,7 +218,8 @@ export class SupabaseRepository implements ClubRepository {
     const [profile, guardianRows, staffRows, ownPlayers, membership] = await Promise.all([
       this.db.from('profiles').select('display_name, avatar_path').eq('id', this.userId).maybeSingle(),
       this.db.from('guardians').select('player:players(*)').eq('user_id', this.userId).eq('club_id', this.clubId),
-      this.db.from('team_staff').select('team_id').eq('user_id', this.userId).eq('club_id', this.clubId),
+      this.db.from('team_staff').select('team_id, teams!inner(archived_at)').eq('user_id', this.userId).eq('club_id', this.clubId)
+        .is('teams.archived_at', null),
       this.db.from('players').select('id, team_id').eq('user_id', this.userId).eq('club_id', this.clubId),
       this.db.from('club_members').select('role').eq('user_id', this.userId).eq('club_id', this.clubId).maybeSingle(),
     ]);
@@ -232,9 +238,10 @@ export class SupabaseRepository implements ClubRepository {
     };
   }
 
-  private async teamsWithCounts(filter?: string): Promise<Team[]> {
+  private async teamsWithCounts(filter?: string, includeArchived = false): Promise<Team[]> {
     let q = this.db.from('teams').select('*, players(count)').eq('club_id', this.clubId);
     if (filter) q = q.eq('id', filter);
+    else if (!includeArchived) q = q.is('archived_at', null);
     const rows = must(await q.order('sort'));
     return rows.map((r: Row) => ({
       id: r.id,
@@ -248,11 +255,14 @@ export class SupabaseRepository implements ClubRepository {
       losses: r.losses,
       playerCount: r.players?.[0]?.count ?? 0,
       sort: r.sort,
+      level: r.level ?? null,
+      season: r.season ?? null,
+      archived: !!r.archived_at,
     }));
   }
 
-  listTeams() {
-    return this.teamsWithCounts();
+  listTeams(opts: { includeArchived?: boolean } = {}) {
+    return this.teamsWithCounts(undefined, opts.includeArchived);
   }
 
   async getTeam(teamId: string): Promise<Team> {
@@ -490,6 +500,58 @@ export class SupabaseRepository implements ClubRepository {
 
   async rejectJoin(requestId: string, note: string | null): Promise<void> {
     check(await this.db.rpc('reject_join', { p_request: requestId, p_note: note }));
+  }
+
+  async saveTeam(teamId: string | null, i: TeamInput): Promise<string> {
+    const row = { name: i.name, abbr: i.abbr, sport: i.sport, level: i.level, age_group: i.ageGroup };
+    if (teamId) {
+      check(await this.db.from('teams').update(row).eq('id', teamId));
+      return teamId;
+    }
+    const sort = must(await this.db.from('teams').select('sort').eq('club_id', this.clubId).order('sort', { ascending: false }).limit(1));
+    const created = must(
+      await this.db.from('teams').insert({ ...row, club_id: this.clubId, sort: (sort[0]?.sort ?? 0) + 1 }).select('id').single(),
+    );
+    return (created as unknown as Row).id;
+  }
+
+  async setTeamArchived(teamId: string, archived: boolean): Promise<void> {
+    check(await this.db.from('teams').update({ archived_at: archived ? new Date().toISOString() : null }).eq('id', teamId));
+  }
+
+  async listTeamStaff(teamId: string): Promise<StaffMember[]> {
+    const rows = must(await this.db.rpc('team_staff_list', { p_team: teamId }));
+    return rows.map((r: Row) => ({ userId: r.user_id, name: r.display_name, role: r.role }));
+  }
+
+  async listStaffCandidates(): Promise<Person[]> {
+    const rows = must(await this.db.rpc('staff_candidates', { p_club: this.clubId }));
+    return rows.map((r: Row) => ({ userId: r.user_id, name: r.display_name }));
+  }
+
+  async setTeamStaff(teamId: string, userId: string, role: StaffRole | null): Promise<void> {
+    if (role === null) {
+      check(await this.db.from('team_staff').delete().eq('team_id', teamId).eq('user_id', userId));
+      return;
+    }
+    check(
+      await this.db.from('team_staff').upsert({ team_id: teamId, user_id: userId, club_id: this.clubId, role }, { onConflict: 'team_id,user_id' }),
+    );
+  }
+
+  async movePlayers(playerIds: string[], teamId: string): Promise<void> {
+    if (!playerIds.length) return;
+    check(await this.db.from('players').update({ team_id: teamId }).in('id', playerIds));
+  }
+
+  async startNewSeason(teamId: string, o: { season: number; movePlayers: boolean; archiveOld: boolean }): Promise<string> {
+    return must(
+      await this.db.rpc('start_new_season', { p_team: teamId, p_season: o.season, p_move_players: o.movePlayers, p_archive_old: o.archiveOld }),
+    ) as string;
+  }
+
+  async setClubSports(sports: SportId[]): Promise<void> {
+    check(await this.db.rpc('set_club_sports', { p_club: this.clubId, p_sports: sports }));
   }
 
   async listJudoProgress(teamId: string): Promise<JudoProgress[]> {

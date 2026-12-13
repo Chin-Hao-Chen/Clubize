@@ -39,7 +39,27 @@ export type Team = {
   losses: number;
   playerCount: number;
   sort: number;
+  level: TeamLevel | null;
+  /** Season the team plays in, when the club keeps teams per season. */
+  season: number | null;
+  /** Archived teams are hidden from lists; their history stays. */
+  archived: boolean;
 };
+
+export const TEAM_LEVELS = ['youth', 'adult', 'recreational', 'competitive'] as const;
+export type TeamLevel = (typeof TEAM_LEVELS)[number];
+
+/** What a club admin fills in to add or change a team. */
+export type TeamInput = {
+  name: Localized;
+  abbr: string;
+  sport: SportId;
+  level: TeamLevel | null;
+  ageGroup: string | null;
+};
+
+export type StaffMember = { userId: string; name: string; role: StaffRole };
+export type Person = { userId: string; name: string };
 
 export type PhotoStatus = 'pending' | 'approved' | 'declined';
 export type Bats = 'R' | 'L' | 'S';
