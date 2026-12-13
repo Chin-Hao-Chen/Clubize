@@ -275,6 +275,34 @@ select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000
 select pg_temp.check((select count(*) from public.notifications where title->>'en' = 'Club party') = 1, 'club-wide post reaches all members');
 rollback;
 
+-- ── Push notifications ──────────────────────────────────────────────────────
+begin;
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000bb"}', true);
+select pg_temp.fails($$select public.register_push_token('not-a-token', 'ios')$$, 'push token format is checked');
+select public.register_push_token('ExponentPushToken[bbb]', 'ios');
+select public.set_my_locale('de');
+select pg_temp.fails($$insert into public.push_tokens (token, user_id, platform) values ('ExponentPushToken[x]', '00000000-0000-4000-8000-0000000000aa', 'ios')$$, 'no direct writes to push tokens');
+select pg_temp.fails($$select public.push_messages(array[]::uuid[])$$, 'clients cannot build push messages');
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000aa"}', true);
+select public.register_push_token('ExponentPushToken[aaa]', 'android');
+select pg_temp.check((select count(*) from public.push_tokens) = 1, 'A sees only own push token');
+insert into public.events (club_id, team_id, type, visibility, title, starts_at)
+values (:club1, :u12, 'practice', 'team', '{"en":"Push practice","de":"Push-Training"}', now() + interval '3 days');
+reset role;
+select pg_temp.check((select count(*) from net.test_requests) = 1, 'one batched push request for the new event');
+select pg_temp.check((select r.body @> '[{"to":"ExponentPushToken[bbb]","title":"Push-Training","channelId":"default"}]' from net.test_requests r), 'B gets the push in German');
+select pg_temp.check((select not r.body::text like '%aaa%' from net.test_requests r), 'the author gets no push');
+select pg_temp.check((select r.body -> 0 -> 'data' ->> 'linkType' = 'event' from net.test_requests r), 'push opens the event');
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000bb"}', true);
+select public.unregister_push_token('ExponentPushToken[bbb]');
+select pg_temp.check((select count(*) from public.push_tokens) = 0, 'B can remove own token');
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000aa"}', true);
+select public.register_push_token('ExponentPushToken[bbb]', 'ios');
+select pg_temp.check((select count(*) from public.push_tokens) = 2, 'a shared phone moves to the new user');
+rollback;
+
 -- ── Integrity across clubs (as owner, bypassing RLS) ────────────────────────
 select pg_temp.fails($$insert into public.players (club_id, team_id, first_name, last_name) values ('00000000-0000-4000-8000-000000000002', '00000000-0000-4000-8001-000000000001', 'X', 'Y')$$, 'a player cannot point at another club''s team');
 select pg_temp.fails($$insert into public.attendance (event_id, player_id, club_id) values ('00000000-0000-4000-8903-000000000001', '00000000-0000-4000-8002-000000000001', '00000000-0000-4000-8000-000000000002')$$, 'attendance cannot mix clubs');

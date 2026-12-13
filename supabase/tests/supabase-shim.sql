@@ -25,3 +25,13 @@ grant usage on schema public to anon, authenticated, service_role;
 alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
 alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
 alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
+
+-- Stand-in for pg_net: records the push requests instead of sending them.
+create schema net;
+create table net.test_requests (id bigserial primary key, url text, body jsonb, headers jsonb);
+create function net.http_post(
+  url text, body jsonb default '{}'::jsonb, params jsonb default '{}'::jsonb,
+  headers jsonb default '{}'::jsonb, timeout_milliseconds int default 5000
+) returns bigint language sql as $$
+  insert into net.test_requests (url, body, headers) values (url, body, headers) returning id
+$$;
