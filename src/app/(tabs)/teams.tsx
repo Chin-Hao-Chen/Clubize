@@ -1,8 +1,9 @@
+import { router } from 'expo-router';
 import { View } from 'react-native';
 
 import { openTeam } from '@/components/domain';
 import { Badge, Card, Chip, Divider, ErrorView, Loading, Row, Screen, SectionHeader, T } from '@/components/ui';
-import { useClub, useMe, useTeams } from '@/data/queries';
+import { useClub, useMe, usePermissions, useTeams } from '@/data/queries';
 import { useLang } from '@/i18n/useLang';
 import { sportConfig } from '@/sports';
 
@@ -11,6 +12,7 @@ export default function TeamsScreen() {
   const club = useClub();
   const teams = useTeams();
   const me = useMe();
+  const perms = usePermissions();
 
   if (club.isLoading || teams.isLoading) return <Loading />;
   if (club.error || teams.error) return <ErrorView error={club.error ?? teams.error} onRetry={() => { club.refetch(); teams.refetch(); }} />;
@@ -32,7 +34,11 @@ export default function TeamsScreen() {
       </Card>
 
       <Card>
-        <SectionHeader title={t('club.ourTeams')} />
+        <SectionHeader
+          title={t('club.ourTeams')}
+          actionLabel={perms.isClubAdmin ? t('teamAdmin.manage') : undefined}
+          onAction={() => router.push('/team/manage')}
+        />
         {teams.data!.map((team, i) => (
           <View key={team.id}>
             {i > 0 ? <Divider /> : null}

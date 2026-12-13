@@ -21,6 +21,7 @@ import type {
   RsvpStatus,
   SportId,
   JudoGrade,
+  TeamLevel,
   Throws,
   Visibility,
 } from './types';
@@ -63,6 +64,7 @@ export const demoClub: DemoClub = {
 export type DemoTeam = {
   id: string;
   sport?: SportId;
+  level?: TeamLevel | null;
   abbr: string;
   name: Localized;
   ageGroup: string | null;
@@ -131,7 +133,7 @@ export const demoPlayers: DemoPlayer[] = [
 ];
 
 /** The demo user is Luca's parent and an assistant coach of U12. */
-export type DemoUser = { id: string; displayName: string; childPlayerIds: string[]; staffTeamIds: string[] };
+export type DemoUser = { id: string; displayName: string; childPlayerIds: string[]; staffTeamIds: string[]; isClubAdmin?: boolean };
 
 export const demoUser: DemoUser = {
   id: DEMO_USER_ID,

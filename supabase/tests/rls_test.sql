@@ -438,6 +438,38 @@ select pg_temp.check(public.notify_licence_expiry() = 1, 'licence reminder for l
 select pg_temp.check((select count(*) from public.notifications where link_type = 'player' and link_id = :nils and user_id = '00000000-0000-4000-8000-000000000023') = 1, 'the parent gets the licence reminder');
 rollback;
 
+-- ── Team management ─────────────────────────────────────────────────────────
+begin;
+update public.profiles set display_name = 'Carla Coach' where id = '00000000-0000-4000-8000-0000000000cc';
+set local role authenticated;
+-- Coach A (not a club admin) cannot manage teams
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000aa"}', true);
+select pg_temp.fails($$select public.start_new_season('00000000-0000-4000-8001-000000000001', 2030)$$, 'coaches cannot start a new season');
+select pg_temp.fails($$select public.set_club_sports('00000000-0000-4000-8000-000000000001', array['baseball','judo'])$$, 'coaches cannot change the club''s sports');
+select pg_temp.check((select count(*) from public.staff_candidates(:club1)) = 0, 'coaches get no list of people');
+select pg_temp.check((select count(*) from public.team_staff_list(:u12)) = 1, 'members see who coaches a team');
+update public.teams set archived_at = now() where id = :u12;
+select pg_temp.check((select archived_at is null from public.teams where id = :u12), 'coaches cannot archive teams');
+-- Club admin F
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000ff"}', true);
+select pg_temp.check((select count(*) from public.staff_candidates(:club1)) >= 3, 'club admin sees people who could coach');
+insert into public.teams (club_id, abbr, name, level, age_group) values (:club1, 'U15', '{"en":"U15"}', 'youth', 'U15');
+select pg_temp.check((select sport = 'baseball' from public.teams where club_id = :club1 and abbr = 'U15'), 'club admin adds a team in the main sport');
+insert into public.team_staff (team_id, user_id, club_id, role)
+  select id, '00000000-0000-4000-8000-0000000000cc', :club1, 'head_coach' from public.teams where club_id = :club1 and abbr = 'U15';
+select pg_temp.check((select head_coach_name = 'Carla Coach' from public.teams where club_id = :club1 and abbr = 'U15'), 'head coach name follows the assigned coach');
+update public.players set team_id = (select id from public.teams where club_id = :club1 and abbr = 'U15') where id = :noah;
+select pg_temp.check((select t.abbr = 'U15' from public.players p join public.teams t on t.id = p.team_id where p.id = :noah), 'club admin moves a player up');
+select public.start_new_season(:u12, 2030) as new_u12 \gset
+select pg_temp.check((select archived_at is not null from public.teams where id = :u12), 'old season is archived');
+select pg_temp.check((select season = 2030 and sport = 'baseball' and abbr = 'U12' from public.teams where id = :'new_u12'), 'new season copies the team');
+select pg_temp.check((select count(*) from public.players where team_id = :'new_u12') = 9, 'players move to the new season');
+select pg_temp.check((select count(*) from public.team_staff where team_id = :'new_u12') = 1, 'coaches move to the new season');
+select pg_temp.check((select count(*) from public.events where team_id = :u12) > 0, 'old season keeps its games');
+select public.set_club_sports(:club1, array['baseball', 'judo']);
+select pg_temp.check((select sports = array['baseball','judo'] from public.clubs where id = :club1), 'club admin adds a sport');
+rollback;
+
 -- ── Integrity across clubs (as owner, bypassing RLS) ────────────────────────
 select pg_temp.fails($$insert into public.players (club_id, team_id, first_name, last_name) values ('00000000-0000-4000-8000-000000000002', '00000000-0000-4000-8001-000000000001', 'X', 'Y')$$, 'a player cannot point at another club''s team');
 select pg_temp.fails($$insert into public.attendance (event_id, player_id, club_id) values ('00000000-0000-4000-8903-000000000001', '00000000-0000-4000-8002-000000000001', '00000000-0000-4000-8000-000000000002')$$, 'attendance cannot mix clubs');

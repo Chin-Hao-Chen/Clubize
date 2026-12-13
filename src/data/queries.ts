@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useRepo } from './DataProvider';
 import type { EventScope, PostFilter } from './repository';
-import type { AbsenceReason, ApproveOptions, EventInput, JudoGradeRecord, JudoProfile, PostInput, RsvpStatus } from './types';
+import type { AbsenceReason, ApproveOptions, EventInput, JudoGradeRecord, JudoProfile, PostInput, RsvpStatus, SportId, StaffRole, TeamInput } from './types';
 
 /** React Query hooks over the repository. Keys start with the club id so clubs never share cache. */
 const useKey = () => useRepo().clubId;
@@ -17,9 +17,10 @@ export function useMe() {
   return useQuery({ queryKey: [useKey(), 'me'], queryFn: () => repo.getMe() });
 }
 
-export function useTeams() {
+export function useTeams(opts: { includeArchived?: boolean } = {}) {
   const repo = useRepo();
-  return useQuery({ queryKey: [useKey(), 'teams'], queryFn: () => repo.listTeams() });
+  const all = !!opts.includeArchived;
+  return useQuery({ queryKey: [useKey(), 'teams', all], queryFn: () => repo.listTeams({ includeArchived: all }) });
 }
 
 export function useTeam(teamId: string) {
@@ -300,5 +301,47 @@ export function useJudoActions() {
     mutationFn: (v: { kind: 'grade'; playerId: string; record: JudoGradeRecord } | { kind: 'profile'; playerId: string; profile: JudoProfile }) =>
       v.kind === 'grade' ? repo.addJudoGrade(v.playerId, v.record) : repo.saveJudoProfile(v.playerId, v.profile),
     onSuccess: () => qc.invalidateQueries({ queryKey: [key, 'judo'] }),
+  });
+}
+
+// ── Team management (club admins) ───────────────────────────────────────────
+
+export function useTeamStaff(teamId: string | null | undefined) {
+  const repo = useRepo();
+  return useQuery({ queryKey: [useKey(), 'teamStaff', teamId], queryFn: () => repo.listTeamStaff(teamId!), enabled: !!teamId });
+}
+
+export function useStaffCandidates(enabled: boolean) {
+  const repo = useRepo();
+  return useQuery({ queryKey: [useKey(), 'staffCandidates'], queryFn: () => repo.listStaffCandidates(), enabled });
+}
+
+export type TeamAction =
+  | { kind: 'save'; teamId: string | null; input: TeamInput }
+  | { kind: 'archive'; teamId: string; archived: boolean }
+  | { kind: 'staff'; teamId: string; userId: string; role: StaffRole | null }
+  | { kind: 'move'; playerIds: string[]; teamId: string }
+  | { kind: 'season'; teamId: string; season: number; movePlayers: boolean; archiveOld: boolean }
+  | { kind: 'sports'; sports: SportId[] };
+
+/** Every team change; returns the team id for save and season. */
+export function useTeamAdmin() {
+  const repo = useRepo();
+  const qc = useQueryClient();
+  const key = useKey();
+  return useMutation({
+    mutationFn: async (a: TeamAction): Promise<string | void> => {
+      switch (a.kind) {
+        case 'save': return repo.saveTeam(a.teamId, a.input);
+        case 'archive': return repo.setTeamArchived(a.teamId, a.archived);
+        case 'staff': return repo.setTeamStaff(a.teamId, a.userId, a.role);
+        case 'move': return repo.movePlayers(a.playerIds, a.teamId);
+        case 'season': return repo.startNewSeason(a.teamId, { season: a.season, movePlayers: a.movePlayers, archiveOld: a.archiveOld });
+        case 'sports': return repo.setClubSports(a.sports);
+      }
+    },
+    onSuccess: () => {
+      for (const k of ['teams', 'team', 'teamStaff', 'players', 'player', 'me', 'club', 'judo']) qc.invalidateQueries({ queryKey: [key, k] });
+    },
   });
 }

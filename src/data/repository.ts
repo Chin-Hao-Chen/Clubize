@@ -3,6 +3,11 @@ import type {
   ApproveOptions,
   EventInput,
   JoinRequest,
+  Person,
+  SportId,
+  StaffMember,
+  StaffRole,
+  TeamInput,
   JudoGradeRecord,
   JudoProfile,
   JudoProgress,
@@ -35,7 +40,8 @@ export interface ClubRepository {
   getClub(): Promise<Club>;
   getMe(): Promise<MyContext>;
 
-  listTeams(): Promise<Team[]>;
+  /** Active teams; club admins can ask for archived ones too. */
+  listTeams(opts?: { includeArchived?: boolean }): Promise<Team[]>;
   getTeam(teamId: string): Promise<Team>;
   listPlayers(teamId: string): Promise<Player[]>;
   getPlayer(playerId: string): Promise<Player>;
@@ -82,6 +88,22 @@ export interface ClubRepository {
   removePlayerPhoto(playerId: string): Promise<void>;
   /** The user's own photo; null removes it. */
   setMyAvatar(localUri: string | null): Promise<void>;
+
+  // Team management (club admins).
+  /** Creates (teamId null) or changes a team; returns its id. */
+  saveTeam(teamId: string | null, input: TeamInput): Promise<string>;
+  setTeamArchived(teamId: string, archived: boolean): Promise<void>;
+  listTeamStaff(teamId: string): Promise<StaffMember[]>;
+  /** Everyone in the club with an account, who could become a coach. */
+  listStaffCandidates(): Promise<Person[]>;
+  /** Adds, changes (role) or removes (null) a coach or manager. */
+  setTeamStaff(teamId: string, userId: string, role: StaffRole | null): Promise<void>;
+  /** Moves players to another team, e.g. from U12 up to U15. */
+  movePlayers(playerIds: string[], teamId: string): Promise<void>;
+  /** Copies the team (coaches included) for a new season; returns the new team's id. */
+  startNewSeason(teamId: string, o: { season: number; movePlayers: boolean; archiveOld: boolean }): Promise<string>;
+  /** Sports the club offers; the first is the main sport. */
+  setClubSports(sports: SportId[]): Promise<void>;
 
   // Judo module. Other sports never call these.
   /** Progress of every judoka in a group the user may see. */
