@@ -3,16 +3,17 @@ import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { useDataActions } from '@/data/DataProvider';
 import { useNotifications } from '@/data/queries';
-import type { ClubEvent, EventType, Post, PostKind, Team } from '@/data/types';
+import { SPORTS, type ClubEvent, type EventType, type Post, type PostKind, type Team } from '@/data/types';
 import { useLang } from '@/i18n/useLang';
 import { formatDayMonth, formatTimeRange, formatWeekday } from '@/lib/dates';
 import { radius, space } from '@/theme/palette';
 import { useTheme } from '@/theme/ThemeProvider';
 
-import { Chip, T, type ChipTone } from './ui';
+import { Chip, Segmented, T, type ChipTone } from './ui';
 
-export const eventTone: Record<EventType, ChipTone> = { game: 'orange', practice: 'blue', camp: 'purple', event: 'ok' };
+export const eventTone: Record<EventType, ChipTone> = { game: 'orange', practice: 'blue', camp: 'purple', event: 'ok', grading: 'warn' };
 export const postTone: Record<PostKind, ChipTone> = { notice: 'orange', report: 'blue', tryout: 'purple', news: 'neutral' };
 
 export const openEvent = (id: string) => router.push({ pathname: '/event/[id]', params: { id } });
@@ -95,13 +96,22 @@ export function NotificationBell() {
   );
 }
 
+/** Demo mode: a note, and a switch between the demo clubs (one per sport). */
 export function DemoBanner() {
   const { colors } = useTheme();
   const { t } = useLang();
+  const { demoSport, setDemoSport } = useDataActions();
   return (
     <View style={[styles.banner, { backgroundColor: colors.warnBg }]}>
       <Ionicons name="information-circle-outline" size={18} color={colors.warnFg} />
-      <Text style={{ color: colors.warnFg, fontSize: 13, flex: 1 }}>{t('common.demoBanner')}</Text>
+      <View style={{ flex: 1, gap: space.sm }}>
+        <Text style={{ color: colors.warnFg, fontSize: 13 }}>{t('common.demoBanner')}</Text>
+        <Segmented
+          options={SPORTS.map((s) => ({ key: s, label: t(`sports.${s}`) }))}
+          value={demoSport}
+          onChange={setDemoSport}
+        />
+      </View>
     </View>
   );
 }

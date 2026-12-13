@@ -1,23 +1,15 @@
-import { addDays, clubDateKey, clubWallTimeToIso, currentSeason } from '../lib/dates';
-import {
-  demoAttendance,
-  demoClub,
-  demoEvents,
-  demoJoinRequests,
-  demoNoticeReads,
-  demoNotifications,
-  demoPlayers,
-  demoPosts,
-  demoSeasonStats,
-  demoTeams,
-  demoUser,
-} from './demo';
+import { addDays, ageOn, clubDateKey, clubWallTimeToIso, currentSeason } from '../lib/dates';
+import { computeProgress } from '../sports/judo/grades';
+import { baseballDemo, type DemoDataset } from './demo';
 import type { ClubRepository, EventScope, PostFilter } from './repository';
 import type {
   AbsenceReason,
   ApproveOptions,
   EventInput,
   JoinRequest,
+  JudoGradeRecord,
+  JudoProfile,
+  JudoProgress,
   PostInput,
   AppNotification,
   Attendance,
@@ -42,12 +34,13 @@ class NotFoundError extends Error {
 const tick = <T,>(value: T): Promise<T> => new Promise((r) => setTimeout(() => r(value), 60));
 
 /**
- * In-memory repository backed by the fictional Demo Baseball Club.
+ * In-memory repository backed by a fictional demo club (baseball by default, or judo).
  * Writes (RSVP, read receipts, notifications) live for the app session.
  */
 export class DemoRepository implements ClubRepository {
   readonly mode = 'demo' as const;
-  readonly clubId = demoClub.id;
+  readonly clubId: string;
+  private readonly data: DemoDataset;
 
   private readonly today: string;
   private readonly season: number;
@@ -60,15 +53,21 @@ export class DemoRepository implements ClubRepository {
   private attendance: Attendance[];
   private notifications: AppNotification[];
   private readPosts = new Set<string>();
-  private reads = { ...demoNoticeReads };
+  private reads: DemoDataset['noticeReads'];
+  private judoGrades: (JudoGradeRecord & { playerId: string })[];
+  private judoProfiles = new Map<string, JudoProfile>();
+  private birthDates = new Map<string, string>();
 
-  constructor(now: Date = new Date()) {
+  constructor(now: Date = new Date(), data: DemoDataset = baseballDemo) {
+    this.data = data;
+    this.clubId = data.club.id;
+    this.reads = { ...data.noticeReads };
     this.today = clubDateKey(now);
     this.season = currentSeason(now);
 
-    this.players = demoPlayers.map((p) => ({
+    this.players = data.players.map((p) => ({
       id: p.id,
-      clubId: demoClub.id,
+      clubId: this.clubId,
       teamId: p.teamId,
       firstName: p.firstName,
       lastName: p.lastName,
@@ -82,11 +81,11 @@ export class DemoRepository implements ClubRepository {
       photoUrl: null,
     }));
 
-    this.events = demoEvents.map((e) => {
+    this.events = data.events.map((e) => {
       const day = addDays(this.today, e.dayOffset);
       return {
         id: e.id,
-        clubId: demoClub.id,
+        clubId: this.clubId,
         teamId: e.teamId,
         type: e.type,
         status: e.teamScore !== null ? 'final' : 'scheduled',
@@ -106,9 +105,9 @@ export class DemoRepository implements ClubRepository {
       } satisfies ClubEvent;
     });
 
-    this.posts = demoPosts.map((p) => ({
+    this.posts = data.posts.map((p) => ({
       id: p.id,
-      clubId: demoClub.id,
+      clubId: this.clubId,
       teamId: p.teamId,
       kind: p.kind,
       visibility: p.visibility,
@@ -122,15 +121,15 @@ export class DemoRepository implements ClubRepository {
       publishedAt: new Date(now.getTime() - 3600_000 + p.dayOffset * 86400_000).toISOString(),
     }));
 
-    this.joinRequests = demoJoinRequests.map(({ minutesAgo, ...r }) => ({
+    this.joinRequests = data.joinRequests.map(({ minutesAgo, ...r }) => ({
       ...r,
       status: 'pending',
       createdAt: new Date(now.getTime() - minutesAgo * 60000).toISOString(),
     }));
 
-    this.attendance = demoAttendance.map((a) => ({ ...a, checkedIn: false }));
+    this.attendance = data.attendance.map((a) => ({ ...a, checkedIn: a.checkedIn ?? false }));
 
-    this.notifications = demoNotifications.map((n) => ({
+    this.notifications = data.notifications.map((n) => ({
       id: n.id,
       kind: n.kind,
       title: n.title,
@@ -139,33 +138,48 @@ export class DemoRepository implements ClubRepository {
       createdAt: new Date(now.getTime() - n.minutesAgo * 60000).toISOString(),
       readAt: n.read ? now.toISOString() : null,
     }));
+
+    for (const p of data.players) {
+      if (p.age !== undefined) this.birthDates.set(p.id, addDays(this.today, -Math.round(p.age * 365.25 + 40)));
+    }
+    this.judoGrades = (data.judo?.grades ?? []).map((g) => ({
+      playerId: g.playerId, grade: g.grade, awardedOn: addDays(this.today, -g.daysAgo), examiner: g.examiner,
+    }));
+    for (const jp of data.judo?.profiles ?? []) {
+      this.judoProfiles.set(jp.playerId, {
+        weightCategory: jp.weightCategory,
+        licenceNumber: jp.licenceNumber,
+        licenceExpiresOn: jp.licenceExpiresInDays === null ? null : addDays(this.today, jp.licenceExpiresInDays),
+      });
+    }
   }
 
   async getClub(): Promise<Club> {
-    return tick({ ...demoClub });
+    return tick({ ...this.data.club, sports: [...this.data.club.sports] });
   }
 
   async getMe(): Promise<MyContext> {
-    const children = this.players.filter((p) => demoUser.childPlayerIds.includes(p.id));
+    const children = this.players.filter((p) => this.data.user.childPlayerIds.includes(p.id));
     return tick({
       access: 'member',
       ownPlayerIds: [],
       avatarUrl: this.avatarUrl,
-      userId: demoUser.id,
-      displayName: demoUser.displayName,
+      userId: this.data.user.id,
+      displayName: this.data.user.displayName,
       children,
-      staffTeamIds: demoUser.staffTeamIds,
+      staffTeamIds: this.data.user.staffTeamIds,
       memberTeamIds: [...new Set(children.map((c) => c.teamId))],
       isClubAdmin: false,
     });
   }
 
   private teamOf(id: string): Team {
-    const t = demoTeams.find((x) => x.id === id);
+    const t = this.data.teams.find((x) => x.id === id);
     if (!t) throw new NotFoundError('team', id);
     return {
       id: t.id,
-      clubId: demoClub.id,
+      clubId: this.clubId,
+      sport: t.sport ?? this.data.club.sports[0],
       abbr: t.abbr,
       name: t.name,
       ageGroup: t.ageGroup,
@@ -178,7 +192,7 @@ export class DemoRepository implements ClubRepository {
   }
 
   async listTeams(): Promise<Team[]> {
-    return tick(demoTeams.map((t) => this.teamOf(t.id)).sort((a, b) => a.sort - b.sort));
+    return tick(this.data.teams.map((t) => this.teamOf(t.id)).sort((a, b) => a.sort - b.sort));
   }
 
   async getTeam(teamId: string): Promise<Team> {
@@ -187,7 +201,7 @@ export class DemoRepository implements ClubRepository {
 
   async listPlayers(teamId: string): Promise<Player[]> {
     const list = this.players.filter((p) => p.teamId === teamId);
-    return tick(list.sort((a, b) => Number(a.jerseyNumber) - Number(b.jerseyNumber)));
+    return tick(list.sort((a, b) => Number(a.jerseyNumber) - Number(b.jerseyNumber) || a.lastName.localeCompare(b.lastName)));
   }
 
   async getPlayer(playerId: string): Promise<Player> {
@@ -198,7 +212,7 @@ export class DemoRepository implements ClubRepository {
 
   async getPlayerStats(playerId: string): Promise<SeasonStats[]> {
     return tick(
-      demoSeasonStats
+      this.data.seasonStats
         .filter((s) => s.playerId === playerId)
         .map((s) => ({ season: this.season + s.seasonOffset, batting: s.batting, pitching: s.pitching }))
         .sort((a, b) => a.season - b.season),
@@ -328,7 +342,7 @@ export class DemoRepository implements ClubRepository {
   async createEvent(input: EventInput): Promise<string> {
     await this.assertCanWrite(input.teamId);
     const id = this.newId(7);
-    this.events.push({ ...input, id, clubId: demoClub.id, status: 'scheduled', teamScore: null, opponentScore: null });
+    this.events.push({ ...input, id, clubId: this.clubId, status: 'scheduled', teamScore: null, opponentScore: null });
     return tick(id);
   }
 
@@ -355,7 +369,7 @@ export class DemoRepository implements ClubRepository {
     await this.assertCanWrite(input.teamId);
     const id = this.newId(8);
     const { imageConsent: _consent, ...fields } = input;
-    this.posts.push({ ...fields, id, clubId: demoClub.id, imageUrl: input.imagePath, publishedAt: new Date().toISOString() });
+    this.posts.push({ ...fields, id, clubId: this.clubId, imageUrl: input.imagePath, publishedAt: new Date().toISOString() });
     return tick(id);
   }
 
@@ -397,7 +411,7 @@ export class DemoRepository implements ClubRepository {
     if (r.role !== 'staff' && !o.playerId && r.teamId) {
       this.players.push({
         id: this.newId(2),
-        clubId: demoClub.id,
+        clubId: this.clubId,
         teamId: r.teamId,
         firstName: r.role === 'parent' ? r.childFirstName ?? '' : r.fullName.split(' ')[0],
         lastName: r.role === 'parent' ? r.childLastName ?? '' : r.fullName.split(' ').slice(1).join(' '),
@@ -429,7 +443,7 @@ export class DemoRepository implements ClubRepository {
   }
 
   async decidePlayerPhoto(playerId: string, approve: boolean): Promise<void> {
-    if (!demoUser.childPlayerIds.includes(playerId)) throw new Error('not allowed');
+    if (!this.data.user.childPlayerIds.includes(playerId)) throw new Error('not allowed');
     this.updatePlayer(playerId, approve ? { photoStatus: 'approved' } : { photoPath: null, photoStatus: 'declined', photoUrl: null });
   }
 
@@ -444,6 +458,64 @@ export class DemoRepository implements ClubRepository {
 
   private updatePlayer(playerId: string, patch: Partial<Player>) {
     this.players = this.players.map((p) => (p.id === playerId ? { ...p, ...patch } : p));
+  }
+
+  private judoProgressOf(playerId: string): JudoProgress {
+    const practices = new Map(this.events.filter((e) => e.type === 'practice' && e.status !== 'cancelled').map((e) => [e.id, e]));
+    const attended = this.attendance
+      .filter((a) => a.playerId === playerId && a.checkedIn && practices.has(a.eventId))
+      .map((a) => clubDateKey(new Date(practices.get(a.eventId)!.startsAt)));
+    const birth = this.birthDates.get(playerId);
+    return computeProgress({
+      playerId,
+      grades: this.judoGrades.filter((g) => g.playerId === playerId),
+      attended,
+      age: birth ? ageOn(birth, this.today) : null,
+      rules: this.data.judo?.rules ?? [],
+    });
+  }
+
+  async listJudoProgress(teamId: string): Promise<JudoProgress[]> {
+    return tick(this.players.filter((p) => p.teamId === teamId).map((p) => this.judoProgressOf(p.id)));
+  }
+
+  async getJudoProgress(playerId: string): Promise<JudoProgress | null> {
+    await this.getPlayer(playerId);
+    return tick(this.judoProgressOf(playerId));
+  }
+
+  async listJudoGrades(playerId: string): Promise<JudoGradeRecord[]> {
+    return tick(
+      this.judoGrades
+        .filter((g) => g.playerId === playerId)
+        .map(({ playerId: _p, ...g }) => g)
+        .sort((a, b) => b.awardedOn.localeCompare(a.awardedOn)),
+    );
+  }
+
+  async addJudoGrade(playerId: string, record: JudoGradeRecord): Promise<void> {
+    await this.assertCanWrite((await this.getPlayer(playerId)).teamId);
+    this.judoGrades = this.judoGrades.filter((g) => !(g.playerId === playerId && g.grade === record.grade));
+    this.judoGrades.push({ ...record, playerId });
+    await tick(undefined);
+  }
+
+  /** Like the database: the judoka's parents and the group's coaches only. */
+  private async canSeePrivate(playerId: string): Promise<boolean> {
+    const me = await this.getMe();
+    const p = await this.getPlayer(playerId);
+    return me.isClubAdmin || me.staffTeamIds.includes(p.teamId) || this.data.user.childPlayerIds.includes(playerId);
+  }
+
+  async getJudoProfile(playerId: string): Promise<JudoProfile | null> {
+    if (!(await this.canSeePrivate(playerId))) return tick(null);
+    return tick(this.judoProfiles.get(playerId) ?? null);
+  }
+
+  async saveJudoProfile(playerId: string, profile: JudoProfile): Promise<void> {
+    await this.assertCanWrite((await this.getPlayer(playerId)).teamId);
+    this.judoProfiles.set(playerId, profile);
+    await tick(undefined);
   }
 
   async listNotifications(): Promise<AppNotification[]> {

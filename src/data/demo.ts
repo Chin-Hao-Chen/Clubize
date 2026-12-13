@@ -19,6 +19,8 @@ import type {
   Position,
   PostKind,
   RsvpStatus,
+  SportId,
+  JudoGrade,
   Throws,
   Visibility,
 } from './types';
@@ -29,8 +31,21 @@ export const DEMO_USER_ID = '00000000-0000-4000-8000-0000000000aa';
 const uuid = (group: number, n: number) =>
   `00000000-0000-4000-8${String(group).padStart(3, '0')}-${String(n).padStart(12, '0')}`;
 
-export const demoClub = {
+export type DemoClub = {
+  id: string;
+  slug: string;
+  name: string;
+  shortName: string;
+  primaryColor: string;
+  foundedYear: number;
+  homeField: string;
+  sports: SportId[];
+  description: Localized;
+};
+
+export const demoClub: DemoClub = {
   id: DEMO_CLUB_ID,
+  sports: ['baseball'],
   slug: 'demo',
   name: 'Demo Baseball Club',
   shortName: 'DBC',
@@ -42,11 +57,12 @@ export const demoClub = {
     fr: 'Un club fictif pour présenter Clubize. Quatre équipes, des U12 aux seniors, jouent au Demo Ballpark.',
     de: 'Ein fiktiver Verein zur Vorführung von Clubize. Vier Teams, von U12 bis zu den Herren, spielen im Demo Ballpark.',
     ja: 'Clubize のデモ用の架空クラブです。U12 からシニアまで 4 チームが Demo Ballpark で活動しています。',
-  } satisfies Localized,
+  },
 };
 
 export type DemoTeam = {
   id: string;
+  sport?: SportId;
   abbr: string;
   name: Localized;
   ageGroup: string | null;
@@ -78,11 +94,13 @@ export type DemoPlayer = {
   teamId: string;
   firstName: string;
   lastName: string;
-  jerseyNumber: string;
-  position: Position;
-  bats: Bats;
-  throws: Throws;
+  jerseyNumber: string | null;
+  position: Position | null;
+  bats: Bats | null;
+  throws: Throws | null;
   joinedYearOffset: number; // years before the current season
+  /** Age in years today; sets a birth date (only staff and parents see it). */
+  age?: number;
 };
 
 const p = (
@@ -113,7 +131,9 @@ export const demoPlayers: DemoPlayer[] = [
 ];
 
 /** The demo user is Luca's parent and an assistant coach of U12. */
-export const demoUser = {
+export type DemoUser = { id: string; displayName: string; childPlayerIds: string[]; staffTeamIds: string[] };
+
+export const demoUser: DemoUser = {
   id: DEMO_USER_ID,
   displayName: 'Demo Parent',
   childPlayerIds: [uuid(2, 1)],
@@ -121,7 +141,13 @@ export const demoUser = {
 };
 
 /** Pending join requests the demo coach (U12) can decide on. */
-export const demoJoinRequests = [
+export type DemoJoinRequest = {
+  id: string; role: 'parent' | 'player' | 'staff'; teamId: string | null; fullName: string; email: string | null;
+  birthDate: string | null; childFirstName: string | null; childLastName: string | null; childBirthDate: string | null;
+  message: string | null; minutesAgo: number;
+};
+
+export const demoJoinRequests: DemoJoinRequest[] = [
   {
     id: uuid(6, 1), role: 'parent' as const, teamId: U12, fullName: 'Sara Brunner', email: 'sara@example.com',
     birthDate: null, childFirstName: 'Elia', childLastName: 'Brunner', childBirthDate: '2016-05-14',
@@ -226,7 +252,7 @@ export const demoEvents: DemoEvent[] = [
   },
 ];
 
-export type DemoAttendance = { eventId: string; playerId: string; status: RsvpStatus; reason: AbsenceReason | null };
+export type DemoAttendance = { eventId: string; playerId: string; status: RsvpStatus | null; reason: AbsenceReason | null; checkedIn?: boolean };
 
 /** Replies already in for the next U12 game; Luca (the demo child) has not replied yet. */
 export const demoAttendance: DemoAttendance[] = [
@@ -322,7 +348,7 @@ export type DemoNotification = {
   read: boolean;
   title: Localized;
   body: Localized | null;
-  link: { type: 'event' | 'post'; id: string } | null;
+  link: { type: 'event' | 'post' | 'player'; id: string } | null;
 };
 
 export const demoNotifications: DemoNotification[] = [
@@ -354,3 +380,40 @@ export const demoNotifications: DemoNotification[] = [
 
 /** Read receipts for the U12 notice (coach view): 7 of 10 families have confirmed. */
 export const demoNoticeReads = { postId: uuid(4, 1), readBy: 7, audience: 10 };
+
+/** Judo module data: grades, the club's grading rules and licences. */
+export type DemoJudo = {
+  grades: { playerId: string; grade: JudoGrade; daysAgo: number; examiner: string | null }[];
+  rules: { grade: JudoGrade; minAge: number | null; minSessions: number | null }[];
+  profiles: { playerId: string; weightCategory: string | null; licenceNumber: string | null; licenceExpiresInDays: number | null }[];
+};
+
+/** Everything one demo club needs. The app can switch between demo clubs in Me. */
+export type DemoDataset = {
+  club: DemoClub;
+  teams: DemoTeam[];
+  players: DemoPlayer[];
+  user: DemoUser;
+  joinRequests: DemoJoinRequest[];
+  seasonStats: DemoSeasonStats[];
+  events: DemoEvent[];
+  attendance: DemoAttendance[];
+  posts: DemoPost[];
+  notifications: DemoNotification[];
+  noticeReads: { postId: string; readBy: number; audience: number };
+  judo?: DemoJudo;
+};
+
+export const baseballDemo: DemoDataset = {
+  club: demoClub,
+  teams: demoTeams,
+  players: demoPlayers,
+  user: demoUser,
+  joinRequests: demoJoinRequests,
+  seasonStats: demoSeasonStats,
+  events: demoEvents,
+  attendance: demoAttendance,
+  posts: demoPosts,
+  notifications: demoNotifications,
+  noticeReads: demoNoticeReads,
+};

@@ -15,7 +15,8 @@
     "teams": "Teams",
     "schedule": "Schedule",
     "shop": "Shop",
-    "me": "Me"
+    "me": "Me",
+    "teams_judo": "Groups"
   },
   "header": {
     "notifications": "Notifications",
@@ -41,7 +42,9 @@
     "joinTitle": "Part of the club?",
     "joinGuest": "You're looking around as a fan. Club staff, parents and players can create an account and ask the club to join.",
     "joinFan": "Coach, parent or player? Ask the club to join.",
-    "joinButton": "Join the club"
+    "joinButton": "Join the club",
+    "noReplyCount_judo_one": "judoka hasn't replied",
+    "noReplyCount_judo_other": "judoka haven't replied"
   },
   "news": {
     "title": "News",
@@ -53,19 +56,23 @@
     "confirmRead": "I have read this",
     "readConfirmed": "Read confirmed",
     "readReceipt": "Read by {{read}} of {{total}}",
-    "empty": "No news yet."
+    "empty": "No news yet.",
+    "filterMine_judo": "My groups"
   },
   "postKind": {
     "news": "News",
     "notice": "Notice",
     "report": "Game report",
-    "tryout": "Tryouts"
+    "tryout": "Tryouts",
+    "report_judo": "Competition report"
   },
   "club": {
     "overview": "Club overview",
     "founded": "Founded {{year}}",
     "homeField": "Home field: {{name}}",
-    "ourTeams": "Our teams"
+    "ourTeams": "Our teams",
+    "ourTeams_judo": "Our groups",
+    "homeField_judo": "Training hall: {{name}}"
   },
   "team": {
     "players_one": "{{count}} player",
@@ -75,7 +82,12 @@
     "schedule": "Team schedule",
     "roster": "Roster",
     "mine": "My team",
-    "shopSoon": "Team shop arrives in phase 2"
+    "shopSoon": "Team shop arrives in phase 2",
+    "players_judo_one": "{{count}} judoka",
+    "players_judo_other": "{{count}} judoka",
+    "schedule_judo": "Group schedule",
+    "mine_judo": "My group",
+    "shopSoon_judo": "Club shop arrives in phase 2"
   },
   "player": {
     "title": "Player",
@@ -89,7 +101,9 @@
     "noStats": "No stats recorded yet.",
     "statsNote": "Coaches enter stats after each game, and they appear here automatically.",
     "privacy": "Public profiles show only number, position and photos a parent has approved. Birthdays and contact details are visible only to the team's coaches and parents.",
-    "batsThrows": "Bats {{bats}} / Throws {{throws}}"
+    "batsThrows": "Bats {{bats}} / Throws {{throws}}",
+    "title_judo": "Judoka",
+    "privacy_judo": "Club members see name, group, belt and photos a parent has approved. Birthday, licence and contact details are visible only to the group's coaches and parents."
   },
   "positions": {
     "P": "Pitcher",
@@ -134,13 +148,18 @@
     "allTeams": "All teams",
     "empty": "Nothing scheduled.",
     "upcoming": "Upcoming",
-    "past": "Past"
+    "past": "Past",
+    "myTeams_judo": "My groups",
+    "allTeams_judo": "All groups"
   },
   "eventType": {
     "game": "Game",
     "practice": "Practice",
     "camp": "Camp",
-    "event": "Event"
+    "event": "Event",
+    "grading": "Grading",
+    "game_judo": "Competition",
+    "practice_judo": "Training"
   },
   "event": {
     "title": "Event",
@@ -172,7 +191,9 @@
     "attendance_one": "Attendance ({{count}} player)",
     "attendance_other": "Attendance ({{count}} players)",
     "checkIn": "Check-in",
-    "present": "Present"
+    "present": "Present",
+    "attendance_judo_one": "Attendance ({{count}} judoka)",
+    "attendance_judo_other": "Attendance ({{count}} judoka)"
   },
   "notifications": {
     "title": "Notifications",
@@ -238,11 +259,13 @@
     "team": "Team only",
     "publicHint": "Also visible to fans without an account.",
     "membersHint": "Visible to approved members of the club.",
-    "teamHint": "Visible to the team's players, parents and coaches."
+    "teamHint": "Visible to the team's players, parents and coaches.",
+    "team_judo": "Group only",
+    "teamHint_judo": "Visible to the group's judoka, parents and coaches."
   },
   "onboarding": {
     "title": "Welcome",
-    "subtitle": "News, schedules and teams of your baseball club.",
+    "subtitle": "News, schedules and teams of your sports club.",
     "whoAreYou": "Who are you?",
     "staffHint": "Coaches, team managers and the club board. The club admins approve your account.",
     "parentHint": "Follow your child's team, reply to games and practices. A coach approves your account.",
@@ -282,7 +305,9 @@
     "rejected": "{{club}} did not approve your last request. You can send a new one.",
     "guestTitle": "Create an account first",
     "guestBody": "To join the club as staff, parent or player, or to buy in the shop later, create an account. Your club approves staff, parents and players.",
-    "createAccount": "Create account or sign in"
+    "createAccount": "Create account or sign in",
+    "team_judo": "Your group",
+    "childTeam_judo": "Your child's group"
   },
   "pending": {
     "title": "Waiting for approval",
@@ -364,7 +389,9 @@
     "endBeforeStart": "Must be after the start.",
     "meetAfterStart": "Must be before the start.",
     "fixErrors": "Please fix the fields marked in red.",
-    "notAllowed": "Only club admins and the team's coaches can do this."
+    "notAllowed": "Only club admins and the team's coaches can do this.",
+    "team_judo": "Group",
+    "eventTitlePlaceholder_judo": "e.g. Kids training"
   },
   "approvals": {
     "title": "Join requests",
@@ -423,6 +450,54 @@
     "shown": "Shown",
     "declined": "A parent declined the last photo",
     "removeTitle": "Remove the photo?",
-    "removeBody": "The photo of {{name}} is deleted."
+    "removeBody": "The photo of {{name}} is deleted.",
+    "coachHint_judo": "Photos of judoka under 18 are shown once a parent agrees in the app."
+  },
+  "sports": {
+    "baseball": "Baseball",
+    "judo": "Judo"
+  },
+  "judo": {
+    "grade": {
+      "6kyu": "White belt (6th kyu)",
+      "5kyu": "Yellow belt (5th kyu)",
+      "4kyu": "Orange belt (4th kyu)",
+      "3kyu": "Green belt (3rd kyu)",
+      "2kyu": "Blue belt (2nd kyu)",
+      "1kyu": "Brown belt (1st kyu)",
+      "1dan": "Black belt (1st dan)",
+      "2dan": "Black belt (2nd dan)",
+      "3dan": "Black belt (3rd dan)",
+      "4dan": "Black belt (4th dan)",
+      "5dan": "Black belt (5th dan)"
+    },
+    "belt": "Belt",
+    "noGrade": "No grade yet",
+    "since": "Since {{date}}",
+    "next": "Next: {{grade}}",
+    "ready": "Ready for grading",
+    "classesLeft_one": "{{count}} more class",
+    "classesLeft_other": "{{count}} more classes",
+    "classesOf_one": "{{count}} of {{min}} classes since the last grading",
+    "classesOf_other": "{{count}} of {{min}} classes since the last grading",
+    "classesSince_one": "{{count}} class since the last grading",
+    "classesSince_other": "{{count}} classes since the last grading",
+    "minAge": "From age {{age}}",
+    "classesHint": "Counted from the coaches' check-ins at trainings. The club sets the rules for each belt.",
+    "history": "Gradings",
+    "addGrade": "Record a passed grading",
+    "gradePassed": "Grade passed",
+    "gradeDate": "Date",
+    "examiner": "Examiner (optional)",
+    "licence": "Licence",
+    "weight": "Weight category",
+    "licenceNumber": "Licence number",
+    "validUntil": "Valid until",
+    "expired": "Expired",
+    "expiresSoon": "Expires soon",
+    "valid": "Valid",
+    "noLicence": "No licence entered yet.",
+    "licenceHint": "Needed for official competitions. Only the judoka, the parents and the coaches see this. The app reminds you 30 and 7 days before it runs out.",
+    "editLicence": "Edit licence"
   }
 }

@@ -77,10 +77,10 @@ set client_min_messages = notice;
 -- ── Anonymous visitor ───────────────────────────────────────────────────────
 begin;
 set local role anon;
-select pg_temp.check((select count(*) from public.clubs) = 2, 'anon sees active clubs');
+select pg_temp.check((select count(*) from public.clubs) = 3, 'anon sees active clubs');
 select pg_temp.check((select count(*) from public.teams where club_id = :club1) = 4, 'anon sees public team list');
 select pg_temp.check((select count(*) from public.players) = 0, 'anon cannot see any players');
-select pg_temp.check((select count(*) from public.posts where visibility = 'public') = 3, 'anon sees public posts');
+select pg_temp.check((select count(*) from public.posts where visibility = 'public' and club_id = :club1) = 3, 'anon sees public posts');
 select pg_temp.check(not exists (select 1 from public.posts where id = :u12_notice), 'anon cannot see team notice');
 select pg_temp.check(not exists (select 1 from public.events where visibility = 'team'), 'anon cannot see team-only events');
 select pg_temp.fails($$insert into public.posts (club_id, title, body) values ('00000000-0000-4000-8000-000000000001', '{"en":"x"}', '{"en":"x"}')$$, 'anon cannot write posts');
@@ -380,6 +380,62 @@ insert into storage.objects (bucket_id, name) values ('avatars', 'users/00000000
 select pg_temp.fails($$insert into storage.objects (bucket_id, name) values ('avatars', 'users/00000000-0000-4000-8000-0000000000aa/88888888-8888-4888-8888-888888888888.jpg')$$, 'cannot upload into someone else''s folder');
 select public.set_my_avatar('users/00000000-0000-4000-8000-0000000000cc/88888888-8888-4888-8888-888888888888.jpg');
 select pg_temp.fails($$update public.profiles set avatar_path = null$$, 'avatar column only changes through set_my_avatar');
+rollback;
+
+-- ── Multi-sport and judo ────────────────────────────────────────────────────
+\set judo_club '''00000000-0000-4000-8100-000000000001'''
+\set kids '''00000000-0000-4000-8101-000000000001'''
+\set squad '''00000000-0000-4000-8101-000000000004'''
+\set lena '''00000000-0000-4000-8102-000000000001'''
+\set aiko '''00000000-0000-4000-8102-000000000003'''
+\set nils '''00000000-0000-4000-8102-000000000031'''
+begin;
+insert into auth.users (id, email) values
+  ('00000000-0000-4000-8000-000000000021', 'judo-coach-kids@example.com'),
+  ('00000000-0000-4000-8000-000000000022', 'judo-parent-lena@example.com'),
+  ('00000000-0000-4000-8000-000000000023', 'judo-parent-other@example.com');
+insert into public.team_staff (team_id, user_id, club_id) values (:kids, '00000000-0000-4000-8000-000000000021', :judo_club);
+insert into public.guardians (player_id, user_id, club_id) values
+  (:lena, '00000000-0000-4000-8000-000000000022', :judo_club),
+  ('00000000-0000-4000-8102-000000000002', '00000000-0000-4000-8000-000000000023', :judo_club),
+  (:nils, '00000000-0000-4000-8000-000000000023', :judo_club);
+-- Sports (as owner)
+select pg_temp.check((select sports = array['judo'] from public.clubs where id = :judo_club), 'judo club offers judo');
+select pg_temp.check((select bool_and(sport = 'judo') from public.teams where club_id = :judo_club), 'judo groups are judo');
+insert into public.teams (id, club_id, abbr, name) values ('00000000-0000-4000-8101-000000000099', :judo_club, 'X', '{"en":"New group"}');
+select pg_temp.check((select sport = 'judo' from public.teams where id = '00000000-0000-4000-8101-000000000099'), 'a new team gets the club''s main sport');
+select pg_temp.fails($$insert into public.teams (club_id, abbr, name, sport) values ('00000000-0000-4000-8100-000000000001', 'B', '{"en":"B"}', 'baseball')$$, 'a team''s sport must be offered by the club');
+select pg_temp.fails($$update public.clubs set sports = array['baseball'] where id = '00000000-0000-4000-8100-000000000001'$$, 'a sport in use cannot be removed');
+select pg_temp.fails($$update public.clubs set sports = array['curling'] where id = '00000000-0000-4000-8000-000000000002'$$, 'unknown sports are rejected');
+update public.clubs set sports = array['judo', 'baseball'] where id = :judo_club;
+select pg_temp.check((select count(*) from public.teams where club_id = :judo_club) = 5, 'club can add a second sport');
+update public.judo_profiles set licence_expires_on = current_date + 30 where player_id = :nils;
+set local role authenticated;
+-- Parent of Lena: sees belts and Lena's progress, not other children's licences, cannot write
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-000000000022"}', true);
+select pg_temp.check((select count(*) from public.judo_grades where club_id = :judo_club) > 10, 'members see belts');
+select pg_temp.check((select count(*) from public.judo_profiles) = 1, 'parent sees only own child''s licence');
+select pg_temp.check((select sessions = 27 and grade = '6kyu' and next_grade = '5kyu' and min_sessions = 30 and not eligible from public.judo_progress(null, :lena)), 'progress counts classes since the last grade');
+select pg_temp.check((select sessions from public.judo_progress(null, :aiko)) = 0, 'parent sees no classes of other children');
+select pg_temp.fails($$insert into public.judo_grades (player_id, club_id, grade, awarded_on) values ('00000000-0000-4000-8102-000000000001', '00000000-0000-4000-8100-000000000001', '5kyu', current_date)$$, 'parents cannot award belts');
+update public.judo_profiles set licence_number = 'X' where player_id = :lena;
+select pg_temp.check((select licence_number is null from public.judo_profiles where player_id = :lena), 'parents cannot edit licences');
+-- Kids coach: sees the whole group, awards a belt, cannot touch the competition squad
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-000000000021"}', true);
+select pg_temp.check((select count(*) from public.judo_progress(:kids)) = 6, 'coach sees the group''s progress');
+select pg_temp.check((select eligible from public.judo_progress(:kids) where player_id = :aiko), 'coach sees who is ready for the grading');
+insert into public.judo_grades (player_id, club_id, grade, awarded_on, examiner) values (:aiko, :judo_club, '4kyu', current_date, 'Test');
+select pg_temp.check((select grade = '4kyu' and sessions = 0 and next_grade = '3kyu' from public.judo_progress(null, :aiko)), 'a new grade restarts the count');
+select pg_temp.fails($$insert into public.judo_grades (player_id, club_id, grade, awarded_on) values ('00000000-0000-4000-8102-000000000031', '00000000-0000-4000-8100-000000000001', '1dan', current_date)$$, 'coach of another group cannot award belts');
+select pg_temp.fails($$insert into public.judo_grade_rules (club_id, grade, min_age) values ('00000000-0000-4000-8100-000000000001', '2dan', 20)$$, 'only club admins set grading rules');
+select pg_temp.fails($$insert into public.judo_grades (player_id, club_id, grade, awarded_on) values ('00000000-0000-4000-8102-000000000002', '00000000-0000-4000-8100-000000000001', '7kyu', current_date)$$, 'unknown grades are rejected');
+-- Baseball members cannot see judo data
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000aa"}', true);
+select pg_temp.check((select count(*) from public.judo_grades) = 0, 'other clubs see no belts');
+reset role;
+-- Licence reminder (daily job): Nils (30 days) gets one, sent to the squad's staff and family
+select pg_temp.check(public.notify_licence_expiry() = 1, 'licence reminder for licences running out in 30 days');
+select pg_temp.check((select count(*) from public.notifications where link_type = 'player' and link_id = :nils and user_id = '00000000-0000-4000-8000-000000000023') = 1, 'the parent gets the licence reminder');
 rollback;
 
 -- ── Integrity across clubs (as owner, bypassing RLS) ────────────────────────

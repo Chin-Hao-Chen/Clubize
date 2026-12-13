@@ -5,10 +5,12 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 
+import { baseballDemo } from './demo';
+import { judoDemo } from './demoJudo';
 import { DemoRepository } from './demoRepository';
 import type { ClubRepository } from './repository';
 import { SupabaseRepository } from './supabaseRepository';
-import type { JoinRole } from './types';
+import type { JoinRole, SportId } from './types';
 
 /** A club as listed by my_access(): the user's standing with it. */
 export type ClubAccess = {
@@ -45,13 +47,19 @@ type Actions = {
   /** The role picked on the first screen, kept until the join form is sent. */
   intendedRole: SignUpRole | null;
   setIntendedRole: (role: SignUpRole | null) => void;
+  /** Demo mode only: which fictional club is shown (to present Clubize to different sports). */
+  demoSport: SportId;
+  setDemoSport: (sport: SportId) => void;
 };
+
+const DEMO_DATA = { baseball: baseballDemo, judo: judoDemo } as const;
 
 const DataContext = createContext<DataState>({ status: 'loading' });
 const ActionsContext = createContext<Actions | null>(null);
 
 const GUEST_KEY = 'clubize.guest';
 const ROLE_KEY = 'clubize.signupRole';
+const DEMO_KEY = 'clubize.demoSport';
 /** Optional: pin the app to one club (white-label builds). Otherwise the first club is used. */
 const CLUB_SLUG = process.env.EXPO_PUBLIC_CLUB_SLUG;
 
@@ -108,7 +116,8 @@ type Lookup = { key: string; state: DataState };
  */
 export function DataProvider({ children }: { children: ReactNode }) {
   const session = useSupabaseSession();
-  const [demo] = useState(() => (isSupabaseConfigured ? null : new DemoRepository()));
+  const [demoSport, setDemoSportState] = useState<SportId>('baseball');
+  const demo = useMemo(() => (isSupabaseConfigured ? null : new DemoRepository(new Date(), DEMO_DATA[demoSport])), [demoSport]);
   const [guest, setGuest] = useState<boolean | undefined>(undefined);
   const [intendedRole, setRole] = useState<SignUpRole | null>(null);
   const [version, setVersion] = useState(0);
@@ -116,9 +125,10 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const userId = session?.user.id;
 
   useEffect(() => {
-    AsyncStorage.multiGet([GUEST_KEY, ROLE_KEY]).then(([[, g], [, r]]) => {
+    AsyncStorage.multiGet([GUEST_KEY, ROLE_KEY, DEMO_KEY]).then(([[, g], [, r], [, d]]) => {
       setGuest(g === '1');
       setRole((r as SignUpRole | null) ?? null);
+      if (d === 'judo') setDemoSportState('judo');
     });
   }, []);
 
@@ -191,8 +201,14 @@ export function DataProvider({ children }: { children: ReactNode }) {
       },
       intendedRole,
       setIntendedRole,
+      demoSport,
+      setDemoSport: (sport: SportId) => {
+        AsyncStorage.setItem(DEMO_KEY, sport);
+        queryClient.clear();
+        setDemoSportState(sport);
+      },
     }),
-    [intendedRole, setIntendedRole],
+    [intendedRole, setIntendedRole, demoSport],
   );
 
   return (

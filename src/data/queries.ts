@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useRepo } from './DataProvider';
 import type { EventScope, PostFilter } from './repository';
-import type { AbsenceReason, ApproveOptions, EventInput, PostInput, RsvpStatus } from './types';
+import type { AbsenceReason, ApproveOptions, EventInput, JudoGradeRecord, JudoProfile, PostInput, RsvpStatus } from './types';
 
 /** React Query hooks over the repository. Keys start with the club id so clubs never share cache. */
 const useKey = () => useRepo().clubId;
@@ -267,5 +267,38 @@ export function usePhotoActions() {
       return repo.setMyAvatar(v.uri);
     },
     onSuccess: (_d, v) => refresh('playerId' in v ? v.playerId : undefined),
+  });
+}
+
+// ── Judo module ─────────────────────────────────────────────────────────────
+
+export function useJudoProgressList(teamId: string, enabled: boolean) {
+  const repo = useRepo();
+  return useQuery({ queryKey: [useKey(), 'judo', 'progress', 'team', teamId], queryFn: () => repo.listJudoProgress(teamId), enabled });
+}
+
+export function useJudoProgress(playerId: string, enabled = true) {
+  const repo = useRepo();
+  return useQuery({ queryKey: [useKey(), 'judo', 'progress', 'player', playerId], queryFn: () => repo.getJudoProgress(playerId), enabled });
+}
+
+export function useJudoGrades(playerId: string, enabled = true) {
+  const repo = useRepo();
+  return useQuery({ queryKey: [useKey(), 'judo', 'grades', playerId], queryFn: () => repo.listJudoGrades(playerId), enabled });
+}
+
+export function useJudoProfile(playerId: string, enabled = true) {
+  const repo = useRepo();
+  return useQuery({ queryKey: [useKey(), 'judo', 'profile', playerId], queryFn: () => repo.getJudoProfile(playerId), enabled });
+}
+
+export function useJudoActions() {
+  const repo = useRepo();
+  const qc = useQueryClient();
+  const key = useKey();
+  return useMutation({
+    mutationFn: (v: { kind: 'grade'; playerId: string; record: JudoGradeRecord } | { kind: 'profile'; playerId: string; profile: JudoProfile }) =>
+      v.kind === 'grade' ? repo.addJudoGrade(v.playerId, v.record) : repo.saveJudoProfile(v.playerId, v.profile),
+    onSuccess: () => qc.invalidateQueries({ queryKey: [key, 'judo'] }),
   });
 }

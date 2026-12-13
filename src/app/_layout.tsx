@@ -2,7 +2,6 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
-import { useTranslation } from 'react-i18next';
 
 import { JoinForm } from '@/components/onboarding/JoinForm';
 import { Onboarding } from '@/components/onboarding/Onboarding';
@@ -10,14 +9,15 @@ import { Pending } from '@/components/onboarding/Pending';
 import { PushManager } from '@/components/PushManager';
 import { ErrorView, Loading } from '@/components/ui';
 import { DataProvider, useDataActions, useDataState } from '@/data/DataProvider';
+import { useClub } from '@/data/queries';
 import { restoreLanguage } from '@/i18n'; // also initialises i18next
+import { useLang } from '@/i18n/useLang';
+import { SportProvider } from '@/sports/SportContext';
 import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
 
 SplashScreen.preventAutoHideAsync();
 
 function AppStack() {
-  const { colors } = useTheme();
-  const { t } = useTranslation();
   const data = useDataState();
   const { refresh } = useDataActions();
 
@@ -31,6 +31,23 @@ function AppStack() {
   if (data.status === 'pending') return <Pending club={data.club} />;
   if (data.status === 'error') return <ErrorView error={data.message} onRetry={refresh} />;
 
+  return <ClubScope />;
+}
+
+/** Wording follows the club's main sport (team or group, game or competition). */
+function ClubScope() {
+  const club = useClub();
+  if (club.isLoading) return <Loading />;
+  return (
+    <SportProvider sport={club.data?.sports[0] ?? 'baseball'}>
+      <ClubStack />
+    </SportProvider>
+  );
+}
+
+function ClubStack() {
+  const { colors } = useTheme();
+  const { t } = useLang();
   return (
     <>
       <StatusBar style="light" />

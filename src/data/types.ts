@@ -9,8 +9,14 @@ export type Lang = (typeof LANGS)[number];
 /** Text stored in several languages. English is always present and is the fallback. */
 export type Localized = { en: string } & Partial<Record<Exclude<Lang, 'en'>, string>>;
 
+/** Sports the platform supports. Each has a module in src/sports. */
+export const SPORTS = ['baseball', 'judo'] as const;
+export type SportId = (typeof SPORTS)[number];
+
 export type Club = {
   id: string;
+  /** Sports the club offers; the first one is the club's main sport. */
+  sports: SportId[];
   slug: string;
   name: string;
   shortName: string;
@@ -20,9 +26,11 @@ export type Club = {
   homeField: string | null;
 };
 
+/** A team (baseball) or a training group (judo). */
 export type Team = {
   id: string;
   clubId: string;
+  sport: SportId;
   abbr: string;
   name: Localized;
   ageGroup: string | null;
@@ -49,7 +57,6 @@ export type Player = {
   bats: Bats | null;
   throws: Throws | null;
   joinedYear: number | null;
-  /** Only set when a parent approved a public photo. */
   /** Storage path of the profile photo; null when there is none. */
   photoPath: string | null;
   /** pending = a parent hasn't agreed yet (minors only); only staff and parents see it then. */
@@ -95,7 +102,8 @@ export type SeasonStats = {
   pitching: PitchingLine | null;
 };
 
-export type EventType = 'game' | 'practice' | 'camp' | 'event';
+/** 'game' is a match or competition; 'grading' is a belt exam (judo). */
+export type EventType = 'game' | 'practice' | 'camp' | 'event' | 'grading';
 export type EventStatus = 'scheduled' | 'cancelled' | 'final';
 
 export type ClubEvent = {
@@ -257,4 +265,38 @@ export type PostInput = {
   imagePath: string | null;
   /** The author confirmed that the people on the photo (parents for minors) agreed. */
   imageConsent: boolean;
+};
+
+/** Judo grades in order: 6. Kyu (white) to 1. Kyu (brown), then Dan grades (black). */
+export const JUDO_GRADES = ['6kyu', '5kyu', '4kyu', '3kyu', '2kyu', '1kyu', '1dan', '2dan', '3dan', '4dan', '5dan'] as const;
+export type JudoGrade = (typeof JUDO_GRADES)[number];
+
+export type JudoGradeRecord = {
+  grade: JudoGrade;
+  /** YYYY-MM-DD */
+  awardedOn: string;
+  examiner: string | null;
+};
+
+/** Where a judoka stands on the way to the next belt. */
+export type JudoProgress = {
+  playerId: string;
+  grade: JudoGrade | null;
+  awardedOn: string | null;
+  /** Classes attended (checked in at practices) since the last grade. */
+  sessions: number;
+  age: number | null;
+  nextGrade: JudoGrade | null;
+  minAge: number | null;
+  minSessions: number | null;
+  /** Meets the club's age and class rules for the next grade. */
+  eligible: boolean;
+};
+
+/** Visible to the judoka, the parents and the group's coaches. */
+export type JudoProfile = {
+  weightCategory: string | null;
+  licenceNumber: string | null;
+  /** YYYY-MM-DD */
+  licenceExpiresOn: string | null;
 };

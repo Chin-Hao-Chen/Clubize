@@ -7,6 +7,9 @@ import type {
   ApproveOptions,
   EventInput,
   JoinRequest,
+  JudoGradeRecord,
+  JudoProfile,
+  JudoProgress,
   PostInput,
   AppNotification,
   Attendance,
@@ -38,6 +41,7 @@ const toClub = (r: Row): Club => ({
   name: r.name,
   shortName: r.short_name,
   primaryColor: r.primary_color,
+  sports: r.sports?.length ? r.sports : ['baseball'],
   description: r.description ?? { en: '' },
   foundedYear: r.founded_year,
   homeField: r.home_field,
@@ -167,6 +171,18 @@ const toJoinRequest = (r: Row): JoinRequest => ({
   createdAt: r.created_at,
 });
 
+const toJudoProgress = (r: Row): JudoProgress => ({
+  playerId: r.player_id,
+  grade: r.grade,
+  awardedOn: r.awarded_on,
+  sessions: r.sessions ?? 0,
+  age: r.age,
+  nextGrade: r.next_grade,
+  minAge: r.min_age,
+  minSessions: r.min_sessions,
+  eligible: !!r.eligible,
+});
+
 function check(res: { error: { message: string } | null }) {
   if (res.error) throw new Error(res.error.message);
 }
@@ -223,6 +239,7 @@ export class SupabaseRepository implements ClubRepository {
     return rows.map((r: Row) => ({
       id: r.id,
       clubId: r.club_id,
+      sport: r.sport ?? 'baseball',
       abbr: r.abbr,
       name: r.name,
       ageGroup: r.age_group,
@@ -246,7 +263,7 @@ export class SupabaseRepository implements ClubRepository {
 
   async listPlayers(teamId: string): Promise<Player[]> {
     const rows = must(await this.db.from('players').select('*').eq('team_id', teamId));
-    const players = rows.map(toPlayer).sort((a: Player, b: Player) => Number(a.jerseyNumber) - Number(b.jerseyNumber));
+    const players = rows.map(toPlayer).sort((a: Player, b: Player) => Number(a.jerseyNumber) - Number(b.jerseyNumber) || a.lastName.localeCompare(b.lastName));
     return this.withPhotoUrls(players);
   }
 
@@ -473,6 +490,54 @@ export class SupabaseRepository implements ClubRepository {
 
   async rejectJoin(requestId: string, note: string | null): Promise<void> {
     check(await this.db.rpc('reject_join', { p_request: requestId, p_note: note }));
+  }
+
+  async listJudoProgress(teamId: string): Promise<JudoProgress[]> {
+    if (!this.userId) return [];
+    return must(await this.db.rpc('judo_progress', { p_team: teamId })).map(toJudoProgress);
+  }
+
+  async getJudoProgress(playerId: string): Promise<JudoProgress | null> {
+    if (!this.userId) return null;
+    const rows = must(await this.db.rpc('judo_progress', { p_player: playerId }));
+    return rows[0] ? toJudoProgress(rows[0]) : null;
+  }
+
+  async listJudoGrades(playerId: string): Promise<JudoGradeRecord[]> {
+    if (!this.userId) return [];
+    const rows = must(
+      await this.db.from('judo_grades').select('grade, awarded_on, examiner').eq('player_id', playerId).order('awarded_on', { ascending: false }),
+    );
+    return rows.map((r: Row) => ({ grade: r.grade, awardedOn: r.awarded_on, examiner: r.examiner }));
+  }
+
+  async addJudoGrade(playerId: string, record: JudoGradeRecord): Promise<void> {
+    check(
+      await this.db.from('judo_grades').upsert(
+        { player_id: playerId, club_id: this.clubId, grade: record.grade, awarded_on: record.awardedOn, examiner: record.examiner },
+        { onConflict: 'player_id,grade' },
+      ),
+    );
+  }
+
+  async getJudoProfile(playerId: string): Promise<JudoProfile | null> {
+    if (!this.userId) return null;
+    const { data, error } = await this.db.from('judo_profiles').select('*').eq('player_id', playerId).maybeSingle();
+    if (error) throw new Error(error.message);
+    return data ? { weightCategory: data.weight_category, licenceNumber: data.licence_number, licenceExpiresOn: data.licence_expires_on } : null;
+  }
+
+  async saveJudoProfile(playerId: string, p: JudoProfile): Promise<void> {
+    check(
+      await this.db.from('judo_profiles').upsert({
+        player_id: playerId,
+        club_id: this.clubId,
+        weight_category: p.weightCategory,
+        licence_number: p.licenceNumber,
+        licence_expires_on: p.licenceExpiresOn,
+        updated_at: new Date().toISOString(),
+      }),
+    );
   }
 
   async listNotifications(): Promise<AppNotification[]> {
