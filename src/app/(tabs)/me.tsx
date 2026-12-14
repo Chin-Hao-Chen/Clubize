@@ -7,13 +7,13 @@ import { openPlayer } from '@/components/domain';
 import { PushSetting } from '@/components/PushSetting';
 import { Avatar, Button, Card, Chip, Divider, Row, Screen, Segmented, SectionHeader, T } from '@/components/ui';
 import { useDataActions, useRepo } from '@/data/DataProvider';
-import { useJoinRequests, useMe, usePermissions, usePhotoActions, useTeams } from '@/data/queries';
+import { useChildRequestActions, useJoinRequests, useMe, useMyChildRequests, usePermissions, usePhotoActions, useTeams } from '@/data/queries';
 import { LANGS, type Lang } from '@/data/types';
 import { LANGUAGE_NAMES, setLanguage } from '@/i18n';
 import { useLang } from '@/i18n/useLang';
 import { avatarText } from '@/sports';
 import { useClubSport } from '@/sports/SportContext';
-import { showError } from '@/lib/confirm';
+import { confirmAction, showError } from '@/lib/confirm';
 import { pickAvatar } from '@/lib/images';
 import { signOut } from '@/lib/push';
 import { supabase } from '@/lib/supabase';
@@ -31,6 +31,13 @@ export default function MeScreen() {
   const { leaveGuest } = useDataActions();
   const access = me.data?.access;
   const sport = useClubSport();
+  const childRequests = useMyChildRequests(access === 'member');
+  const { cancel } = useChildRequestActions();
+
+  const cancelChildRequest = async (id: string, name: string) => {
+    if (!(await confirmAction(t('addChild.cancelTitle'), t('addChild.cancelBody', { name }), t('addChild.cancelConfirm'), t('common.cancel')))) return;
+    cancel.mutate(id, { onError: (e) => showError(t('common.error'), e.message) });
+  };
 
   const staffTeams = (me.data?.staffTeamIds ?? [])
     .map((id) => teams.data?.find((x) => x.id === id))
@@ -117,20 +124,42 @@ export default function MeScreen() {
         </Card>
       ) : null}
 
-      {me.data?.children.length ? (
+      {access === 'member' ? (
         <Card>
-          <SectionHeader title={t('me.children')} />
-          {me.data.children.map((c, i) => (
+          {me.data?.children.length || childRequests.data?.length ? <SectionHeader title={t('me.children')} /> : null}
+          {me.data?.children.map((c) => (
             <View key={c.id}>
-              {i > 0 ? <Divider /> : null}
               <Row
                 left={<Avatar url={c.photoStatus === 'approved' ? c.photoUrl : null} text={avatarText(sport, c)} />}
                 title={`${c.firstName} ${c.lastName}`}
                 subtitle={L(teams.data?.find((x) => x.id === c.teamId)?.name)}
                 onPress={() => openPlayer(c.id)}
               />
+              <Divider />
             </View>
           ))}
+          {childRequests.data?.map((r) => {
+            const name = `${r.childFirstName ?? ''} ${r.childLastName ?? ''}`.trim();
+            return (
+              <View key={r.id}>
+                <Row
+                  left={<Ionicons name="hourglass-outline" size={20} color={colors.muted} />}
+                  title={name}
+                  subtitle={`${L(teams.data?.find((x) => x.id === r.teamId)?.name)} · ${t('addChild.waiting')}`}
+                  onPress={() => cancelChildRequest(r.id, name)}
+                  chevron={false}
+                  right={<Chip label={t('addChild.pending')} tone="orange" />}
+                />
+                <Divider />
+              </View>
+            );
+          })}
+          <Row
+            title={me.data?.children.length ? t('addChild.addAnother') : t('addChild.title')}
+            subtitle={t('addChild.rowHint')}
+            onPress={() => router.push('/add-child')}
+            left={<Ionicons name="person-add-outline" size={20} color={colors.accentText} />}
+          />
         </Card>
       ) : null}
 

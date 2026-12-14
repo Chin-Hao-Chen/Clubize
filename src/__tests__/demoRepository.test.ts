@@ -11,6 +11,19 @@ describe('DemoRepository', () => {
     expect(me.staffTeamIds).toHaveLength(1);
   });
 
+  it('lets a parent ask for more children and withdraw a request', async () => {
+    const repo = new DemoRepository(new Date('2026-12-12T10:00:00Z'));
+    const teamId = (await repo.listTeams())[0].id;
+    await repo.requestChild({ teamId, firstName: 'Mia', lastName: 'Rossi', birthDate: null, message: null });
+    await repo.requestChild({ teamId, firstName: 'Nico', lastName: 'Rossi', birthDate: '2018-02-01', message: null });
+    const waiting = await repo.listMyChildRequests();
+    expect(waiting.map((r) => r.childFirstName)).toEqual(['Mia', 'Nico']);
+    await expect(repo.requestChild({ teamId, firstName: 'mia', lastName: 'rossi', birthDate: null, message: null })).rejects.toThrow('already requested');
+    await expect(repo.requestChild({ teamId, firstName: 'Luca', lastName: (await repo.getMe()).children[0].lastName, birthDate: null, message: null })).rejects.toThrow('already your child');
+    await repo.cancelJoinRequest(waiting[0].id);
+    expect((await repo.listMyChildRequests()).map((r) => r.childFirstName)).toEqual(['Nico']);
+  });
+
   it('records an RSVP and updates the coach summary', async () => {
     const repo = new DemoRepository(new Date('2026-12-12T10:00:00Z'));
     const before = await repo.getAttendanceSummary(NEXT_GAME);

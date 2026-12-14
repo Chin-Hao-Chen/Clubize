@@ -609,5 +609,19 @@
     "errNotInClub": "Cette personne ne fait pas partie du club.",
     "errPlayerHasAccount": "Ce joueur est déjà lié à un autre compte.",
     "errTooYoung": "Les joueur·euses de moins de {{age}} ans ne peuvent pas avoir leur propre compte. Ajoutez plutôt un parent."
+  },
+  "addChild": {
+    "title": "Ajouter un enfant",
+    "addAnother": "Ajouter un autre enfant",
+    "rowHint": "Les entraîneurs de l'équipe de l'enfant valident la demande.",
+    "intro": "Présentez votre enfant au club. Les entraîneurs de l'équipe ou un administrateur valident la demande, puis votre enfant apparaît sous Mes enfants.",
+    "membersOnly": "Seuls les membres du club peuvent ajouter un enfant.",
+    "waiting": "En attente de validation",
+    "pending": "En attente",
+    "alreadyRequested": "Vous avez déjà demandé à ajouter cet enfant.",
+    "alreadyChild": "Cet enfant est déjà lié à votre compte.",
+    "cancelTitle": "Retirer la demande ?",
+    "cancelBody": "La demande d'ajout de {{name}} sera retirée.",
+    "cancelConfirm": "Retirer"
   }
 }

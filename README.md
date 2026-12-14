@@ -34,6 +34,7 @@ supabase/
   migrations/20261214090000_multi_sport.sql                 sports per club and team; judo belts, grading rules, licences
   migrations/20261214120000_team_management.sql             teams managed in the app: levels, seasons, archive, coaches
   migrations/20261214150000_member_roles.sql                several roles per account; club admins manage roles in the app
+  migrations/20261214180000_add_children.sql                parents add more children after joining (approved like sign-ups)
   seed.sql                                      demo clubs, baseball and judo (generated — npm run db:seed)
   dev/demo-judo-club.sql                        adds only the Demo Judo Club to an existing project (generated)
   dev/reset-demo-clubs.sql                      wipes both demo clubs and loads the current demo data again (generated)

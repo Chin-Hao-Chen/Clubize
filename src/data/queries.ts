@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useRepo } from './DataProvider';
 import type { EventScope, PostFilter } from './repository';
-import type { AbsenceReason, ApproveOptions, EventInput, JudoGradeRecord, JudoProfile, PostInput, RsvpStatus, SportId, StaffRole, TeamInput } from './types';
+import type { AbsenceReason, ApproveOptions, ChildRequestInput, EventInput, JudoGradeRecord, JudoProfile, PostInput, RsvpStatus, SportId, StaffRole, TeamInput } from './types';
 
 /** React Query hooks over the repository. Keys start with the club id so clubs never share cache. */
 const useKey = () => useRepo().clubId;
@@ -226,6 +226,27 @@ export function useDecideJoin() {
       qc.invalidateQueries({ queryKey: [key, 'teams'] });
     },
   });
+}
+
+/** The user's own child requests that wait for the club. */
+export function useMyChildRequests(enabled = true) {
+  const repo = useRepo();
+  return useQuery({ queryKey: [useKey(), 'myChildRequests'], queryFn: () => repo.listMyChildRequests(), enabled });
+}
+
+/** Ask to add a child, or withdraw a waiting request. */
+export function useChildRequestActions() {
+  const repo = useRepo();
+  const qc = useQueryClient();
+  const key = useKey();
+  const done = () => {
+    qc.invalidateQueries({ queryKey: [key, 'myChildRequests'] });
+    qc.invalidateQueries({ queryKey: [key, 'me'] });
+  };
+  return {
+    request: useMutation({ mutationFn: (i: ChildRequestInput) => repo.requestChild(i), onSuccess: done }),
+    cancel: useMutation({ mutationFn: (id: string) => repo.cancelJoinRequest(id), onSuccess: done }),
+  };
 }
 
 /** What the signed-in user may create: club admins anything, coaches their teams. */

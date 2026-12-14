@@ -218,6 +218,31 @@ select pg_temp.check((select access from public.my_access() where club_id = :clu
 select pg_temp.check((select count(*) from public.guardians where user_id = '00000000-0000-4000-8000-0000000000ee') = 1, 'E is guardian of Mia');
 select pg_temp.check((select count(*) from public.notifications where title->>'en' like 'Welcome%') = 1, 'E is told about the approval');
 select pg_temp.fails($$select public.request_join('00000000-0000-4000-8000-000000000001', 'parent', 'Eva', '2026-12', '00000000-0000-4000-8001-000000000001', null, 'A', 'B')$$, 'members cannot request again');
+-- E adds two more children; both wait at the same time
+select public.request_child(:club1, :u12, 'Leo', 'Muster', '2014-06-01');
+select public.request_child(:club1, :u12, 'Ida', 'Muster');
+select pg_temp.check((select count(*) from public.join_requests where status = 'pending' and role = 'parent') = 2, 'a parent can ask for several children at once');
+select pg_temp.check((select access from public.my_access() where club_id = :club1) = 'member', 'E stays a member while children wait');
+select pg_temp.fails($$select public.request_child('00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8001-000000000001', 'leo', 'muster')$$, 'the same child cannot be asked for twice');
+select pg_temp.fails($$select public.request_child('00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8001-000000000001', 'Mia', 'Muster')$$, 'a child already linked cannot be asked for again');
+select pg_temp.fails($$select public.request_child('00000000-0000-4000-8000-000000000002', '00000000-0000-4000-8901-000000000001', 'Leo', 'Muster')$$, 'children only in a club you belong to');
+select public.cancel_join_request((select id from public.join_requests where child_first_name = 'Ida'));
+-- A (U12 coach) approves Leo
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000aa"}', true);
+select public.approve_join((select id from public.join_requests where child_first_name = 'Leo'));
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000ee"}', true);
+select pg_temp.check((select count(*) from public.guardians where user_id = '00000000-0000-4000-8000-0000000000ee') = 2, 'E is parent of Mia and Leo');
+select pg_temp.check((select count(*) from public.join_requests where status = 'pending') = 0, 'cancelled request is gone');
+-- A coach cannot approve their own child request; a club admin can decide it
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000aa"}', true);
+select public.request_child(:club1, :u12, 'Max', 'Coach');
+select pg_temp.fails($$select public.approve_join((select id from public.join_requests where child_first_name = 'Max'))$$, 'coaches cannot approve their own child');
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000ff"}', true);
+select public.approve_join((select id from public.join_requests where child_first_name = 'Max'));
+select pg_temp.check((select count(*) from public.guardians where user_id = '00000000-0000-4000-8000-0000000000aa') = 2, 'club admin approves the coach''s child');
+-- Not members: no child requests
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000dd"}', true);
+select pg_temp.fails($$select public.request_child('00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8001-000000000001', 'X', 'Y')$$, 'outsiders cannot add children');
 rollback;
 
 -- ── Join requests: staff only by club admins, players by age ───────────────
@@ -294,7 +319,7 @@ values (:club1, :u12, 'practice', 'team', '{"en":"Push practice","de":"Push-Trai
 reset role;
 select pg_temp.check((select count(*) from net.test_requests) = 1, 'one batched push request for the new event');
 select pg_temp.check((select r.body @> '[{"to":"ExponentPushToken[bbb]","title":"Push-Training","channelId":"default"}]' from net.test_requests r), 'B gets the push in German');
-select pg_temp.check((select not r.body::text like '%aaa%' from net.test_requests r), 'the author gets no push');
+select pg_temp.check((select not r.body::text like '%ExponentPushToken[aaa]%' from net.test_requests r), 'the author gets no push');
 select pg_temp.check((select r.body -> 0 -> 'data' ->> 'linkType' = 'event' from net.test_requests r), 'push opens the event');
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000bb"}', true);

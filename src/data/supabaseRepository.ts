@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 
 import type { ClubRepository, EventScope, PostFilter } from './repository';
 import type {
+  ChildRequestInput,
   AbsenceReason,
   Access,
   ApproveOptions,
@@ -502,6 +503,30 @@ export class SupabaseRepository implements ClubRepository {
 
   async rejectJoin(requestId: string, note: string | null): Promise<void> {
     check(await this.db.rpc('reject_join', { p_request: requestId, p_note: note }));
+  }
+
+  async requestChild(i: ChildRequestInput): Promise<void> {
+    check(await this.db.rpc('request_child', {
+      p_club: this.clubId,
+      p_team: i.teamId,
+      p_child_first_name: i.firstName,
+      p_child_last_name: i.lastName,
+      p_child_birth_date: i.birthDate,
+      p_message: i.message,
+    }));
+  }
+
+  async listMyChildRequests(): Promise<JoinRequest[]> {
+    if (!this.userId) return [];
+    const rows = must(
+      await this.db.from('join_requests').select('*').eq('club_id', this.clubId).eq('user_id', this.userId)
+        .eq('status', 'pending').eq('role', 'parent').order('created_at'),
+    );
+    return rows.map(toJoinRequest);
+  }
+
+  async cancelJoinRequest(requestId: string): Promise<void> {
+    check(await this.db.rpc('cancel_join_request', { p_request: requestId }));
   }
 
   async saveTeam(teamId: string | null, i: TeamInput): Promise<string> {
