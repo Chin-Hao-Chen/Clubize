@@ -28,7 +28,7 @@ Every push to `main` publishes the app to Expo Update (`.eas/workflows/expo-go-p
 
 One-time setup (all on expo.dev, in a browser):
 
-1. Sign up at expo.dev and create a project named `clubize`. Put its project ID in `app.json` (`extra.eas.projectId` and `updates.url` = `https://u.expo.dev/<project id>`).
+1. Done: the expo.dev project is `clubize-76utsst4z9g6vvhhbssc` (ID `9aa6fe19-a5b3-4f00-b86a-4fe37b20a097`), set in `app.json` (`slug`, `extra.eas.projectId`, `updates.url`). The slug must stay equal to the expo.dev project's slug.
 2. Project → **Settings → GitHub** → connect this repository (`chin-hao-chen/clubize`), so pushes to `main` start the workflow.
 3. After the first run: project → **Updates** → branch `expo-go` → open the newest update → **Preview** shows a QR code. Scan it with the phone camera (iPhone) or inside Expo Go (Android).
 
