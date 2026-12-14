@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useRepo } from './DataProvider';
 import type { EventScope, PostFilter } from './repository';
-import type { AbsenceReason, ApproveOptions, ChildRequestInput, EventInput, JudoGradeRecord, JudoProfile, PostInput, RsvpStatus, SportId, StaffRole, TeamInput } from './types';
+import type { AbsenceReason, ApproveOptions, ChildRequestInput, EventInput, JudoGradeRecord, JudoProfile, PlayerInput, PostInput, RsvpStatus, SportId, StaffRole, TeamInput } from './types';
 
 /** React Query hooks over the repository. Keys start with the club id so clubs never share cache. */
 const useKey = () => useRepo().clubId;
@@ -263,6 +263,22 @@ export function usePermissions() {
     canEditTeam: (teamId: string | null) => isClubAdmin || (teamId !== null && staffTeamIds.includes(teamId)),
     canApprove: isClubAdmin || staffTeamIds.length > 0,
   };
+}
+
+/** Coaches and club admins change a player's name, number, position or bats/throws. */
+export function useSavePlayer() {
+  const repo = useRepo();
+  const qc = useQueryClient();
+  const key = useKey();
+  return useMutation({
+    mutationFn: (v: { playerId: string; input: PlayerInput }) => repo.savePlayer(v.playerId, v.input),
+    onSuccess: (_d, v) => {
+      qc.invalidateQueries({ queryKey: [key, 'player', v.playerId] });
+      qc.invalidateQueries({ queryKey: [key, 'players'] });
+      qc.invalidateQueries({ queryKey: [key, 'me'] });
+      qc.invalidateQueries({ queryKey: [key, 'people'] });
+    },
+  });
 }
 
 /** Profile photo changes: refresh the player, rosters and the signed-in user's own data. */

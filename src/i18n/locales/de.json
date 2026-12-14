@@ -105,6 +105,30 @@
     "title_judo": "Judoka",
     "privacy_judo": "Vereinsmitglieder sehen Name, Gruppe, Gurt und von den Eltern freigegebene Fotos. Geburtsdatum, Lizenz und Kontaktdaten sehen nur die Trainer und Eltern der Gruppe."
   },
+  "playerEdit": {
+    "edit": "Spieler bearbeiten",
+    "edit_judo": "Judoka bearbeiten",
+    "title": "Spieler bearbeiten",
+    "title_judo": "Judoka bearbeiten",
+    "firstName": "Vorname",
+    "lastName": "Nachname",
+    "number": "Rückennummer",
+    "numberHint": "0–99 oder 00. Leer lassen für keine Nummer.",
+    "badNumber": "Eine oder zwei Ziffern, z. B. 7 oder 00.",
+    "numberTaken": "{{name}} trägt diese Nummer bereits.",
+    "numberTakenShort": "Jemand im Team trägt diese Nummer bereits.",
+    "position": "Position",
+    "tapToClear": "Zum Entfernen die Auswahl nochmals antippen.",
+    "bats": "Schlägt",
+    "throws": "Wirft",
+    "hand": {
+      "R": "Rechts",
+      "L": "Links",
+      "S": "Beidseitig"
+    },
+    "who": "Nur die Trainer des Teams und Club-Admins können das ändern.",
+    "notAllowed": "Nur die Trainer des Teams und Club-Admins können Spieler bearbeiten."
+  },
   "positions": {
     "P": "Pitcher",
     "C": "Catcher",

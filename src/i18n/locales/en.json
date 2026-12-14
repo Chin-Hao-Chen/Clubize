@@ -105,6 +105,30 @@
     "title_judo": "Judoka",
     "privacy_judo": "Club members see name, group, belt and photos a parent has approved. Birthday, licence and contact details are visible only to the group's coaches and parents."
   },
+  "playerEdit": {
+    "edit": "Edit player",
+    "edit_judo": "Edit judoka",
+    "title": "Edit player",
+    "title_judo": "Edit judoka",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "number": "Jersey number",
+    "numberHint": "0–99 or 00. Leave empty for no number.",
+    "badNumber": "Use one or two digits, e.g. 7 or 00.",
+    "numberTaken": "{{name}} already wears this number.",
+    "numberTakenShort": "Someone on the team already wears this number.",
+    "position": "Position",
+    "tapToClear": "Tap the selected one again to clear it.",
+    "bats": "Bats",
+    "throws": "Throws",
+    "hand": {
+      "R": "Right",
+      "L": "Left",
+      "S": "Switch"
+    },
+    "who": "Only the team's coaches and club admins can change this.",
+    "notAllowed": "Only the team's coaches and club admins can edit players."
+  },
   "positions": {
     "P": "Pitcher",
     "C": "Catcher",

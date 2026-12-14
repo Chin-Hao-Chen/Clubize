@@ -104,6 +104,18 @@ export type Player = {
   photoUrl: string | null;
 };
 
+/** What coaches change on a player's page. Number, position and bats/throws are baseball only. */
+export type PlayerInput = {
+  firstName: string;
+  lastName: string;
+  jerseyNumber: string | null;
+  position: Position | null;
+  bats: Bats | null;
+  throws: Throws | null;
+};
+
+export const POSITIONS: Position[] = ['P', 'C', '1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF', 'UT'];
+
 /** Counting stats for batting. Rates (AVG, OBP…) are derived in src/lib/stats.ts. */
 export type BattingLine = {
   g: number;

@@ -1,4 +1,4 @@
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { View } from 'react-native';
 
 import { Avatar, Button, Card, Chip, ErrorView, Loading, Screen, T } from '@/components/ui';
@@ -15,6 +15,7 @@ export default function PlayerScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { t, L } = useLang();
   const player = usePlayer(id);
+  const perms = usePermissions();
   const team = useTeam(player.data?.teamId ?? '');
 
   if (player.isLoading || (player.data && team.isLoading)) return <Loading />;
@@ -38,6 +39,14 @@ export default function PlayerScreen() {
             {p.joinedYear ? <T variant="caption">{t('player.since', { year: p.joinedYear })}</T> : null}
           </View>
         </View>
+        {perms.canEditTeam(p.teamId) ? (
+          <Button
+            label={t('playerEdit.edit', { context: sport === 'baseball' ? undefined : sport })}
+            icon="create-outline"
+            variant="secondary"
+            onPress={() => router.push({ pathname: '/player/edit', params: { id: p.id } })}
+          />
+        ) : null}
       </Card>
 
       <PhotoPanel player={p} />
