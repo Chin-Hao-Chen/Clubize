@@ -222,7 +222,8 @@
     "guest": "Gast",
     "guestBody": "Du bist ohne Konto unterwegs. Du siehst öffentliche News, Teams und den öffentlichen Spielplan.",
     "signInOrCreate": "Anmelden oder Konto erstellen",
-    "clubAdmin": "Vereinsadmin"
+    "clubAdmin": "Vereinsadmin",
+    "parentOf": "Elternteil von {{names}}"
   },
   "auth": {
     "title": "Anmelden",
@@ -571,5 +572,36 @@
     "archiveTitle": "Dieses Team archivieren?",
     "archiveTitle_judo": "Diese Gruppe archivieren?",
     "archiveBody": "Es verschwindet aus der App. Spiele, Anwesenheit und Statistiken bleiben, und du kannst es unter Verwalten wiederherstellen."
+  },
+  "members": {
+    "title": "Mitglieder & Rollen",
+    "rowHint": "Einer Person mehrere Rollen geben, z. B. Vereinsadmin und Elternteil",
+    "intro": "Alle im Verein mit einem Konto. Eine Person kann mehrere Rollen haben; die App zeigt alle Funktionen zusammen. Tippe auf eine Person, um eine Rolle hinzuzufügen oder zu entfernen.",
+    "editIntro": "Rollen hinzufügen oder entfernen. Wird eine Rolle entfernt, bleiben die anderen. Wer sich als Elternteil anmeldet, bleibt Elternteil, bis du hier eine weitere Rolle gibst.",
+    "notAllowed": "Nur Vereinsadmins verwalten Rollen.",
+    "notFound": "Diese Person ist nicht mehr im Verein.",
+    "empty": "Noch keine Mitglieder.",
+    "memberOnly": "Mitglied",
+    "player": "Spieler/in",
+    "parentOf": "Elternteil von {{name}}",
+    "adminHint": "Nimmt Mitglieder auf, postet für den ganzen Verein und verwaltet Teams.",
+    "coachRole": "Trainer/in oder Teammanager/in",
+    "addCoach": "Zu einem Team hinzufügen",
+    "parentRole": "Elternteil",
+    "parentHint": "Sieht und verwaltet diese Kinder: Anwesenheit, Fotos und private Angaben.",
+    "addChild": "Kind hinzufügen: Team wählen",
+    "playerRole": "Eigenes Spielerkonto",
+    "playerHint": "Für Spieler/innen, die alt genug für ein eigenes Konto sind.",
+    "addOwnPlayer": "Spieler/in verknüpfen: Team wählen",
+    "noPlayers": "Keine weiteren Spieler/innen in diesem Team.",
+    "noneYet": "Noch keine.",
+    "add": "Hinzufügen",
+    "selfAdminTitle": "Nicht mehr Vereinsadmin sein?",
+    "selfAdminBody": "Du hast dann keinen Zugriff mehr auf diese Seite. Ein anderer Vereinsadmin kann dir die Rolle zurückgeben.",
+    "selfAdminOk": "Beenden",
+    "errLastAdmin": "Der Verein braucht mindestens einen Vereinsadmin. Mache zuerst jemand anderen zum Admin.",
+    "errNotInClub": "Diese Person ist nicht im Verein.",
+    "errPlayerHasAccount": "Diese/r Spieler/in ist schon mit einem anderen Konto verknüpft.",
+    "errTooYoung": "Spieler/innen unter {{age}} können kein eigenes Konto haben. Füge stattdessen ein Elternteil hinzu."
   }
 }

@@ -472,6 +472,38 @@ select public.set_club_sports(:club1, array['baseball', 'judo']);
 select pg_temp.check((select sports = array['baseball','judo'] from public.clubs where id = :club1), 'club admin adds a sport');
 rollback;
 
+-- ── Several roles per account ───────────────────────────────────────────────
+begin;
+set local role authenticated;
+-- Parent B (not an admin) cannot give roles
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000bb"}', true);
+select pg_temp.check((select count(*) from public.club_people(:club1)) = 0, 'non-admins get no list of people');
+select pg_temp.fails($$select public.set_club_admin('00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-0000000000bb', true)$$, 'a parent cannot make themself club admin');
+select pg_temp.fails($$select public.set_guardian('00000000-0000-4000-8002-000000000003', '00000000-0000-4000-8000-0000000000bb', true)$$, 'a parent cannot link themself to another child');
+-- Club admin F
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000ff"}', true);
+-- Parent B also becomes club admin and keeps the parent role
+select public.set_club_admin(:club1, '00000000-0000-4000-8000-0000000000bb', true);
+select pg_temp.check((select is_admin and jsonb_array_length(children) = 1 from public.club_people(:club1) where user_id = '00000000-0000-4000-8000-0000000000bb'), 'a parent can also be club admin');
+select pg_temp.check((select count(*) from public.guardians where user_id = '00000000-0000-4000-8000-0000000000bb') = 1, 'becoming admin keeps the child link');
+-- Admin F also becomes a parent of Luca and a coach of U12
+select public.set_guardian(:luca, '00000000-0000-4000-8000-0000000000ff', true);
+insert into public.team_staff (team_id, user_id, club_id, role) values (:u12, '00000000-0000-4000-8000-0000000000ff', :club1, 'coach');
+select pg_temp.check((select is_admin and jsonb_array_length(children) = 1 and jsonb_array_length(staff) = 1 from public.club_people(:club1) where user_id = '00000000-0000-4000-8000-0000000000ff'), 'admin + parent + coach at once');
+select pg_temp.fails($$select public.set_guardian('00000000-0000-4000-8002-000000000001', '00000000-0000-4000-8000-0000000000dd', true)$$, 'roles only go to people in the club');
+select pg_temp.fails($$select public.set_guardian('00000000-0000-4000-8902-000000000001', '00000000-0000-4000-8000-0000000000ff', true)$$, 'no roles in another club');
+select pg_temp.fails($$select public.set_player_account('00000000-0000-4000-8002-000000000001', '00000000-0000-4000-8000-0000000000bb')$$, 'children under the minimum age get no own account');
+select public.set_player_account(:lars_u18, '00000000-0000-4000-8000-0000000000bb');
+select pg_temp.check((select user_id = '00000000-0000-4000-8000-0000000000bb' from public.players where id = :lars_u18), 'club admin links a player''s own account');
+select public.set_player_account(:lars_u18, null);
+select public.set_guardian(:luca, '00000000-0000-4000-8000-0000000000ff', false);
+select pg_temp.check((select jsonb_array_length(children) = 0 from public.club_people(:club1) where user_id = '00000000-0000-4000-8000-0000000000ff'), 'club admin removes a parent role');
+-- The last admin stays
+select public.set_club_admin(:club1, '00000000-0000-4000-8000-0000000000bb', false);
+select pg_temp.fails($$select public.set_club_admin('00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-0000000000ff', false)$$, 'the last club admin cannot step down');
+select pg_temp.fails($$delete from public.club_members where club_id = '00000000-0000-4000-8000-000000000001' and user_id = '00000000-0000-4000-8000-0000000000ff'$$, 'the last club admin cannot be removed');
+rollback;
+
 -- ── Integrity across clubs (as owner, bypassing RLS) ────────────────────────
 select pg_temp.fails($$insert into public.players (club_id, team_id, first_name, last_name) values ('00000000-0000-4000-8000-000000000002', '00000000-0000-4000-8001-000000000001', 'X', 'Y')$$, 'a player cannot point at another club''s team');
 select pg_temp.fails($$insert into public.attendance (event_id, player_id, club_id) values ('00000000-0000-4000-8903-000000000001', '00000000-0000-4000-8002-000000000001', '00000000-0000-4000-8000-000000000002')$$, 'attendance cannot mix clubs');

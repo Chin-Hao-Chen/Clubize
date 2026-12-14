@@ -222,7 +222,8 @@
     "guest": "Guest",
     "guestBody": "You're browsing without an account. You can see public news, teams and the public schedule.",
     "signInOrCreate": "Sign in or create an account",
-    "clubAdmin": "Club admin"
+    "clubAdmin": "Club admin",
+    "parentOf": "Parent of {{names}}"
   },
   "auth": {
     "title": "Sign in",
@@ -571,5 +572,36 @@
     "archiveTitle": "Archive this team?",
     "archiveTitle_judo": "Archive this group?",
     "archiveBody": "It disappears from the app. Games, attendance and stats are kept, and you can restore it under Manage."
+  },
+  "members": {
+    "title": "Members & roles",
+    "rowHint": "Give someone more than one role, e.g. club admin and parent",
+    "intro": "Everyone in the club with an account. One person can hold several roles; the app shows all their features together. Tap a person to add or remove a role.",
+    "editIntro": "Add or remove roles. Removing one role keeps the others. People who sign up as a parent stay parents until you give them another role here.",
+    "notAllowed": "Only club admins can manage roles.",
+    "notFound": "This person is no longer in the club.",
+    "empty": "No members yet.",
+    "memberOnly": "Member",
+    "player": "Player",
+    "parentOf": "Parent of {{name}}",
+    "adminHint": "Approves members, posts for the whole club and manages teams.",
+    "coachRole": "Coach or team manager",
+    "addCoach": "Add to a team",
+    "parentRole": "Parent",
+    "parentHint": "Sees and manages these children: attendance, photos and private details.",
+    "addChild": "Add a child: choose the team",
+    "playerRole": "Own player account",
+    "playerHint": "For players old enough to have their own account.",
+    "addOwnPlayer": "Link a player: choose the team",
+    "noPlayers": "No other players in this team.",
+    "noneYet": "None yet.",
+    "add": "Add",
+    "selfAdminTitle": "Stop being club admin?",
+    "selfAdminBody": "You will lose access to this screen. Another club admin can give it back.",
+    "selfAdminOk": "Stop",
+    "errLastAdmin": "The club needs at least one club admin. Make someone else club admin first.",
+    "errNotInClub": "This person is not in the club.",
+    "errPlayerHasAccount": "This player is already linked to another account.",
+    "errTooYoung": "Players under {{age}} cannot have their own account. Add a parent instead."
   }
 }

@@ -1,6 +1,7 @@
 import type {
   AbsenceReason,
   ApproveOptions,
+  ClubPerson,
   EventInput,
   JoinRequest,
   Person,
@@ -104,6 +105,15 @@ export interface ClubRepository {
   startNewSeason(teamId: string, o: { season: number; movePlayers: boolean; archiveOld: boolean }): Promise<string>;
   /** Sports the club offers; the first is the main sport. */
   setClubSports(sports: SportId[]): Promise<void>;
+
+  // Members and their roles (club admins). One account can hold several roles.
+  listClubPeople(): Promise<ClubPerson[]>;
+  /** A club always keeps at least one club admin. */
+  setClubAdmin(userId: string, admin: boolean): Promise<void>;
+  /** Adds (linked) or removes the parent role for one child. */
+  setGuardian(playerId: string, userId: string, linked: boolean): Promise<void>;
+  /** Links the player's own account; null unlinks it. */
+  setPlayerAccount(playerId: string, userId: string | null): Promise<void>;
 
   // Judo module. Other sports never call these.
   /** Progress of every judoka in a group the user may see. */

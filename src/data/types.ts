@@ -61,6 +61,25 @@ export type TeamInput = {
 export type StaffMember = { userId: string; name: string; role: StaffRole };
 export type Person = { userId: string; name: string };
 
+/** A player as listed under a member's roles. */
+export type LinkedPlayer = { playerId: string; teamId: string; firstName: string; lastName: string };
+
+/**
+ * Everyone in the club with an account and every role they hold. One account can hold
+ * several roles in the same club (e.g. club admin and parent); the app merges their features.
+ */
+export type ClubPerson = {
+  userId: string;
+  name: string;
+  isAdmin: boolean;
+  /** Teams they coach or manage. */
+  staff: { teamId: string; role: StaffRole }[];
+  /** Players they are a parent (guardian) of. */
+  children: LinkedPlayer[];
+  /** Players whose own account this is. */
+  ownPlayers: LinkedPlayer[];
+};
+
 export type PhotoStatus = 'pending' | 'approved' | 'declined';
 export type Bats = 'R' | 'L' | 'S';
 export type Throws = 'R' | 'L';

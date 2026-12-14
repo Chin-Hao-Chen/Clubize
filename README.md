@@ -33,6 +33,7 @@ supabase/
   migrations/20261213180000_profile_photos.sql              player and staff photos, parents' consent (bucket avatars)
   migrations/20261214090000_multi_sport.sql                 sports per club and team; judo belts, grading rules, licences
   migrations/20261214120000_team_management.sql             teams managed in the app: levels, seasons, archive, coaches
+  migrations/20261214150000_member_roles.sql                several roles per account; club admins manage roles in the app
   seed.sql                                      demo clubs, baseball and judo (generated — npm run db:seed)
   dev/demo-judo-club.sql                        adds only the Demo Judo Club to an existing project (generated)
   dev/reset-demo-clubs.sql                      wipes both demo clubs and loads the current demo data again (generated)
@@ -68,6 +69,13 @@ Teams and groups (club admins, phone or browser: Teams → Manage):
 - Move players to another team of the same sport (e.g. U12 up to U15).
 - New season (`start_new_season`): copies the team with its coaches, optionally takes the players along and archives the old season.
 - Choose the club's sports; a sport with teams can't be removed.
+
+Several roles per account (club admins, phone or browser: Me → Members & roles, or Home → admin tools):
+
+- One account can hold any mix of roles in the same club: club admin (`club_members.role`), coach or team manager (`team_staff`, per team), parent (`guardians`, per child) and the player's own account (`players.user_id`). A club admin who is also a parent sees the admin tools and the child's cards together; there is no switching between accounts.
+- Signing up is unchanged: a parent who signs up is only a parent. Only a club admin adds another role, on the person's page under Members & roles (`club_people`, `set_club_admin`, `set_guardian`, `set_player_account`; coaches through `team_staff` as before). Removing one role keeps the others.
+- Roles are only given to people already in the club. A player's own account still respects the club's minimum age.
+- A club always keeps at least one club admin: the last one can't step down or be removed from the app.
 
 Photos on posts:
 
