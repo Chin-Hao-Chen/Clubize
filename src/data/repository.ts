@@ -107,6 +107,8 @@ export interface ClubRepository {
   /** Creates (teamId null) or changes a team; returns its id. */
   saveTeam(teamId: string | null, input: TeamInput): Promise<string>;
   setTeamArchived(teamId: string, archived: boolean): Promise<void>;
+  /** Sets the order teams are shown in everywhere; the first id comes first. */
+  setTeamOrder(teamIds: string[]): Promise<void>;
   listTeamStaff(teamId: string): Promise<StaffMember[]>;
   /** Everyone in the club with an account, who could become a coach. */
   listStaffCandidates(): Promise<Person[]>;

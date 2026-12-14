@@ -356,6 +356,7 @@ export function useStaffCandidates(enabled: boolean) {
 export type TeamAction =
   | { kind: 'save'; teamId: string | null; input: TeamInput }
   | { kind: 'archive'; teamId: string; archived: boolean }
+  | { kind: 'order'; teamIds: string[] }
   | { kind: 'staff'; teamId: string; userId: string; role: StaffRole | null }
   | { kind: 'move'; playerIds: string[]; teamId: string }
   | { kind: 'season'; teamId: string; season: number; movePlayers: boolean; archiveOld: boolean }
@@ -371,6 +372,7 @@ export function useTeamAdmin() {
       switch (a.kind) {
         case 'save': return repo.saveTeam(a.teamId, a.input);
         case 'archive': return repo.setTeamArchived(a.teamId, a.archived);
+        case 'order': return repo.setTeamOrder(a.teamIds);
         case 'staff': return repo.setTeamStaff(a.teamId, a.userId, a.role);
         case 'move': return repo.movePlayers(a.playerIds, a.teamId);
         case 'season': return repo.startNewSeason(a.teamId, { season: a.season, movePlayers: a.movePlayers, archiveOld: a.archiveOld });

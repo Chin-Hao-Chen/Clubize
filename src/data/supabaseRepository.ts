@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 import { jerseyTakenBy } from '../lib/jersey';
+import { sortPlayers } from '../lib/names';
 import type { ClubRepository, EventScope, PostFilter } from './repository';
 import type {
   ChildRequestInput,
@@ -228,7 +229,7 @@ export class SupabaseRepository implements ClubRepository {
       this.db.from('players').select('id, team_id').eq('user_id', this.userId).eq('club_id', this.clubId),
       this.db.from('club_members').select('role').eq('user_id', this.userId).eq('club_id', this.clubId).maybeSingle(),
     ]);
-    const children = await this.withPhotoUrls((guardianRows.data ?? []).map((g: Row) => toPlayer(g.player)));
+    const children = await this.withPhotoUrls(sortPlayers((guardianRows.data ?? []).map((g: Row) => toPlayer(g.player))));
     const avatarPath: string | null = profile.data?.avatar_path ?? null;
     return {
       ownPlayerIds: (ownPlayers.data ?? []).map((p: Row) => p.id),
@@ -247,7 +248,7 @@ export class SupabaseRepository implements ClubRepository {
     let q = this.db.from('teams').select('*, players(count)').eq('club_id', this.clubId);
     if (filter) q = q.eq('id', filter);
     else if (!includeArchived) q = q.is('archived_at', null);
-    const rows = must(await q.order('sort'));
+    const rows = must(await q.order('sort').order('id'));
     return rows.map((r: Row) => ({
       id: r.id,
       clubId: r.club_id,
@@ -278,7 +279,7 @@ export class SupabaseRepository implements ClubRepository {
 
   async listPlayers(teamId: string): Promise<Player[]> {
     const rows = must(await this.db.from('players').select('*').eq('team_id', teamId));
-    const players = rows.map(toPlayer).sort((a: Player, b: Player) => Number(a.jerseyNumber) - Number(b.jerseyNumber) || a.lastName.localeCompare(b.lastName));
+    const players = sortPlayers<Player>(rows.map(toPlayer));
     return this.withPhotoUrls(players);
   }
 
@@ -570,6 +571,14 @@ export class SupabaseRepository implements ClubRepository {
     check(await this.db.from('teams').update({ archived_at: archived ? new Date().toISOString() : null }).eq('id', teamId));
   }
 
+  async setTeamOrder(teamIds: string[]): Promise<void> {
+    // Club admins only (teams_write policy); for anyone else nothing changes.
+    const results = await Promise.all(
+      teamIds.map((id, i) => this.db.from('teams').update({ sort: i + 1 }).eq('id', id).eq('club_id', this.clubId)),
+    );
+    results.forEach(check);
+  }
+
   async listTeamStaff(teamId: string): Promise<StaffMember[]> {
     const rows = must(await this.db.rpc('team_staff_list', { p_team: teamId }));
     return rows.map((r: Row) => ({ userId: r.user_id, name: r.display_name, role: r.role }));
@@ -608,7 +617,7 @@ export class SupabaseRepository implements ClubRepository {
   async listClubPeople(): Promise<ClubPerson[]> {
     const rows = must(await this.db.rpc('club_people', { p_club: this.clubId }));
     const linked = (list: Row[] | null): LinkedPlayer[] =>
-      (list ?? []).map((p) => ({ playerId: p.player_id, teamId: p.team_id, firstName: p.first_name, lastName: p.last_name }));
+      sortPlayers((list ?? []).map((p) => ({ playerId: p.player_id, teamId: p.team_id, firstName: p.first_name, lastName: p.last_name })));
     return rows.map((r: Row) => ({
       userId: r.user_id,
       name: r.display_name,

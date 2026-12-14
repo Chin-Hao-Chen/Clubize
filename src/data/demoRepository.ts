@@ -2,6 +2,7 @@ import { addDays, ageOn, clubDateKey, clubWallTimeToIso, currentSeason } from '.
 import { computeProgress } from '../sports/judo/grades';
 import { DEFAULT_MIN_OWN_ACCOUNT_AGE } from '../lib/privacy';
 import { jerseyTakenBy } from '../lib/jersey';
+import { byPlayerName, sortPlayers } from '../lib/names';
 import { baseballDemo, type DemoDataset, type DemoTeam } from './demo';
 import type { ClubRepository, EventScope, PostFilter } from './repository';
 import type {
@@ -191,7 +192,7 @@ export class DemoRepository implements ClubRepository {
 
   async getMe(): Promise<MyContext> {
     const me = this.data.user.id;
-    const children = this.players.filter((p) => this.isGuardian(p.id, me));
+    const children = sortPlayers(this.players.filter((p) => this.isGuardian(p.id, me)));
     const own = this.players.filter((p) => this.playerAccounts.get(p.id) === me);
     return tick({
       access: 'member',
@@ -216,7 +217,7 @@ export class DemoRepository implements ClubRepository {
     return this.players
       .filter((p) => ids.includes(p.id))
       .map((p) => ({ playerId: p.id, teamId: p.teamId, firstName: p.firstName, lastName: p.lastName }))
-      .sort((a, b) => a.firstName.localeCompare(b.firstName));
+      .sort(byPlayerName);
   }
 
   async listClubPeople(): Promise<ClubPerson[]> {
@@ -317,6 +318,12 @@ export class DemoRepository implements ClubRepository {
     this.teams = this.teams.map((t) => (t.id === teamId ? { ...t, archived } : t));
   }
 
+  async setTeamOrder(teamIds: string[]): Promise<void> {
+    await this.assertAdmin();
+    const pos = new Map(teamIds.map((id, i) => [id, i + 1]));
+    this.teams = this.teams.map((t) => (pos.has(t.id) ? { ...t, sort: pos.get(t.id)! } : t));
+  }
+
   async listTeamStaff(teamId: string): Promise<StaffMember[]> {
     const order = { head_coach: 0, coach: 1, team_admin: 2 };
     return tick(
@@ -370,7 +377,7 @@ export class DemoRepository implements ClubRepository {
 
   async listPlayers(teamId: string): Promise<Player[]> {
     const list = this.players.filter((p) => p.teamId === teamId);
-    return tick(list.sort((a, b) => Number(a.jerseyNumber) - Number(b.jerseyNumber) || a.lastName.localeCompare(b.lastName)));
+    return tick(sortPlayers(list));
   }
 
   async getPlayer(playerId: string): Promise<Player> {

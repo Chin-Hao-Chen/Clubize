@@ -7,7 +7,7 @@ describe('DemoRepository', () => {
   it('knows the demo user as the parent of Luca and Elena, and U12 coach', async () => {
     const repo = new DemoRepository(new Date('2026-12-12T10:00:00Z'));
     const me = await repo.getMe();
-    expect(me.children.map((c) => c.firstName)).toEqual(['Luca', 'Elena']);
+    expect(me.children.map((c) => c.firstName)).toEqual(['Elena', 'Luca']);
     expect(me.staffTeamIds).toHaveLength(1);
   });
 
