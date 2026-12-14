@@ -19,7 +19,7 @@ import { signOut } from '@/lib/push';
 import { supabase } from '@/lib/supabase';
 import { useTheme, type ThemePreference } from '@/theme/ThemeProvider';
 
-/** Me is the only place to change language and appearance. */
+/** Me is where signed-in users change language and appearance (the welcome screen also has a language picker). */
 export default function MeScreen() {
   const repo = useRepo();
   const { colors, preference, setPreference } = useTheme();
