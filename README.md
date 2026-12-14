@@ -22,6 +22,18 @@ With no Supabase settings the app runs on **Demo Baseball Club**, a fictional cl
 
 `.env` points the app at the club's Supabase project (Zurich). To use the demo club instead, clear the two values in `.env` and restart `npx expo start`. Sign-in is by e-mail + password or an e-mail code; Apple and Google sign-in come with the store builds.
 
+### On a phone with Expo Go, no computer needed
+
+Every push to `main` publishes the app to Expo Update (`.eas/workflows/expo-go-preview.yml`, branch `expo-go`). Expo Go opens it from a QR code, so the latest version can be tried without `npx expo start`.
+
+One-time setup (all on expo.dev, in a browser):
+
+1. Sign up at expo.dev and create a project named `clubize`. Put its project ID in `app.json` (`extra.eas.projectId` and `updates.url` = `https://u.expo.dev/<project id>`).
+2. Project → **Settings → GitHub** → connect this repository (`chin-hao-chen/clubize`), so pushes to `main` start the workflow.
+3. After the first run: project → **Updates** → branch `expo-go` → open the newest update → **Preview** shows a QR code. Scan it with the phone camera (iPhone) or inside Expo Go (Android).
+
+`runtimeVersion` uses the `sdkVersion` policy because Expo Go only loads updates made for its own SDK. Switch it to `fingerprint` before the first TestFlight/store build.
+
 ## Database
 
 ```
