@@ -3,6 +3,9 @@
     "name": "Clubize",
     "slug": "clubize",
     "version": "0.1.0",
+    "runtimeVersion": {
+      "policy": "sdkVersion"
+    },
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "clubize",
