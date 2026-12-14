@@ -21,6 +21,7 @@ import type {
   ClubEvent,
   MyContext,
   Player,
+  PlayerInput,
   Post,
   ReadReceipt,
   RsvpStatus,
@@ -89,6 +90,11 @@ export interface ClubRepository {
   /** Withdraws one of the user's own waiting requests. */
   cancelJoinRequest(requestId: string): Promise<void>;
 
+  /**
+   * Team staff and club admins: name, jersey number, position, bats/throws.
+   * Throws 'jersey_taken' when a teammate already wears the number.
+   */
+  savePlayer(playerId: string, input: PlayerInput): Promise<void>;
   /** Coaches: upload a player's photo. Minors' photos wait for a parent's consent. */
   setPlayerPhoto(playerId: string, localUri: string): Promise<void>;
   /** Parents (or the adult player): show the photo, or decline and remove it. */

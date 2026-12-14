@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
+import { jerseyTakenBy } from '../lib/jersey';
 import type { ClubRepository, EventScope, PostFilter } from './repository';
 import type {
   ChildRequestInput,
@@ -28,6 +29,7 @@ import type {
   MyContext,
   PitchingLine,
   Player,
+  PlayerInput,
   Post,
   ReadReceipt,
   RsvpStatus,
@@ -309,6 +311,28 @@ export class SupabaseRepository implements ClubRepository {
   /** Deletes a replaced or removed photo file; failures only leave an unused file behind. */
   private async dropAvatar(path: unknown) {
     if (typeof path === 'string' && path) await this.db.storage.from(AVATAR_BUCKET).remove([path]);
+  }
+
+  async savePlayer(playerId: string, input: PlayerInput): Promise<void> {
+    const teamId: string = (must(await this.db.from('players').select('team_id').eq('id', playerId).single()) as Row).team_id;
+    if (input.jerseyNumber !== null) {
+      const rows = must(await this.db.from('players').select('id, jersey_number').eq('team_id', teamId));
+      const teammates = rows.map((r: Row) => ({ id: r.id, jerseyNumber: r.jersey_number }));
+      if (jerseyTakenBy(teammates, playerId, input.jerseyNumber)) throw new Error('jersey_taken');
+    }
+    check(
+      await this.db
+        .from('players')
+        .update({
+          first_name: input.firstName,
+          last_name: input.lastName,
+          jersey_number: input.jerseyNumber,
+          position: input.position,
+          bats: input.bats,
+          throws: input.throws,
+        })
+        .eq('id', playerId),
+    );
   }
 
   async setPlayerPhoto(playerId: string, localUri: string): Promise<void> {

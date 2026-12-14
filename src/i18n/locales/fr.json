@@ -110,6 +110,30 @@
     "title_judo": "Judoka",
     "privacy_judo": "Les membres du club voient le nom, le groupe, la ceinture et les photos approuvées par un parent. Date de naissance, licence et coordonnées ne sont visibles que par les entraîneurs et les parents du groupe."
   },
+  "playerEdit": {
+    "edit": "Modifier le joueur",
+    "edit_judo": "Modifier le judoka",
+    "title": "Modifier le joueur",
+    "title_judo": "Modifier le judoka",
+    "firstName": "Prénom",
+    "lastName": "Nom",
+    "number": "Numéro de maillot",
+    "numberHint": "0–99 ou 00. Laisser vide pour aucun numéro.",
+    "badNumber": "Un ou deux chiffres, p. ex. 7 ou 00.",
+    "numberTaken": "{{name}} porte déjà ce numéro.",
+    "numberTakenShort": "Quelqu'un de l'équipe porte déjà ce numéro.",
+    "position": "Position",
+    "tapToClear": "Touchez à nouveau la sélection pour l'effacer.",
+    "bats": "Frappe",
+    "throws": "Lance",
+    "hand": {
+      "R": "Droite",
+      "L": "Gauche",
+      "S": "Les deux"
+    },
+    "who": "Seuls les entraîneurs de l'équipe et les admins du club peuvent modifier ceci.",
+    "notAllowed": "Seuls les entraîneurs de l'équipe et les admins du club peuvent modifier les joueurs."
+  },
   "positions": {
     "P": "Lanceur",
     "C": "Receveur",

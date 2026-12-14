@@ -1,6 +1,7 @@
 import { addDays, ageOn, clubDateKey, clubWallTimeToIso, currentSeason } from '../lib/dates';
 import { computeProgress } from '../sports/judo/grades';
 import { DEFAULT_MIN_OWN_ACCOUNT_AGE } from '../lib/privacy';
+import { jerseyTakenBy } from '../lib/jersey';
 import { baseballDemo, type DemoDataset, type DemoTeam } from './demo';
 import type { ClubRepository, EventScope, PostFilter } from './repository';
 import type {
@@ -27,6 +28,7 @@ import type {
   ClubEvent,
   MyContext,
   Player,
+  PlayerInput,
   Post,
   RsvpStatus,
   SeasonStats,
@@ -631,6 +633,15 @@ export class DemoRepository implements ClubRepository {
     const r = this.joinRequests.find((x) => x.id === requestId && x.status === 'pending');
     if (!r) throw new NotFoundError('join request', requestId);
     r.status = 'rejected';
+    await tick(undefined);
+  }
+
+  async savePlayer(playerId: string, input: PlayerInput): Promise<void> {
+    const player = await this.getPlayer(playerId);
+    await this.assertCanWrite(player.teamId);
+    const teammates = this.players.filter((p) => p.teamId === player.teamId);
+    if (input.jerseyNumber !== null && jerseyTakenBy(teammates, playerId, input.jerseyNumber)) throw new Error('jersey_taken');
+    this.updatePlayer(playerId, { ...input });
     await tick(undefined);
   }
 
