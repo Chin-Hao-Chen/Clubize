@@ -175,6 +175,9 @@ function StaffActions() {
         variant={pending ? 'primary' : 'secondary'}
         onPress={() => router.push('/approvals')}
       />
+      {perms.isClubAdmin ? (
+        <Button label={t('members.title')} icon="people-outline" variant="secondary" onPress={() => router.push('/members')} />
+      ) : null}
     </Card>
   );
 }

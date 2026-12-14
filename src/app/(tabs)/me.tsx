@@ -76,6 +76,10 @@ export default function MeScreen() {
             <T variant="heading">{access === 'guest' ? t('me.guest') : me.data?.displayName || '—'}</T>
             {me.data?.isClubAdmin ? <Chip label={t('me.clubAdmin')} tone="purple" /> : null}
             {staffTeams.length ? <Chip label={t('me.coachOf', { teams: staffTeams.join(', ') })} tone="blue" /> : null}
+            {me.data?.children.length ? (
+              <Chip label={t('me.parentOf', { names: me.data.children.map((c) => c.firstName).join(', ') })} tone="orange" />
+            ) : null}
+            {me.data?.ownPlayerIds.length ? <Chip label={t('members.player')} tone="ok" /> : null}
             {access === 'fan' ? <Chip label={t('roles.fan')} tone="orange" /> : null}
           </View>
         </View>
@@ -93,6 +97,14 @@ export default function MeScreen() {
         <Card>
           {access === 'fan' ? (
             <Row title={t('home.joinButton')} subtitle={t('home.joinFan')} onPress={() => router.push('/join')} left={<Ionicons name="person-add-outline" size={20} color={colors.accentText} />} />
+          ) : null}
+          {perms.isClubAdmin ? (
+            <Row
+              title={t('members.title')}
+              subtitle={t('members.rowHint')}
+              onPress={() => router.push('/members')}
+              left={<Ionicons name="people-outline" size={20} color={colors.accentText} />}
+            />
           ) : null}
           {perms.canApprove ? (
             <Row

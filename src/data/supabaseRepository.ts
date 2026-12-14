@@ -5,8 +5,10 @@ import type {
   AbsenceReason,
   Access,
   ApproveOptions,
+  ClubPerson,
   EventInput,
   JoinRequest,
+  LinkedPlayer,
   Person,
   SportId,
   StaffMember,
@@ -552,6 +554,32 @@ export class SupabaseRepository implements ClubRepository {
 
   async setClubSports(sports: SportId[]): Promise<void> {
     check(await this.db.rpc('set_club_sports', { p_club: this.clubId, p_sports: sports }));
+  }
+
+  async listClubPeople(): Promise<ClubPerson[]> {
+    const rows = must(await this.db.rpc('club_people', { p_club: this.clubId }));
+    const linked = (list: Row[] | null): LinkedPlayer[] =>
+      (list ?? []).map((p) => ({ playerId: p.player_id, teamId: p.team_id, firstName: p.first_name, lastName: p.last_name }));
+    return rows.map((r: Row) => ({
+      userId: r.user_id,
+      name: r.display_name,
+      isAdmin: !!r.is_admin,
+      staff: (r.staff ?? []).map((s: Row) => ({ teamId: s.team_id, role: s.role })),
+      children: linked(r.children),
+      ownPlayers: linked(r.own_players),
+    }));
+  }
+
+  async setClubAdmin(userId: string, admin: boolean): Promise<void> {
+    check(await this.db.rpc('set_club_admin', { p_club: this.clubId, p_user: userId, p_admin: admin }));
+  }
+
+  async setGuardian(playerId: string, userId: string, linked: boolean): Promise<void> {
+    check(await this.db.rpc('set_guardian', { p_player: playerId, p_user: userId, p_linked: linked }));
+  }
+
+  async setPlayerAccount(playerId: string, userId: string | null): Promise<void> {
+    check(await this.db.rpc('set_player_account', { p_player: playerId, p_user: userId }));
   }
 
   async listJudoProgress(teamId: string): Promise<JudoProgress[]> {

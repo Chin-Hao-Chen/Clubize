@@ -345,3 +345,36 @@ export function useTeamAdmin() {
     },
   });
 }
+
+// ── Members and their roles (club admins) ───────────────────────────────────
+
+export function useClubPeople(enabled: boolean) {
+  const repo = useRepo();
+  return useQuery({ queryKey: [useKey(), 'people'], queryFn: () => repo.listClubPeople(), enabled });
+}
+
+export type RoleAction =
+  | { kind: 'admin'; userId: string; admin: boolean }
+  | { kind: 'staff'; userId: string; teamId: string; role: StaffRole | null }
+  | { kind: 'parent'; userId: string; playerId: string; linked: boolean }
+  | { kind: 'player'; userId: string; playerId: string; linked: boolean };
+
+/** Adds or removes one role of one person. Other roles of that person stay. */
+export function useRoleAdmin() {
+  const repo = useRepo();
+  const qc = useQueryClient();
+  const key = useKey();
+  return useMutation({
+    mutationFn: async (a: RoleAction): Promise<void> => {
+      switch (a.kind) {
+        case 'admin': return repo.setClubAdmin(a.userId, a.admin);
+        case 'staff': return repo.setTeamStaff(a.teamId, a.userId, a.role);
+        case 'parent': return repo.setGuardian(a.playerId, a.userId, a.linked);
+        case 'player': return repo.setPlayerAccount(a.playerId, a.linked ? a.userId : null);
+      }
+    },
+    onSuccess: () => {
+      for (const k of ['people', 'staffCandidates', 'teams', 'team', 'teamStaff', 'players', 'player', 'me']) qc.invalidateQueries({ queryKey: [key, k] });
+    },
+  });
+}

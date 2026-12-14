@@ -228,7 +228,8 @@
     "guest": "Invité",
     "guestBody": "Vous naviguez sans compte. Vous voyez les actualités, équipes et le calendrier publics.",
     "signInOrCreate": "Se connecter ou créer un compte",
-    "clubAdmin": "Admin du club"
+    "clubAdmin": "Admin du club",
+    "parentOf": "Parent de {{names}}"
   },
   "auth": {
     "title": "Connexion",
@@ -577,5 +578,36 @@
     "archiveTitle": "Archiver cette équipe ?",
     "archiveTitle_judo": "Archiver ce groupe ?",
     "archiveBody": "Elle disparaît de l'app. Matchs, présences et statistiques sont conservés ; vous pouvez la restaurer sous Gérer."
+  },
+  "members": {
+    "title": "Membres et rôles",
+    "rowHint": "Donner plusieurs rôles à une personne, p. ex. admin du club et parent",
+    "intro": "Toutes les personnes du club avec un compte. Une personne peut avoir plusieurs rôles ; l'app réunit toutes leurs fonctions. Touchez une personne pour ajouter ou retirer un rôle.",
+    "editIntro": "Ajoutez ou retirez des rôles. Retirer un rôle garde les autres. Une personne inscrite comme parent reste parent tant que vous ne lui donnez pas d'autre rôle ici.",
+    "notAllowed": "Seuls les admins du club gèrent les rôles.",
+    "notFound": "Cette personne ne fait plus partie du club.",
+    "empty": "Aucun membre pour l'instant.",
+    "memberOnly": "Membre",
+    "player": "Joueur·euse",
+    "parentOf": "Parent de {{name}}",
+    "adminHint": "Accepte les membres, publie pour tout le club et gère les équipes.",
+    "coachRole": "Coach ou responsable d'équipe",
+    "addCoach": "Ajouter à une équipe",
+    "parentRole": "Parent",
+    "parentHint": "Voit et gère ces enfants : présences, photos et données privées.",
+    "addChild": "Ajouter un enfant : choisir l'équipe",
+    "playerRole": "Compte joueur·euse",
+    "playerHint": "Pour les joueur·euses assez âgé·es pour avoir leur propre compte.",
+    "addOwnPlayer": "Lier un·e joueur·euse : choisir l'équipe",
+    "noPlayers": "Aucun autre joueur dans cette équipe.",
+    "noneYet": "Aucun pour l'instant.",
+    "add": "Ajouter",
+    "selfAdminTitle": "Ne plus être admin du club ?",
+    "selfAdminBody": "Vous n'aurez plus accès à cet écran. Un autre admin pourra vous redonner ce rôle.",
+    "selfAdminOk": "Arrêter",
+    "errLastAdmin": "Le club a besoin d'au moins un admin. Nommez d'abord quelqu'un d'autre admin.",
+    "errNotInClub": "Cette personne ne fait pas partie du club.",
+    "errPlayerHasAccount": "Ce joueur est déjà lié à un autre compte.",
+    "errTooYoung": "Les joueur·euses de moins de {{age}} ans ne peuvent pas avoir leur propre compte. Ajoutez plutôt un parent."
   }
 }

@@ -1,12 +1,15 @@
 import { addDays, ageOn, clubDateKey, clubWallTimeToIso, currentSeason } from '../lib/dates';
 import { computeProgress } from '../sports/judo/grades';
+import { DEFAULT_MIN_OWN_ACCOUNT_AGE } from '../lib/privacy';
 import { baseballDemo, type DemoDataset, type DemoTeam } from './demo';
 import type { ClubRepository, EventScope, PostFilter } from './repository';
 import type {
   AbsenceReason,
   ApproveOptions,
+  ClubPerson,
   EventInput,
   JoinRequest,
+  LinkedPlayer,
   Person,
   SportId,
   StaffMember,
@@ -65,6 +68,10 @@ export class DemoRepository implements ClubRepository {
   private teams: (DemoTeam & { sport: SportId; season: number | null; archived: boolean })[];
   private staff: (StaffMember & { teamId: string })[];
   private sports: SportId[];
+  /** Roles of the demo user and the fictional coaches; one account may hold several. */
+  private admins: Set<string>;
+  private guardians: { playerId: string; userId: string }[];
+  private playerAccounts = new Map<string, string>();
 
   constructor(now: Date = new Date(), data: DemoDataset = baseballDemo) {
     this.data = data;
@@ -155,6 +162,9 @@ export class DemoRepository implements ClubRepository {
       ...data.user.staffTeamIds.map((teamId) => ({ teamId, userId: data.user.id, name: data.user.displayName, role: 'coach' as const })),
     ];
 
+    this.admins = new Set(data.user.isClubAdmin ? [data.user.id] : []);
+    this.guardians = data.user.childPlayerIds.map((playerId) => ({ playerId, userId: data.user.id }));
+
     for (const p of data.players) {
       if (p.age !== undefined) this.birthDates.set(p.id, addDays(this.today, -Math.round(p.age * 365.25 + 40)));
     }
@@ -175,10 +185,12 @@ export class DemoRepository implements ClubRepository {
   }
 
   async getMe(): Promise<MyContext> {
-    const children = this.players.filter((p) => this.data.user.childPlayerIds.includes(p.id));
+    const me = this.data.user.id;
+    const children = this.players.filter((p) => this.isGuardian(p.id, me));
+    const own = this.players.filter((p) => this.playerAccounts.get(p.id) === me);
     return tick({
       access: 'member',
-      ownPlayerIds: [],
+      ownPlayerIds: own.map((p) => p.id),
       avatarUrl: this.avatarUrl,
       userId: this.data.user.id,
       displayName: this.data.user.displayName,
@@ -186,9 +198,67 @@ export class DemoRepository implements ClubRepository {
       staffTeamIds: this.staff
         .filter((x) => x.userId === this.data.user.id && this.teams.some((t) => t.id === x.teamId && !t.archived))
         .map((x) => x.teamId),
-      memberTeamIds: [...new Set(children.map((c) => c.teamId))],
-      isClubAdmin: !!this.data.user.isClubAdmin,
+      memberTeamIds: [...new Set([...children, ...own].map((c) => c.teamId))],
+      isClubAdmin: this.admins.has(me),
     });
+  }
+
+  private isGuardian(playerId: string, userId: string): boolean {
+    return this.guardians.some((g) => g.playerId === playerId && g.userId === userId);
+  }
+
+  private linked(ids: string[]): LinkedPlayer[] {
+    return this.players
+      .filter((p) => ids.includes(p.id))
+      .map((p) => ({ playerId: p.id, teamId: p.teamId, firstName: p.firstName, lastName: p.lastName }))
+      .sort((a, b) => a.firstName.localeCompare(b.firstName));
+  }
+
+  async listClubPeople(): Promise<ClubPerson[]> {
+    const people = await this.listStaffCandidates();
+    return tick(
+      people.map(({ userId, name }) => ({
+        userId,
+        name,
+        isAdmin: this.admins.has(userId),
+        staff: this.staff
+          .filter((x) => x.userId === userId && this.teams.some((t) => t.id === x.teamId && !t.archived))
+          .map((x) => ({ teamId: x.teamId, role: x.role })),
+        children: this.linked(this.guardians.filter((g) => g.userId === userId).map((g) => g.playerId)),
+        ownPlayers: this.linked([...this.playerAccounts].filter(([, u]) => u === userId).map(([p]) => p)),
+      })),
+    );
+  }
+
+  async setClubAdmin(userId: string, admin: boolean): Promise<void> {
+    await this.assertAdmin();
+    if (!admin && this.admins.has(userId) && this.admins.size === 1) throw new Error('last_admin');
+    if (admin) this.admins.add(userId);
+    else this.admins.delete(userId);
+    await tick(undefined);
+  }
+
+  async setGuardian(playerId: string, userId: string, linked: boolean): Promise<void> {
+    await this.assertAdmin();
+    await this.getPlayer(playerId);
+    this.guardians = this.guardians.filter((g) => !(g.playerId === playerId && g.userId === userId));
+    if (linked) this.guardians.push({ playerId, userId });
+    await tick(undefined);
+  }
+
+  async setPlayerAccount(playerId: string, userId: string | null): Promise<void> {
+    await this.assertAdmin();
+    await this.getPlayer(playerId);
+    if (userId === null) {
+      this.playerAccounts.delete(playerId);
+    } else {
+      const current = this.playerAccounts.get(playerId);
+      if (current && current !== userId) throw new Error('player_has_account');
+      const birth = this.birthDates.get(playerId);
+      if (birth && ageOn(birth, this.today) < DEFAULT_MIN_OWN_ACCOUNT_AGE) throw new Error(`under_min_age:${DEFAULT_MIN_OWN_ACCOUNT_AGE}`);
+      this.playerAccounts.set(playerId, userId);
+    }
+    await tick(undefined);
   }
 
   private teamOf(id: string): Team {
@@ -537,7 +607,7 @@ export class DemoRepository implements ClubRepository {
   }
 
   async decidePlayerPhoto(playerId: string, approve: boolean): Promise<void> {
-    if (!this.data.user.childPlayerIds.includes(playerId)) throw new Error('not allowed');
+    if (!this.isGuardian(playerId, this.data.user.id)) throw new Error('not allowed');
     this.updatePlayer(playerId, approve ? { photoStatus: 'approved' } : { photoPath: null, photoStatus: 'declined', photoUrl: null });
   }
 
@@ -598,7 +668,7 @@ export class DemoRepository implements ClubRepository {
   private async canSeePrivate(playerId: string): Promise<boolean> {
     const me = await this.getMe();
     const p = await this.getPlayer(playerId);
-    return me.isClubAdmin || me.staffTeamIds.includes(p.teamId) || this.data.user.childPlayerIds.includes(playerId);
+    return me.isClubAdmin || me.staffTeamIds.includes(p.teamId) || this.isGuardian(playerId, this.data.user.id);
   }
 
   async getJudoProfile(playerId: string): Promise<JudoProfile | null> {
