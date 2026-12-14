@@ -18,7 +18,7 @@
     "android": {
       "package": "com.clubize.app",
       "adaptiveIcon": {
-        "backgroundColor": "#13294B",
+        "backgroundColor": "#1F1E1D",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -41,13 +41,13 @@
       [
         "expo-notifications",
         {
-          "color": "#13294B"
+          "color": "#1F1E1D"
         }
       ],
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#13294B",
+          "backgroundColor": "#1F1E1D",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }

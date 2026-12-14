@@ -1,4 +1,8 @@
-/** Colours from the phase 1 prototype. Club brand colours can override `navy` later. */
+/**
+ * Warm black / grey theme with a terracotta accent.
+ * `navy` is the header / hero colour (club brand colours can override it later);
+ * `accent` fills primary buttons, switches, checkboxes and selected chips.
+ */
 export type Palette = {
   bg: string;
   card: string;
@@ -8,6 +12,8 @@ export type Palette = {
   line2: string;
   navy: string;
   onNavy: string;
+  accent: string;
+  onAccent: string;
   accentText: string;
   danger: string;
   orangeBg: string;
@@ -24,18 +30,20 @@ export type Palette = {
 };
 
 export const lightPalette: Palette = {
-  bg: '#F4F5F7',
+  bg: '#F5F4ED',
   card: '#FFFFFF',
-  ink: '#13294B',
-  muted: '#5B6472',
-  line: '#E3E6EB',
-  line2: '#EEF0F3',
-  navy: '#13294B',
-  onNavy: '#FFFFFF',
-  accentText: '#C2410C',
+  ink: '#141413',
+  muted: '#6B6A64',
+  line: '#E5E3D8',
+  line2: '#EFEDE4',
+  navy: '#1F1E1D',
+  onNavy: '#FAF9F5',
+  accent: '#B85A38',
+  onAccent: '#FFFFFF',
+  accentText: '#A9492A',
   danger: '#B42318',
-  orangeBg: '#FDEBE3',
-  orangeFg: '#9A3412',
+  orangeBg: '#F6E5DC',
+  orangeFg: '#9A3D1E',
   okBg: '#E8F3EC',
   okFg: '#1E5631',
   warnBg: '#FFF4D6',
@@ -48,25 +56,27 @@ export const lightPalette: Palette = {
 };
 
 export const darkPalette: Palette = {
-  bg: '#0F141B',
-  card: '#1A212B',
-  ink: '#E7ECF3',
-  muted: '#A3ADBB',
-  line: '#2C3542',
-  line2: '#242C37',
-  navy: '#24426F',
-  onNavy: '#FFFFFF',
-  accentText: '#F59A6E',
+  bg: '#262624',
+  card: '#30302E',
+  ink: '#FAF9F5',
+  muted: '#A8A69E',
+  line: '#45443F',
+  line2: '#3A3936',
+  navy: '#1F1E1D',
+  onNavy: '#FAF9F5',
+  accent: '#D97757',
+  onAccent: '#1F1E1D',
+  accentText: '#E08A6B',
   danger: '#F97066',
-  orangeBg: '#4A2412',
-  orangeFg: '#FDBA9A',
-  okBg: '#183A26',
+  orangeBg: '#4A2A1C',
+  orangeFg: '#F2B79C',
+  okBg: '#1F3527',
   okFg: '#9BE0B4',
   warnBg: '#3D3010',
   warnFg: '#F5D27A',
-  blueBg: '#1C2D4A',
+  blueBg: '#222C3A',
   blueFg: '#A9C4EE',
-  purpleBg: '#2E2347',
+  purpleBg: '#2E2640',
   purpleFg: '#C9B6F2',
   badge: '#E5484D',
 };

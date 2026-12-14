@@ -166,8 +166,8 @@ export function Button({
 }) {
   const { colors } = useTheme();
   const filled = variant === 'primary' || selected;
-  const bg = filled ? colors.navy : colors.card;
-  const fg = filled ? colors.onNavy : variant === 'danger' ? colors.danger : colors.ink;
+  const bg = filled ? colors.accent : colors.card;
+  const fg = filled ? colors.onAccent : variant === 'danger' ? colors.danger : colors.ink;
   return (
     <Pressable
       onPress={onPress}
@@ -176,7 +176,7 @@ export function Button({
       accessibilityState={{ disabled, selected }}
       style={({ pressed }) => [
         styles.button,
-        { backgroundColor: bg, borderColor: filled ? colors.navy : colors.line },
+        { backgroundColor: bg, borderColor: filled ? colors.accent : colors.line },
         (pressed || disabled) && styles.pressed,
       ]}>
       {icon ? <Ionicons name={icon} size={18} color={fg} /> : null}

@@ -93,11 +93,11 @@ export function ChoiceChips<K extends string>({
             accessibilityState={{ selected: on }}
             style={({ pressed }) => [
               styles.chip,
-              { borderColor: on ? colors.navy : colors.line, backgroundColor: on ? colors.navy : colors.card },
+              { borderColor: on ? colors.accent : colors.line, backgroundColor: on ? colors.accent : colors.card },
               pressed && { opacity: 0.6 },
             ]}>
-            {on ? <Ionicons name="checkmark" size={14} color={colors.onNavy} /> : null}
-            <Text style={{ color: on ? colors.onNavy : colors.ink, fontSize: fontSize.sm, fontWeight: on ? '700' : '500' }}>{o.label}</Text>
+            {on ? <Ionicons name="checkmark" size={14} color={colors.onAccent} /> : null}
+            <Text style={{ color: on ? colors.onAccent : colors.ink, fontSize: fontSize.sm, fontWeight: on ? '700' : '500' }}>{o.label}</Text>
           </Pressable>
         );
       })}
@@ -115,7 +115,7 @@ export function SwitchRow({ label, hint, value, onChange }: { label: string; hin
         <T variant="bodyStrong">{label}</T>
         {hint ? <T variant="caption">{hint}</T> : null}
       </View>
-      <Switch value={value} onValueChange={onChange} accessibilityLabel={label} trackColor={{ true: colors.navy }} />
+      <Switch value={value} onValueChange={onChange} accessibilityLabel={label} trackColor={{ true: colors.accent }} />
     </View>
   );
 }
@@ -129,7 +129,7 @@ export function Checkbox({ label, value, onChange }: { label: ReactNode; value: 
       accessibilityRole="checkbox"
       accessibilityState={{ checked: value }}
       style={styles.checkRow}>
-      <Ionicons name={value ? 'checkbox' : 'square-outline'} size={24} color={value ? colors.navy : colors.muted} />
+      <Ionicons name={value ? 'checkbox' : 'square-outline'} size={24} color={value ? colors.accent : colors.muted} />
       <View style={{ flex: 1 }}>{typeof label === 'string' ? <T variant="small">{label}</T> : label}</View>
     </Pressable>
   );
