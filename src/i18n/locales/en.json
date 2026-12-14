@@ -603,5 +603,19 @@
     "errNotInClub": "This person is not in the club.",
     "errPlayerHasAccount": "This player is already linked to another account.",
     "errTooYoung": "Players under {{age}} cannot have their own account. Add a parent instead."
+  },
+  "addChild": {
+    "title": "Add a child",
+    "addAnother": "Add another child",
+    "rowHint": "The coaches of the child's team approve it.",
+    "intro": "Tell the club about your child. The coaches of the team or a club admin approve the request, then your child appears under My children.",
+    "membersOnly": "Only club members can add a child.",
+    "waiting": "Waiting for approval",
+    "pending": "Pending",
+    "alreadyRequested": "You already asked to add this child.",
+    "alreadyChild": "This child is already linked to your account.",
+    "cancelTitle": "Withdraw the request?",
+    "cancelBody": "The request to add {{name}} will be withdrawn.",
+    "cancelConfirm": "Withdraw"
   }
 }

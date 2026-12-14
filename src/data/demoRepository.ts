@@ -6,6 +6,7 @@ import type { ClubRepository, EventScope, PostFilter } from './repository';
 import type {
   AbsenceReason,
   ApproveOptions,
+  ChildRequestInput,
   ClubPerson,
   EventInput,
   JoinRequest,
@@ -56,6 +57,8 @@ export class DemoRepository implements ClubRepository {
   private posts: Post[];
   private players: Player[];
   private joinRequests: JoinRequest[];
+  /** The demo user's own child requests: nobody else is around to approve them. */
+  private myChildRequests: JoinRequest[] = [];
   private nextId = 1;
   private avatarUrl: string | null = null;
   private attendance: Attendance[];
@@ -590,6 +593,37 @@ export class DemoRepository implements ClubRepository {
       });
     }
     r.status = 'approved';
+    await tick(undefined);
+  }
+
+  async requestChild(i: ChildRequestInput): Promise<void> {
+    const same = (first: string | null, last: string | null) =>
+      (first ?? '').toLowerCase() === i.firstName.trim().toLowerCase() && (last ?? '').toLowerCase() === i.lastName.trim().toLowerCase();
+    if (this.myChildRequests.some((r) => same(r.childFirstName, r.childLastName))) throw new Error('already requested');
+    if ((await this.getMe()).children.some((c) => same(c.firstName, c.lastName))) throw new Error('already your child');
+    this.myChildRequests.push({
+      id: this.newId(9),
+      role: 'parent',
+      teamId: i.teamId,
+      fullName: this.data.user.displayName,
+      email: null,
+      birthDate: null,
+      childFirstName: i.firstName.trim(),
+      childLastName: i.lastName.trim(),
+      childBirthDate: i.birthDate,
+      message: i.message,
+      status: 'pending',
+      createdAt: new Date().toISOString(),
+    });
+    await tick(undefined);
+  }
+
+  async listMyChildRequests(): Promise<JoinRequest[]> {
+    return tick([...this.myChildRequests]);
+  }
+
+  async cancelJoinRequest(requestId: string): Promise<void> {
+    this.myChildRequests = this.myChildRequests.filter((r) => r.id !== requestId);
     await tick(undefined);
   }
 

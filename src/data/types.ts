@@ -266,6 +266,16 @@ export type JoinRequest = {
   createdAt: string;
 };
 
+/** A member asks to add one more child to a team (Me → Add a child). */
+export type ChildRequestInput = {
+  teamId: string;
+  firstName: string;
+  lastName: string;
+  /** YYYY-MM-DD, optional. */
+  birthDate: string | null;
+  message: string | null;
+};
+
 export type ApproveOptions = {
   /** Link to this existing player; when empty a new player is added to the team. */
   playerId?: string | null;

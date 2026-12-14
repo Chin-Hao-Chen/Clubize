@@ -1,6 +1,7 @@
 import type {
   AbsenceReason,
   ApproveOptions,
+  ChildRequestInput,
   ClubPerson,
   EventInput,
   JoinRequest,
@@ -81,6 +82,12 @@ export interface ClubRepository {
   listJoinRequests(): Promise<JoinRequest[]>;
   approveJoin(requestId: string, options: ApproveOptions): Promise<void>;
   rejectJoin(requestId: string, note: string | null): Promise<void>;
+  /** Members: ask to add one more child; the child's coaches or a club admin approve it. */
+  requestChild(input: ChildRequestInput): Promise<void>;
+  /** The user's own child requests that are still waiting. */
+  listMyChildRequests(): Promise<JoinRequest[]>;
+  /** Withdraws one of the user's own waiting requests. */
+  cancelJoinRequest(requestId: string): Promise<void>;
 
   /** Coaches: upload a player's photo. Minors' photos wait for a parent's consent. */
   setPlayerPhoto(playerId: string, localUri: string): Promise<void>;

@@ -603,5 +603,19 @@
     "errNotInClub": "Diese Person ist nicht im Verein.",
     "errPlayerHasAccount": "Diese/r Spieler/in ist schon mit einem anderen Konto verknüpft.",
     "errTooYoung": "Spieler/innen unter {{age}} können kein eigenes Konto haben. Füge stattdessen ein Elternteil hinzu."
+  },
+  "addChild": {
+    "title": "Kind hinzufügen",
+    "addAnother": "Weiteres Kind hinzufügen",
+    "rowHint": "Die Trainer des Teams deines Kindes bestätigen es.",
+    "intro": "Erzähl dem Verein von deinem Kind. Die Trainer des Teams oder ein Vereinsadmin bestätigen die Anfrage, danach erscheint dein Kind unter Meine Kinder.",
+    "membersOnly": "Nur Vereinsmitglieder können ein Kind hinzufügen.",
+    "waiting": "Wartet auf Bestätigung",
+    "pending": "Offen",
+    "alreadyRequested": "Du hast dieses Kind bereits angefragt.",
+    "alreadyChild": "Dieses Kind ist bereits mit deinem Konto verknüpft.",
+    "cancelTitle": "Anfrage zurückziehen?",
+    "cancelBody": "Die Anfrage für {{name}} wird zurückgezogen.",
+    "cancelConfirm": "Zurückziehen"
   }
 }
