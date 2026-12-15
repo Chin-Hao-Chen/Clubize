@@ -1,5 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Card, Segmented, T, type IconName } from '@/components/ui';
 import type { SignUpRole } from '@/data/DataProvider';
@@ -23,8 +24,13 @@ const ROLES: { role: SignUpRole; icon: IconName }[] = [
 export function Welcome({ onChoose, onSignIn }: { onChoose: (role: SignUpRole) => void; onSignIn: () => void }) {
   const { colors } = useTheme();
   const { t, lang } = useLang();
+  // This screen has no header, so keep the language picker clear of the clock and notch,
+  // and the last link clear of the home indicator.
+  const insets = useSafeAreaInsets();
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={styles.wrap}>
+    <ScrollView
+      style={{ flex: 1, backgroundColor: colors.bg }}
+      contentContainerStyle={[styles.wrap, { paddingTop: insets.top + space.md, paddingBottom: insets.bottom + space.xl * 2 }]}>
       <View style={styles.language} accessibilityLabel={t('me.language')}>
         <Ionicons name="globe-outline" size={20} color={colors.muted} accessibilityElementsHidden importantForAccessibility="no" />
         <View style={{ flex: 1 }}>
@@ -63,7 +69,7 @@ export function Welcome({ onChoose, onSignIn }: { onChoose: (role: SignUpRole) =
 }
 
 const styles = StyleSheet.create({
-  wrap: { padding: space.lg, gap: space.md, paddingBottom: space.xl * 2, width: '100%', maxWidth: 520, alignSelf: 'center' },
+  wrap: { padding: space.lg, gap: space.md, width: '100%', maxWidth: 520, alignSelf: 'center' },
   hero: { borderRadius: radius.lg, padding: space.xl, gap: space.sm, marginBottom: space.sm },
   language: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md },
