@@ -3,6 +3,7 @@ import type { Session } from '@supabase/supabase-js';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
+import { releaseStaleToken } from '@/lib/push';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 
 import { baseballDemo } from './demo';
@@ -127,7 +128,10 @@ export function DataProvider({ children }: { children: ReactNode }) {
   // The next person on this phone starts with no role picked.
   useEffect(() => {
     if (!supabase) return;
-    const { data } = supabase.auth.onAuthStateChange((event) => {
+    const { data } = supabase.auth.onAuthStateChange((event, s) => {
+      // A push token the last user left on this phone (signed out offline) is released by
+      // whoever signs in next, even before a club accepts them.
+      if ((event === 'SIGNED_IN' || event === 'INITIAL_SESSION') && s) setTimeout(() => releaseStaleToken().catch(() => undefined), 0);
       if (event !== 'SIGNED_OUT') return;
       setRole(null);
       AsyncStorage.removeItem(ROLE_KEY).catch(() => undefined);

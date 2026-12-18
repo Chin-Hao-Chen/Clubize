@@ -20,7 +20,9 @@ create or replace function public.release_push_token(p_token text) returns void
 language plpgsql security definer set search_path = '' as $$
 begin
   if (select auth.uid()) is null then raise exception 'sign in first' using errcode = '42501'; end if;
-  delete from public.push_tokens where token = p_token;
+  -- Never the caller's own registration: if this phone already registered for the caller,
+  -- the token is settled.
+  delete from public.push_tokens where token = p_token and user_id <> (select auth.uid());
 end;
 $$;
 revoke execute on function public.release_push_token(text) from public, anon;

@@ -15,10 +15,18 @@ import { supabase } from './supabase';
  * web don't receive push; they keep using the in-app notification centre.
  */
 
-const PREF_KEY = 'clubize.push';
+/** The push on/off choice, kept per account: `clubize.push:<user id>`. */
+const PREF_PREFIX = 'clubize.push:';
 const TOKEN_KEY = 'clubize.pushToken';
 /** A token that couldn't be unregistered at sign-out (offline); released at the next sign-in. */
 const STALE_KEY = 'clubize.pushStale';
+
+async function prefKey(): Promise<string | null> {
+  if (!supabase) return null;
+  const { data } = await supabase.auth.getSession();
+  const id = data.session?.user.id;
+  return id ? PREF_PREFIX + id : null;
+}
 
 export type PushStatus =
   | 'on'
@@ -72,7 +80,8 @@ export async function enablePush(ask: boolean): Promise<PushStatus> {
   const { data: token } = await N.getExpoPushTokenAsync({ projectId });
   const { error } = await supabase.rpc('register_push_token', { p_token: token, p_platform: Platform.OS });
   if (error) throw new Error(error.message);
-  await AsyncStorage.multiSet([[TOKEN_KEY, token], [PREF_KEY, 'on']]);
+  const pref = await prefKey();
+  await AsyncStorage.multiSet([[TOKEN_KEY, token], ...(pref ? [[pref, 'on'] as [string, string]] : [])]);
   // Registering moved the token to this user, so a token left from the last user is settled.
   if ((await AsyncStorage.getItem(STALE_KEY)) === token) await AsyncStorage.removeItem(STALE_KEY);
   return 'on';
@@ -86,12 +95,14 @@ export async function disablePush(remember = true): Promise<void> {
     if (error) throw new Error(error.message);
   }
   await AsyncStorage.removeItem(TOKEN_KEY);
-  if (remember) await AsyncStorage.setItem(PREF_KEY, 'off');
+  const pref = remember ? await prefKey() : null;
+  if (pref) await AsyncStorage.setItem(pref, 'off');
 }
 
 /** Whether the user switched push off in Me. */
 export async function pushSwitchedOff(): Promise<boolean> {
-  return (await AsyncStorage.getItem(PREF_KEY)) === 'off';
+  const pref = await prefKey();
+  return !!pref && (await AsyncStorage.getItem(pref)) === 'off';
 }
 
 /**
@@ -105,12 +116,11 @@ export async function releaseStaleToken(): Promise<void> {
   if (!error) await AsyncStorage.removeItem(STALE_KEY);
 }
 
-/** Forgets this phone's push token and the push choice, so the next user starts fresh. */
-async function forgetPushOnDevice(): Promise<void> {
-  await AsyncStorage.multiRemove([TOKEN_KEY, PREF_KEY]);
-}
 
-/** Signing out also stops push to this phone, so the next user doesn't get the last one's messages. */
+/**
+ * Signing out also stops push to this phone, so the next user doesn't get the last one's
+ * messages. The push choice stays with the account for when it signs in again.
+ */
 export async function signOut(): Promise<void> {
   if (!supabase) return;
   try {
@@ -121,9 +131,12 @@ export async function signOut(): Promise<void> {
       // Offline or the session already expired: release the token at the next sign-in.
       if (token) await AsyncStorage.setItem(STALE_KEY, token);
     }
-    await forgetPushOnDevice();
+    await AsyncStorage.removeItem(TOKEN_KEY);
+  } catch {
+    // Phone storage failed: still sign out.
   } finally {
-    await supabase.auth.signOut();
+    // 'local' clears the session on this phone first, so signing out works offline too.
+    await supabase.auth.signOut({ scope: 'local' });
   }
 }
 
@@ -135,6 +148,7 @@ export async function deleteMyAccount(): Promise<void> {
   if (!supabase) return;
   const { error } = await supabase.rpc('delete_my_account');
   if (error) throw new Error(error.message);
-  await forgetPushOnDevice();
-  await supabase.auth.signOut();
+  const pref = await prefKey();
+  await AsyncStorage.multiRemove([TOKEN_KEY, ...(pref ? [pref] : [])]);
+  await supabase.auth.signOut({ scope: 'local' });
 }

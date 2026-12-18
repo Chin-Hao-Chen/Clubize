@@ -10,7 +10,7 @@
     "demoBanner": "Demo-Modus: Dieser Verein ist fiktiv. Verbinde Supabase, um echte Daten zu nutzen.",
     "saving": "Wird gespeichert…",
     "selected": "Ausgewählt",
-    "notSaved": "Es wurde nichts gespeichert. Vielleicht fehlen dir dafür die Rechte, oder es wurde gelöscht. Aktualisiere und versuche es noch einmal."
+    "notSaved": "Es wurde nichts gespeichert. Vielleicht fehlen dir dafür die Rechte, oder es wurde gelöscht. Geh zurück, lade neu und versuche es noch einmal."
   },
   "tabs": {
     "home": "Start",

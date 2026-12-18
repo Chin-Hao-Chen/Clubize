@@ -607,7 +607,7 @@ export class SupabaseRepository implements ClubRepository {
 
   async movePlayers(playerIds: string[], teamId: string): Promise<void> {
     if (!playerIds.length) return;
-    changed(await this.db.from('players').update({ team_id: teamId }).in('id', playerIds).select('id'), playerIds.length);
+    changed(await this.db.from('players').update({ team_id: teamId }).in('id', playerIds).select('id'), new Set(playerIds).size);
   }
 
   async startNewSeason(teamId: string, o: { season: number; movePlayers: boolean; archiveOld: boolean }): Promise<string> {

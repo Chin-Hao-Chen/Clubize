@@ -5,7 +5,7 @@ import { useEffect } from 'react';
 import { useRepo } from '@/data/DataProvider';
 import { useMe, useNotifications } from '@/data/queries';
 import { useLang } from '@/i18n/useLang';
-import { enablePush, notifications, pushSwitchedOff, releaseStaleToken } from '@/lib/push';
+import { enablePush, notifications, pushSwitchedOff } from '@/lib/push';
 import { supabase } from '@/lib/supabase';
 
 type PushData = { notificationId?: string; linkType?: 'event' | 'post' | 'join_request' | 'player' | null; linkId?: string | null };
@@ -36,11 +36,9 @@ export function PushManager() {
   // Register (or refresh) this phone's token.
   useEffect(() => {
     if (!signedIn) return;
-    (async () => {
-      if (!(await pushSwitchedOff())) await enablePush(true);
-      // After registering: a token the last user left behind may be this phone's own.
-      await releaseStaleToken();
-    })().catch(() => undefined);
+    pushSwitchedOff()
+      .then((off) => (off ? undefined : enablePush(true)))
+      .catch(() => undefined);
   }, [signedIn]);
 
   // Push texts are written in the profile's language.

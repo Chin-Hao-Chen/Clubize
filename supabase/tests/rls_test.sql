@@ -336,6 +336,10 @@ select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000
 select public.release_push_token('ExponentPushToken[ccc]');
 reset role;
 select pg_temp.check(not exists (select 1 from public.push_tokens where token = 'ExponentPushToken[ccc]'), 'the next user releases a token left behind');
+set local role authenticated;
+select public.release_push_token('ExponentPushToken[bbb]');
+reset role;
+select pg_temp.check(exists (select 1 from public.push_tokens where token = 'ExponentPushToken[bbb]'), 'releasing never removes your own registration');
 set local role anon;
 select pg_temp.fails($$select public.release_push_token('ExponentPushToken[bbb]')$$, 'guests cannot release push tokens');
 rollback;
