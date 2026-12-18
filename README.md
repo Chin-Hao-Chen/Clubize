@@ -22,6 +22,18 @@ With no Supabase settings the app runs on **Demo Baseball Club**, a fictional cl
 
 `.env` points the app at the club's Supabase project (Zurich). To use the demo club instead, clear the two values in `.env` and restart `npx expo start`. Sign-in is by e-mail + password or an e-mail code; Apple and Google sign-in come with the store builds.
 
+### On a phone with Expo Go, no computer needed
+
+Every push to `main` publishes the app to Expo Update (`.eas/workflows/expo-go-preview.yml`, branch `expo-go`). Expo Go opens it from a QR code, so the latest version can be tried without `npx expo start`.
+
+One-time setup (all on expo.dev, in a browser):
+
+1. Done: the expo.dev project is `clubize-76utsst4z9g6vvhhbssc` (ID `9aa6fe19-a5b3-4f00-b86a-4fe37b20a097`), set in `app.json` (`slug`, `extra.eas.projectId`, `updates.url`). The slug must stay equal to the expo.dev project's slug.
+2. Project → **Settings → GitHub** → connect this repository (`chin-hao-chen/clubize`), so pushes to `main` start the workflow.
+3. After the first run: project → **Updates** → branch `expo-go` → open the newest update → **Preview** shows a QR code. Scan it with the phone camera (iPhone) or inside Expo Go (Android).
+
+`runtimeVersion` uses the `sdkVersion` policy because Expo Go only loads updates made for its own SDK. Switch it to `fingerprint` before the first TestFlight/store build.
+
 ## Database
 
 ```
@@ -35,6 +47,7 @@ supabase/
   migrations/20261214120000_team_management.sql             teams managed in the app: levels, seasons, archive, coaches
   migrations/20261214150000_member_roles.sql                several roles per account; club admins manage roles in the app
   migrations/20261214180000_add_children.sql                parents add more children after joining (approved like sign-ups)
+  migrations/20261218090000_hardening.sql                   push token release/pruning, fewer guest grants, FK indexes
   seed.sql                                      demo clubs, baseball and judo (generated — npm run db:seed)
   dev/demo-judo-club.sql                        adds only the Demo Judo Club to an existing project (generated)
   dev/reset-demo-clubs.sql                      wipes both demo clubs and loads the current demo data again (generated)
@@ -115,6 +128,14 @@ Run the permission tests against any PostgreSQL 15+ server (no Docker needed):
 ```bash
 PGHOST=localhost PGUSER=postgres npm run db:test
 ```
+
+## Before the first store build
+
+- **Privacy policy URL.** `public/privacy.html` is the public privacy policy (EN, DE, FR, JA) for App Store Connect and Google Play. Fill in the operator's name, address and e-mail (the `[…]` placeholders), then publish the web build: `npx expo export -p web` and `npx eas-cli@latest deploy --prod`. The page is then at `https://<your-site>.expo.app/privacy.html`.
+- **runtimeVersion.** Switch `runtimeVersion` in `app.json` from `sdkVersion` to `{ "policy": "fingerprint" }` when you make the first TestFlight/store build. It stays `sdkVersion` until then because Expo Go only loads updates made for its SDK.
+- **Supabase Auth.** Turn **Confirm email** back on with custom SMTP, and turn on **Leaked password protection** (Authentication → Policies / Sign In settings; needs the Pro plan).
+- **pg_cron** must stay enabled: it sends judo licence reminders and prunes push tokens of phones unused for 180 days.
+- **Account deletion** is in Me, on the waiting screen and on the join form (App Store rule 5.1.1(v)).
 
 ## Checks
 

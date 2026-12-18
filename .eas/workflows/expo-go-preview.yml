@@ -1,0 +1,16 @@
+# Publishes the app's JavaScript to Expo Update on every push to main, so the latest
+# version opens in Expo Go on a phone without running `npx expo start` on a computer.
+# Open it from expo.dev → this project → Updates → branch "expo-go" → Preview (QR code).
+name: Expo Go preview
+
+on:
+  push:
+    branches: ['main']
+
+jobs:
+  publish:
+    name: Publish for Expo Go
+    type: update
+    environment: preview
+    params:
+      branch: expo-go

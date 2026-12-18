@@ -4,11 +4,13 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View
 
 import { Checkbox, ChoiceChips, TextField } from '@/components/form';
 import { Button, Card, T } from '@/components/ui';
+import { useDeleteAccount } from '@/components/useDeleteAccount';
 import { useDataActions, type ClubAccess, type SignUpRole } from '@/data/DataProvider';
 import type { Localized } from '@/data/types';
 import { useLang } from '@/i18n/useLang';
 import { ageOn, clubDateKey, parseSwissDate } from '@/lib/dates';
 import { DEFAULT_MIN_OWN_ACCOUNT_AGE, PRIVACY_VERSION } from '@/lib/privacy';
+import { signOut } from '@/lib/push';
 import { supabase } from '@/lib/supabase';
 import { space } from '@/theme/palette';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -59,14 +61,19 @@ export function JoinForm({
   const [showPrivacy, setShowPrivacy] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [teamsError, setTeamsError] = useState<string | null>(null);
+  const deleteAccount = useDeleteAccount();
 
   const club = clubs.find((c) => c.clubId === clubId);
 
   useEffect(() => {
     if (!supabase || !clubId) return;
     let cancelled = false;
-    supabase.from('teams').select('id, name').eq('club_id', clubId).order('sort').then(({ data }) => {
-      if (!cancelled) setTeams((data as TeamOption[]) ?? []);
+    // Only this season's teams: archived ones can't take new players.
+    supabase.from('teams').select('id, name').eq('club_id', clubId).is('archived_at', null).order('sort').then(({ data, error: e }) => {
+      if (cancelled) return;
+      setTeams((data as TeamOption[]) ?? []);
+      setTeamsError(e ? e.message : null);
     });
     return () => {
       cancelled = true;
@@ -202,13 +209,19 @@ export function JoinForm({
         </>
       ) : null}
 
+      {teamsError ? <T variant="small" color={colors.danger}>{`${t('join.teamsFailed')} ${teamsError}`}</T> : null}
       {error ? <T variant="small" color={colors.danger}>{error}</T> : null}
 
       <Button label={role === 'fan' ? t('join.follow') : t('join.send')} onPress={submit} disabled={busy || !valid} />
       {!embedded && supabase ? (
-        <Pressable onPress={() => supabase!.auth.signOut()} accessibilityRole="button" hitSlop={8} style={{ alignSelf: 'center' }}>
-          <T variant="smallStrong" color={colors.muted}>{t('me.signOut')}</T>
-        </Pressable>
+        <View style={styles.accountLinks}>
+          <Pressable onPress={signOut} accessibilityRole="button" hitSlop={8}>
+            <T variant="smallStrong" color={colors.muted}>{t('me.signOut')}</T>
+          </Pressable>
+          <Pressable onPress={deleteAccount} accessibilityRole="button" hitSlop={8}>
+            <T variant="smallStrong" color={colors.danger}>{t('me.deleteAccount')}</T>
+          </Pressable>
+        </View>
       ) : null}
     </Card>
   );
@@ -225,4 +238,5 @@ const styles = StyleSheet.create({
   wrap: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', padding: space.lg, paddingVertical: space.xl * 2 },
   banner: { borderRadius: 12, padding: space.md, gap: 4 },
   twoCols: { flexDirection: 'row', gap: space.md },
+  accountLinks: { flexDirection: 'row', justifyContent: 'center', gap: space.lg },
 });

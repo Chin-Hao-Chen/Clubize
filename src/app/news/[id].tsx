@@ -6,6 +6,7 @@ import { postTone } from '@/components/domain';
 import { Button, Card, Chip, ErrorView, Loading, Screen, T } from '@/components/ui';
 import { useConfirmRead, usePermissions, usePost, usePostRead, useReadReceipt, useTeams } from '@/data/queries';
 import { useLang } from '@/i18n/useLang';
+import { showError } from '@/lib/confirm';
 import { formatFullDate } from '@/lib/dates';
 
 export default function NewsDetailScreen() {
@@ -46,7 +47,7 @@ export default function NewsDetailScreen() {
             selected={!!done}
             variant="secondary"
             disabled={!!done || confirm.isPending}
-            onPress={() => confirm.mutate(p.id)}
+            onPress={() => confirm.mutate(p.id, { onError: (e) => showError(t('common.error'), e.message) })}
           />
           {receipt.data ? <T variant="small">{t('news.readReceipt', { read: receipt.data.readBy, total: receipt.data.audience })}</T> : null}
         </Card>

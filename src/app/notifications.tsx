@@ -7,6 +7,7 @@ import { Card, Divider, Empty, ErrorView, Loading, Screen, T, type IconName } fr
 import { useMarkNotificationRead, useNotifications } from '@/data/queries';
 import type { AppNotification, NotificationKind } from '@/data/types';
 import { useLang } from '@/i18n/useLang';
+import { showError } from '@/lib/confirm';
 import { formatRelative } from '@/lib/dates';
 import { radius, space } from '@/theme/palette';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -26,7 +27,7 @@ export default function NotificationsScreen() {
   const mark = useMarkNotificationRead();
 
   const open = (n: AppNotification) => {
-    if (!n.readAt) mark.mutate(n.id);
+    if (!n.readAt) mark.mutate(n.id, { onError: (e) => showError(t('common.error'), e.message) });
     if (n.link?.type === 'event') openEvent(n.link.id);
     if (n.link?.type === 'post') openPost(n.link.id);
     if (n.link?.type === 'join_request') router.push('/approvals');
@@ -43,7 +44,7 @@ export default function NotificationsScreen() {
         options={{
           headerRight: () =>
             hasUnread ? (
-              <Pressable onPress={() => mark.mutate('all')} accessibilityRole="button" hitSlop={8}>
+              <Pressable onPress={() => mark.mutate('all', { onError: (e) => showError(t('common.error'), e.message) })} accessibilityRole="button" hitSlop={8}>
                 <T variant="smallStrong" color={colors.onNavy}>{t('notifications.markAll')}</T>
               </Pressable>
             ) : null,
@@ -63,7 +64,7 @@ export default function NotificationsScreen() {
                   {n.body ? <T variant="small">{L(n.body)}</T> : null}
                   <T variant="caption">{formatRelative(n.createdAt, lang)}</T>
                 </View>
-                {!n.readAt ? <View style={[styles.dot, { backgroundColor: colors.badge }]} accessibilityLabel="unread" /> : null}
+                {!n.readAt ? <View style={[styles.dot, { backgroundColor: colors.badge }]} accessibilityLabel={t('notifications.unread')} /> : null}
               </Pressable>
             </View>
           ))

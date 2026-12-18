@@ -67,12 +67,15 @@ export default i18n;
 
 /**
  * Writes text typed in one language into a localized value. English is required, so a
- * new value gets the text as English too; when editing, English follows along if it was
- * a copy of the same text.
+ * new value gets the text as English too; when editing, English follows along only if it
+ * was a copy of this language's text.
  */
 export function withLocalized(prev: Localized | null | undefined, lang: Lang, text: string): Localized {
   if (!prev) return lang === 'en' ? { en: text } : { en: text, [lang]: text };
+  // The field was shown in English and left as it was: no translation was written.
+  if (lang !== 'en' && prev[lang] === undefined && text === prev.en) return prev;
   const next: Localized = { ...prev, [lang]: text };
-  if (lang !== 'en' && (prev.en === (prev[lang] ?? prev.en))) next.en = text;
+  // A first translation never replaces the English original.
+  if (lang !== 'en' && prev[lang] !== undefined && prev.en === prev[lang]) next.en = text;
   return next;
 }

@@ -8,7 +8,9 @@
     "cancel": "Cancel",
     "comingSoon": "Coming soon",
     "demoBanner": "Demo mode: this is a fictional club. Connect Supabase to use real data.",
-    "saving": "Saving…"
+    "saving": "Saving…",
+    "selected": "Selected",
+    "notSaved": "Nothing was saved. You may no longer have the rights for this, or it was deleted. Go back, reload and try again."
   },
   "tabs": {
     "home": "Home",
@@ -222,7 +224,8 @@
   "notifications": {
     "title": "Notifications",
     "markAll": "Mark all as read",
-    "empty": "You're all caught up."
+    "empty": "You're all caught up.",
+    "unread": "Unread"
   },
   "shop": {
     "title": "The shop arrives in phase 2",
@@ -265,7 +268,8 @@
     "usePassword": "Sign in with a password instead",
     "introPassword": "Sign in with your e-mail address and password, or create an account.",
     "createAs": "Create your account: {{role}}",
-    "approvalNote": "After you create your account, tell the club who you are. You can use the app once the club approves you."
+    "approvalNote": "After you create your account, tell the club who you are. You can use the app once the club approves you.",
+    "privacyNote": "By creating an account you accept the privacy notice."
   },
   "roles": {
     "staff": "Club staff",
@@ -332,7 +336,8 @@
     "guestBody": "To join the club as staff, parent or player, or to buy in the shop later, create an account. Your club approves staff, parents and players.",
     "createAccount": "Create account or sign in",
     "team_judo": "Your group",
-    "childTeam_judo": "Your child's group"
+    "childTeam_judo": "Your child's group",
+    "teamsFailed": "The teams couldn't be loaded."
   },
   "pending": {
     "title": "Waiting for approval",
@@ -351,12 +356,13 @@
     "whyTitle": "Why",
     "why": "Only to run the club: schedules, attendance, announcements and team information. No advertising, and no sale of data.",
     "whereTitle": "Where",
-    "where": "On servers in Switzerland (Zurich). Service providers process data only on the club's behalf.",
+    "where": "On servers in Switzerland (Zurich). Push messages (a short title and text, which can include a child's first name) are delivered through Expo (USA), Apple and Google. Service providers process data only on the club's behalf.",
     "minorsTitle": "Children",
     "minors": "Players under 14 are signed up and managed by a parent. Photos of minors are only shown publicly with a parent's consent.",
     "rightsTitle": "Your rights",
     "rights": "You can see, correct and delete your data. Delete your account at any time in Me; ask the club to correct anything else.",
-    "version": "Version {{version}}"
+    "version": "Version {{version}}",
+    "yourClub": "Your club"
   },
   "form": {
     "datePlaceholder": "DD.MM.YYYY",

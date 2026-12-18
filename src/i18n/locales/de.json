@@ -8,7 +8,9 @@
     "cancel": "Abbrechen",
     "comingSoon": "Demnächst",
     "demoBanner": "Demo-Modus: Dieser Verein ist fiktiv. Verbinde Supabase, um echte Daten zu nutzen.",
-    "saving": "Wird gespeichert…"
+    "saving": "Wird gespeichert…",
+    "selected": "Ausgewählt",
+    "notSaved": "Es wurde nichts gespeichert. Vielleicht fehlen dir dafür die Rechte, oder es wurde gelöscht. Geh zurück, lade neu und versuche es noch einmal."
   },
   "tabs": {
     "home": "Start",
@@ -222,7 +224,8 @@
   "notifications": {
     "title": "Benachrichtigungen",
     "markAll": "Alle als gelesen markieren",
-    "empty": "Du bist auf dem neuesten Stand."
+    "empty": "Du bist auf dem neuesten Stand.",
+    "unread": "Ungelesen"
   },
   "shop": {
     "title": "Der Shop kommt in Phase 2",
@@ -265,7 +268,8 @@
     "usePassword": "Stattdessen mit Passwort anmelden",
     "introPassword": "Melde dich mit E-Mail und Passwort an oder erstelle ein Konto.",
     "createAs": "Konto erstellen: {{role}}",
-    "approvalNote": "Nach dem Erstellen sagst du dem Verein, wer du bist. Du kannst die App nutzen, sobald der Verein dich bestätigt hat."
+    "approvalNote": "Nach dem Erstellen sagst du dem Verein, wer du bist. Du kannst die App nutzen, sobald der Verein dich bestätigt hat.",
+    "privacyNote": "Mit dem Erstellen eines Kontos akzeptierst du die Datenschutzerklärung."
   },
   "roles": {
     "staff": "Vereinsmitarbeit",
@@ -332,7 +336,8 @@
     "guestBody": "Um als Vereinsmitarbeit, Elternteil oder Spieler beizutreten oder später im Shop einzukaufen, erstelle ein Konto. Der Verein bestätigt Mitarbeitende, Eltern und Spieler.",
     "createAccount": "Konto erstellen oder anmelden",
     "team_judo": "Deine Gruppe",
-    "childTeam_judo": "Gruppe deines Kindes"
+    "childTeam_judo": "Gruppe deines Kindes",
+    "teamsFailed": "Die Teams konnten nicht geladen werden."
   },
   "pending": {
     "title": "Warten auf Bestätigung",
@@ -351,12 +356,13 @@
     "whyTitle": "Wozu",
     "why": "Nur für den Vereinsbetrieb: Termine, Anwesenheit, Mitteilungen und Teaminfos. Keine Werbung, kein Verkauf von Daten.",
     "whereTitle": "Wo",
-    "where": "Auf Servern in der Schweiz (Zürich). Dienstleister bearbeiten Daten nur im Auftrag des Vereins.",
+    "where": "Auf Servern in der Schweiz (Zürich). Push-Nachrichten (ein kurzer Titel und Text, der den Vornamen eines Kindes enthalten kann) werden über Expo (USA), Apple und Google zugestellt. Dienstleister bearbeiten Daten nur im Auftrag des Vereins.",
     "minorsTitle": "Kinder",
     "minors": "Spieler unter 14 Jahren werden von einem Elternteil angemeldet und verwaltet. Fotos von Minderjährigen werden nur mit Einverständnis der Eltern öffentlich gezeigt.",
     "rightsTitle": "Deine Rechte",
     "rights": "Du kannst deine Daten einsehen, berichtigen und löschen. Lösche dein Konto jederzeit unter Ich; für anderes wende dich an den Verein.",
-    "version": "Version {{version}}"
+    "version": "Version {{version}}",
+    "yourClub": "Dein Verein"
   },
   "form": {
     "datePlaceholder": "TT.MM.JJJJ",

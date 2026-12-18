@@ -1,8 +1,11 @@
 {
   "expo": {
     "name": "Clubize",
-    "slug": "clubize",
+    "slug": "clubize-76utsst4z9g6vvhhbssc",
     "version": "0.1.0",
+    "runtimeVersion": {
+      "policy": "sdkVersion"
+    },
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "clubize",
@@ -55,7 +58,7 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Choose photos to add to club news.",
+          "photosPermission": "Choose photos for club news and profile pictures.",
           "cameraPermission": false,
           "microphonePermission": false
         }
@@ -64,6 +67,14 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "updates": {
+      "url": "https://u.expo.dev/9aa6fe19-a5b3-4f00-b86a-4fe37b20a097"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "9aa6fe19-a5b3-4f00-b86a-4fe37b20a097"
+      }
     }
   }
 }

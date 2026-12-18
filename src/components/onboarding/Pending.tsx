@@ -3,8 +3,11 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Button, Card, T } from '@/components/ui';
+import { useDeleteAccount } from '@/components/useDeleteAccount';
 import { useDataActions, type ClubAccess } from '@/data/DataProvider';
 import { useLang } from '@/i18n/useLang';
+import { showError } from '@/lib/confirm';
+import { signOut } from '@/lib/push';
 import { supabase } from '@/lib/supabase';
 import { space } from '@/theme/palette';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -15,13 +18,15 @@ export function Pending({ club }: { club: ClubAccess }) {
   const { t } = useLang();
   const { refresh } = useDataActions();
   const [busy, setBusy] = useState(false);
+  const deleteAccount = useDeleteAccount();
 
   const cancel = async () => {
     if (!supabase || !club.requestId) return;
     setBusy(true);
-    await supabase.rpc('cancel_join_request', { p_request: club.requestId });
+    const { error } = await supabase.rpc('cancel_join_request', { p_request: club.requestId });
     setBusy(false);
-    refresh();
+    if (error) showError(t('common.error'), error.message);
+    else refresh();
   };
 
   return (
@@ -38,7 +43,8 @@ export function Pending({ club }: { club: ClubAccess }) {
         <View style={{ alignSelf: 'stretch', gap: space.sm }}>
           <Button label={t('pending.checkAgain')} icon="refresh" onPress={refresh} />
           <Button label={t('pending.cancel')} variant="secondary" onPress={cancel} disabled={busy} />
-          {supabase ? <Button label={t('me.signOut')} variant="secondary" onPress={() => supabase!.auth.signOut()} /> : null}
+          {supabase ? <Button label={t('me.signOut')} variant="secondary" onPress={signOut} /> : null}
+          {supabase ? <Button label={t('me.deleteAccount')} variant="secondary" icon="trash-outline" onPress={deleteAccount} /> : null}
         </View>
       </Card>
     </View>

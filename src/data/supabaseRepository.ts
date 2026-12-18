@@ -37,6 +37,7 @@ import type {
   SeasonStats,
   Team,
 } from './types';
+import { myPlayers } from './types';
 
 type Row = Record<string, any>;
 
@@ -198,6 +199,15 @@ function check(res: { error: { message: string } | null }) {
   if (res.error) throw new Error(res.error.message);
 }
 
+/**
+ * For updates and deletes that return the touched ids (`.select('id')`): row level security
+ * filters rows out silently, so zero rows means "not allowed or gone", not success.
+ */
+function changed(res: { data: unknown[] | null; error: { message: string } | null }, expected = 1) {
+  check(res);
+  if ((res.data?.length ?? 0) < expected) throw new Error('not_saved');
+}
+
 /** Reads and writes go straight to Supabase; row level security decides what this user sees. */
 export class SupabaseRepository implements ClubRepository {
   readonly mode = 'supabase' as const;
@@ -217,7 +227,7 @@ export class SupabaseRepository implements ClubRepository {
   async getMe(): Promise<MyContext> {
     if (!this.userId) {
       return {
-        access: 'guest', userId: '', displayName: '', children: [], ownPlayerIds: [], avatarUrl: null,
+        access: 'guest', userId: '', displayName: '', children: [], ownPlayerIds: [], ownPlayers: [], avatarUrl: null,
         staffTeamIds: [], memberTeamIds: [], isClubAdmin: false,
       };
     }
@@ -226,20 +236,24 @@ export class SupabaseRepository implements ClubRepository {
       this.db.from('guardians').select('player:players(*)').eq('user_id', this.userId).eq('club_id', this.clubId),
       this.db.from('team_staff').select('team_id, teams!inner(archived_at)').eq('user_id', this.userId).eq('club_id', this.clubId)
         .is('teams.archived_at', null),
-      this.db.from('players').select('id, team_id').eq('user_id', this.userId).eq('club_id', this.clubId),
+      this.db.from('players').select('*').eq('user_id', this.userId).eq('club_id', this.clubId),
       this.db.from('club_members').select('role').eq('user_id', this.userId).eq('club_id', this.clubId).maybeSingle(),
     ]);
+    // A failed query must not look like "no children" or "no rights": let the screen show the error.
+    for (const res of [profile, guardianRows, staffRows, ownPlayers, membership]) check(res);
     const children = await this.withPhotoUrls(sortPlayers((guardianRows.data ?? []).map((g: Row) => toPlayer(g.player))));
+    const own = await this.withPhotoUrls(sortPlayers((ownPlayers.data ?? []).map(toPlayer)));
     const avatarPath: string | null = profile.data?.avatar_path ?? null;
     return {
-      ownPlayerIds: (ownPlayers.data ?? []).map((p: Row) => p.id),
+      ownPlayerIds: own.map((p) => p.id),
+      ownPlayers: own,
       avatarUrl: avatarPath ? await this.signedUrl(AVATAR_BUCKET, avatarPath) : null,
       access: this.access,
       userId: this.userId,
       displayName: profile.data?.display_name ?? '',
       children,
       staffTeamIds: (staffRows.data ?? []).map((s: Row) => s.team_id),
-      memberTeamIds: [...new Set([...children.map((c) => c.teamId), ...(ownPlayers.data ?? []).map((p: Row) => p.team_id)])],
+      memberTeamIds: [...new Set([...children, ...own].map((c) => c.teamId))],
       isClubAdmin: membership.data?.role === 'club_admin',
     };
   }
@@ -321,7 +335,7 @@ export class SupabaseRepository implements ClubRepository {
       const teammates = rows.map((r: Row) => ({ id: r.id, jerseyNumber: r.jersey_number }));
       if (jerseyTakenBy(teammates, playerId, input.jerseyNumber)) throw new Error('jersey_taken');
     }
-    check(
+    changed(
       await this.db
         .from('players')
         .update({
@@ -332,7 +346,8 @@ export class SupabaseRepository implements ClubRepository {
           bats: input.bats,
           throws: input.throws,
         })
-        .eq('id', playerId),
+        .eq('id', playerId)
+        .select('id'),
     );
   }
 
@@ -395,7 +410,7 @@ export class SupabaseRepository implements ClubRepository {
     const event = await this.getEvent(eventId);
     const me = await this.getMe();
     const isStaff = (event.teamId && me.staffTeamIds.includes(event.teamId)) || me.isClubAdmin;
-    const players = isStaff && event.teamId ? await this.listPlayers(event.teamId) : me.children.filter((c) => !event.teamId || c.teamId === event.teamId);
+    const players = isStaff && event.teamId ? await this.listPlayers(event.teamId) : myPlayers(me).filter((c) => !event.teamId || c.teamId === event.teamId);
     const rows = must(await this.db.from('attendance').select('*').eq('event_id', eventId));
     return players.map((p) => {
       const r = rows.find((x: Row) => x.player_id === p.id);
@@ -483,15 +498,15 @@ export class SupabaseRepository implements ClubRepository {
   }
 
   async updateEvent(eventId: string, input: EventInput): Promise<void> {
-    check(await this.db.from('events').update(eventRow(input)).eq('id', eventId));
+    changed(await this.db.from('events').update(eventRow(input)).eq('id', eventId).select('id'));
   }
 
   async setEventStatus(eventId: string, status: 'scheduled' | 'cancelled'): Promise<void> {
-    check(await this.db.from('events').update({ status }).eq('id', eventId));
+    changed(await this.db.from('events').update({ status }).eq('id', eventId).select('id'));
   }
 
   async deleteEvent(eventId: string): Promise<void> {
-    check(await this.db.from('events').delete().eq('id', eventId));
+    changed(await this.db.from('events').delete().eq('id', eventId).select('id'));
   }
 
   async createPost(input: PostInput): Promise<string> {
@@ -500,11 +515,11 @@ export class SupabaseRepository implements ClubRepository {
   }
 
   async updatePost(postId: string, input: PostInput): Promise<void> {
-    check(await this.db.from('posts').update(postRow(input)).eq('id', postId));
+    changed(await this.db.from('posts').update(postRow(input)).eq('id', postId).select('id'));
   }
 
   async deletePost(postId: string): Promise<void> {
-    check(await this.db.from('posts').delete().eq('id', postId));
+    changed(await this.db.from('posts').delete().eq('id', postId).select('id'));
   }
 
   async listJoinRequests(): Promise<JoinRequest[]> {
@@ -557,7 +572,7 @@ export class SupabaseRepository implements ClubRepository {
   async saveTeam(teamId: string | null, i: TeamInput): Promise<string> {
     const row = { name: i.name, abbr: i.abbr, sport: i.sport, level: i.level, age_group: i.ageGroup };
     if (teamId) {
-      check(await this.db.from('teams').update(row).eq('id', teamId));
+      changed(await this.db.from('teams').update(row).eq('id', teamId).select('id'));
       return teamId;
     }
     const sort = must(await this.db.from('teams').select('sort').eq('club_id', this.clubId).order('sort', { ascending: false }).limit(1));
@@ -568,7 +583,7 @@ export class SupabaseRepository implements ClubRepository {
   }
 
   async setTeamArchived(teamId: string, archived: boolean): Promise<void> {
-    check(await this.db.from('teams').update({ archived_at: archived ? new Date().toISOString() : null }).eq('id', teamId));
+    changed(await this.db.from('teams').update({ archived_at: archived ? new Date().toISOString() : null }).eq('id', teamId).select('id'));
   }
 
   async setTeamOrder(teamIds: string[]): Promise<void> {
@@ -601,7 +616,7 @@ export class SupabaseRepository implements ClubRepository {
 
   async movePlayers(playerIds: string[], teamId: string): Promise<void> {
     if (!playerIds.length) return;
-    check(await this.db.from('players').update({ team_id: teamId }).in('id', playerIds));
+    changed(await this.db.from('players').update({ team_id: teamId }).in('id', playerIds).select('id'), new Set(playerIds).size);
   }
 
   async startNewSeason(teamId: string, o: { season: number; movePlayers: boolean; archiveOld: boolean }): Promise<string> {

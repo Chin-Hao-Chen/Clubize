@@ -249,6 +249,8 @@ export type MyContext = {
   children: Player[];
   /** Players whose own account this is. */
   ownPlayerIds: string[];
+  /** The same players in full (a teen or adult who answers for themself). */
+  ownPlayers: Player[];
   /** The user's own profile photo (coaches and staff). */
   avatarUrl: string | null;
   /** Teams this user coaches or manages. */
@@ -257,6 +259,12 @@ export type MyContext = {
   memberTeamIds: string[];
   isClubAdmin: boolean;
 };
+
+/** Everyone this user answers for: their children and their own player (each once). */
+export function myPlayers(me: Pick<MyContext, 'children' | 'ownPlayers'>): Player[] {
+  const seen = new Set<string>();
+  return [...me.ownPlayers, ...me.children].filter((p) => !seen.has(p.id) && !!seen.add(p.id));
+}
 
 export type StaffRole = 'head_coach' | 'coach' | 'team_admin';
 export type JoinRole = 'staff' | 'parent' | 'player';

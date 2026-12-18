@@ -139,7 +139,11 @@ export function Segmented<K extends string>({
             accessibilityRole="tab"
             accessibilityState={{ selected: on }}
             style={[styles.segment, on && { backgroundColor: colors.card }]}>
-            <Text style={[textVariants.small, { color: on ? colors.ink : colors.muted, fontWeight: on ? '700' : '500' }]}>
+            <Text
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.8}
+              style={[textVariants.small, { color: on ? colors.ink : colors.muted, fontWeight: on ? '700' : '500' }]}>
               {o.label}
             </Text>
           </Pressable>

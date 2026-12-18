@@ -222,13 +222,14 @@ function EventForm({ existing }: { existing?: ClubEvent }) {
         {tried && !valid ? <T variant="small" color={colors.danger}>{t('editor.fixErrors')}</T> : null}
         {existing ? (
           <>
-            <Button
+            {/* A played game keeps its result: it can only be deleted, not cancelled. */}
+            {existing.status === 'final' ? null : <Button
               label={existing.status === 'cancelled' ? t('editor.restoreEvent') : t('editor.cancelEvent')}
               icon={existing.status === 'cancelled' ? 'refresh' : 'close-circle-outline'}
               variant="secondary"
               onPress={onCancelEvent}
               disabled={setStatus.isPending}
-            />
+            />}
             <Button label={t('editor.delete')} icon="trash-outline" variant="danger" onPress={onDelete} disabled={remove.isPending} />
           </>
         ) : null}

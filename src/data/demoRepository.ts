@@ -35,6 +35,7 @@ import type {
   SeasonStats,
   Team,
 } from './types';
+import { myPlayers } from './types';
 
 class NotFoundError extends Error {
   constructor(what: string, id: string) {
@@ -193,10 +194,11 @@ export class DemoRepository implements ClubRepository {
   async getMe(): Promise<MyContext> {
     const me = this.data.user.id;
     const children = sortPlayers(this.players.filter((p) => this.isGuardian(p.id, me)));
-    const own = this.players.filter((p) => this.playerAccounts.get(p.id) === me);
+    const own = sortPlayers(this.players.filter((p) => this.playerAccounts.get(p.id) === me));
     return tick({
       access: 'member',
       ownPlayerIds: own.map((p) => p.id),
+      ownPlayers: own,
       avatarUrl: this.avatarUrl,
       userId: this.data.user.id,
       displayName: this.data.user.displayName,
@@ -424,7 +426,7 @@ export class DemoRepository implements ClubRepository {
     const isStaff = event.teamId !== null && me.staffTeamIds.includes(event.teamId);
     const visiblePlayers = isStaff
       ? this.players.filter((p) => p.teamId === event.teamId)
-      : me.children.filter((c) => c.teamId === event.teamId);
+      : myPlayers(me).filter((c) => c.teamId === event.teamId);
     return tick(
       visiblePlayers.map(
         (p) =>
