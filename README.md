@@ -131,7 +131,7 @@ PGHOST=localhost PGUSER=postgres npm run db:test
 
 ## Before the first store build
 
-- **Privacy policy URL.** `public/privacy.html` is the public privacy policy (EN, DE, FR, JA) for App Store Connect and Google Play. Fill in the operator's name, address and e-mail (the `[…]` placeholders), then publish the web build: `npx expo export -p web` and `npx eas-cli@latest deploy --prod`. The page is then at `https://<your-site>.expo.app/privacy.html`.
+- **Privacy policy URL.** `public/privacy.html` is the public privacy policy (EN, DE, FR, JA) for App Store Connect and Google Play. Publish the web build: `npx expo export -p web` and `npx eas-cli@latest deploy --prod`. The page is then at `https://<your-site>.expo.app/privacy.html`.
 - **runtimeVersion.** Switch `runtimeVersion` in `app.json` from `sdkVersion` to `{ "policy": "fingerprint" }` when you make the first TestFlight/store build. It stays `sdkVersion` until then because Expo Go only loads updates made for its SDK.
 - **Supabase Auth.** Turn **Confirm email** back on with custom SMTP, and turn on **Leaked password protection** (Authentication → Policies / Sign In settings; needs the Pro plan).
 - **pg_cron** must stay enabled: it sends judo licence reminders and prunes push tokens of phones unused for 180 days.
