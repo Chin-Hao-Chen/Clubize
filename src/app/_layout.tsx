@@ -86,7 +86,7 @@ function ClubStack() {
 export default function RootLayout() {
   const [ready, setReady] = useState(false);
   useEffect(() => {
-    restoreLanguage().finally(() => setReady(true));
+    restoreLanguage().catch(() => undefined).finally(() => setReady(true));
   }, []);
   if (!ready) return null;
   return (

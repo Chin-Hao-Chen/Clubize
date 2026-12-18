@@ -9,7 +9,8 @@
     "comingSoon": "Coming soon",
     "demoBanner": "Demo mode: this is a fictional club. Connect Supabase to use real data.",
     "saving": "Saving…",
-    "selected": "Selected"
+    "selected": "Selected",
+    "notSaved": "Nothing was saved. You may no longer have the rights for this, or it was deleted. Pull to refresh and try again."
   },
   "tabs": {
     "home": "Home",

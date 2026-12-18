@@ -71,7 +71,7 @@ function useSupabaseSession(): Session | null | undefined {
   const [session, setSession] = useState<Session | null | undefined>(undefined);
   useEffect(() => {
     if (!supabase) return;
-    supabase.auth.getSession().then(({ data }) => setSession(data.session));
+    supabase.auth.getSession().then(({ data }) => setSession(data.session), () => setSession(null));
     const { data } = supabase.auth.onAuthStateChange((event, s) => {
       if (event === 'SIGNED_OUT') queryClient.clear();
       setSession(s);
@@ -124,12 +124,27 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const [lookup, setLookup] = useState<Lookup | null>(null);
   const userId = session?.user.id;
 
+  // The next person on this phone starts with no role picked.
   useEffect(() => {
-    AsyncStorage.multiGet([GUEST_KEY, ROLE_KEY, DEMO_KEY]).then(([[, g], [, r], [, d]]) => {
-      setGuest(g === '1');
-      setRole((r as SignUpRole | null) ?? null);
-      if (d === 'judo') setDemoSportState('judo');
+    if (!supabase) return;
+    const { data } = supabase.auth.onAuthStateChange((event) => {
+      if (event !== 'SIGNED_OUT') return;
+      setRole(null);
+      AsyncStorage.removeItem(ROLE_KEY).catch(() => undefined);
     });
+    return () => data.subscription.unsubscribe();
+  }, []);
+
+  useEffect(() => {
+    AsyncStorage.multiGet([GUEST_KEY, ROLE_KEY, DEMO_KEY]).then(
+      ([[, g], [, r], [, d]]) => {
+        setGuest(g === '1');
+        setRole((r as SignUpRole | null) ?? null);
+        if (d === 'judo') setDemoSportState('judo');
+      },
+      // Storage unreadable: start as a new user rather than wait forever.
+      () => setGuest(false),
+    );
   }, []);
 
   // What to look up: the signed-in user's standing, or the club a guest browses.

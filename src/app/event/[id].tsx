@@ -16,8 +16,9 @@ import {
   useSetRsvp,
   useTeams,
 } from '@/data/queries';
-import type { AbsenceReason, ClubEvent, Player, RsvpStatus } from '@/data/types';
+import { myPlayers, type AbsenceReason, type ClubEvent, type Player, type RsvpStatus } from '@/data/types';
 import { useLang } from '@/i18n/useLang';
+import { showError } from '@/lib/confirm';
 import { formatFullDate, formatTime, formatTimeRange } from '@/lib/dates';
 import { radius, space } from '@/theme/palette';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -44,7 +45,7 @@ export default function EventScreen() {
   const e = event.data!;
   const team = teams.data?.find((x) => x.id === e.teamId);
   const isStaff = !!e.teamId && (me.data?.staffTeamIds.includes(e.teamId) || me.data?.isClubAdmin);
-  const myPlayers = me.data?.children.filter((c) => !e.teamId || c.teamId === e.teamId) ?? [];
+  const mine = (me.data ? myPlayers(me.data) : []).filter((c) => !e.teamId || c.teamId === e.teamId);
   const where = [e.locationName, e.locationAddress].filter(Boolean).join(', ');
 
   return (
@@ -75,7 +76,7 @@ export default function EventScreen() {
       </Card>
 
       {e.status === 'scheduled'
-        ? myPlayers.map((p) => <RsvpCard key={p.id} event={e} player={p} />)
+        ? mine.map((p) => <RsvpCard key={p.id} event={e} player={p} />)
         : null}
 
       {perms.canEditTeam(e.teamId) ? (
@@ -231,7 +232,9 @@ function CoachPanel({ event }: { event: ClubEvent }) {
               right={
                 <Switch
                   value={!!a?.checkedIn}
-                  onValueChange={(present) => checkIn.mutate({ eventId: event.id, playerId: p.id, present })}
+                  onValueChange={(present) =>
+                    checkIn.mutate({ eventId: event.id, playerId: p.id, present }, { onError: (err) => showError(t('common.error'), err.message) })
+                  }
                   accessibilityLabel={`${t('event.present')}: ${p.firstName} ${p.lastName}`}
                 />
               }

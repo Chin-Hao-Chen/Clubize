@@ -226,7 +226,7 @@ function OwnPhoto({ hasPhoto }: { hasPhoto: boolean }) {
       </View>
       {hasPhoto ? (
         <View style={{ flex: 1 }}>
-          <Button label={t('profilePhoto.remove')} variant="secondary" onPress={() => photo.mutate({ kind: 'mine', uri: null })} disabled={photo.isPending} />
+          <Button label={t('profilePhoto.remove')} variant="secondary" onPress={() => photo.mutate({ kind: 'mine', uri: null }, { onError: (e) => showError(t('common.error'), e.message) })} disabled={photo.isPending} />
         </View>
       ) : null}
     </View>

@@ -9,7 +9,8 @@
     "comingSoon": "Bientôt disponible",
     "demoBanner": "Mode démo : ce club est fictif. Connectez Supabase pour utiliser de vraies données.",
     "saving": "Enregistrement…",
-    "selected": "Sélectionné"
+    "selected": "Sélectionné",
+    "notSaved": "Rien n'a été enregistré. Vous n'avez peut-être plus les droits nécessaires, ou l'élément a été supprimé. Actualisez et réessayez."
   },
   "tabs": {
     "home": "Accueil",
