@@ -3,6 +3,7 @@ import type { Session } from '@supabase/supabase-js';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
+import { releaseStaleToken } from '@/lib/push';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 
 import { baseballDemo } from './demo';
@@ -71,7 +72,7 @@ function useSupabaseSession(): Session | null | undefined {
   const [session, setSession] = useState<Session | null | undefined>(undefined);
   useEffect(() => {
     if (!supabase) return;
-    supabase.auth.getSession().then(({ data }) => setSession(data.session));
+    supabase.auth.getSession().then(({ data }) => setSession(data.session), () => setSession(null));
     const { data } = supabase.auth.onAuthStateChange((event, s) => {
       if (event === 'SIGNED_OUT') queryClient.clear();
       setSession(s);
@@ -124,12 +125,30 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const [lookup, setLookup] = useState<Lookup | null>(null);
   const userId = session?.user.id;
 
+  // The next person on this phone starts with no role picked.
   useEffect(() => {
-    AsyncStorage.multiGet([GUEST_KEY, ROLE_KEY, DEMO_KEY]).then(([[, g], [, r], [, d]]) => {
-      setGuest(g === '1');
-      setRole((r as SignUpRole | null) ?? null);
-      if (d === 'judo') setDemoSportState('judo');
+    if (!supabase) return;
+    const { data } = supabase.auth.onAuthStateChange((event, s) => {
+      // A push token the last user left on this phone (signed out offline) is released by
+      // whoever signs in next, even before a club accepts them.
+      if ((event === 'SIGNED_IN' || event === 'INITIAL_SESSION') && s) setTimeout(() => releaseStaleToken().catch(() => undefined), 0);
+      if (event !== 'SIGNED_OUT') return;
+      setRole(null);
+      AsyncStorage.removeItem(ROLE_KEY).catch(() => undefined);
     });
+    return () => data.subscription.unsubscribe();
+  }, []);
+
+  useEffect(() => {
+    AsyncStorage.multiGet([GUEST_KEY, ROLE_KEY, DEMO_KEY]).then(
+      ([[, g], [, r], [, d]]) => {
+        setGuest(g === '1');
+        setRole((r as SignUpRole | null) ?? null);
+        if (d === 'judo') setDemoSportState('judo');
+      },
+      // Storage unreadable: start as a new user rather than wait forever.
+      () => setGuest(false),
+    );
   }, []);
 
   // What to look up: the signed-in user's standing, or the club a guest browses.

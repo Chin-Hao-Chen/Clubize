@@ -36,9 +36,9 @@ export function PushManager() {
   // Register (or refresh) this phone's token.
   useEffect(() => {
     if (!signedIn) return;
-    pushSwitchedOff().then((off) => {
-      if (!off) enablePush(true).catch(() => undefined);
-    });
+    pushSwitchedOff()
+      .then((off) => (off ? undefined : enablePush(true)))
+      .catch(() => undefined);
   }, [signedIn]);
 
   // Push texts are written in the profile's language.

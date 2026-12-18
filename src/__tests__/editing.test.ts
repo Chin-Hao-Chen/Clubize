@@ -48,6 +48,12 @@ describe('withLocalized', () => {
   it('keeps a real English translation when editing another language', () => {
     expect(withLocalized({ en: 'Practice', de: 'Training' }, 'de', 'Schlagtraining')).toEqual({ en: 'Practice', de: 'Schlagtraining' });
   });
+  it('keeps the English original when the first translation is added', () => {
+    expect(withLocalized({ en: 'Practice' }, 'de', 'Training')).toEqual({ en: 'Practice', de: 'Training' });
+  });
+  it('adds no copy when the English text was left as it was', () => {
+    expect(withLocalized({ en: 'Practice' }, 'de', 'Practice')).toEqual({ en: 'Practice' });
+  });
   it('updates English when it was a copy', () => {
     expect(withLocalized({ en: 'Training', de: 'Training' }, 'de', 'Schlagtraining')).toEqual({ en: 'Schlagtraining', de: 'Schlagtraining' });
   });

@@ -58,7 +58,7 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Choose photos to add to club news.",
+          "photosPermission": "Choose photos for club news and profile pictures.",
           "cameraPermission": false,
           "microphonePermission": false
         }

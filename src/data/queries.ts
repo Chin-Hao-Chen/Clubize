@@ -25,7 +25,7 @@ export function useTeams(opts: { includeArchived?: boolean } = {}) {
 
 export function useTeam(teamId: string) {
   const repo = useRepo();
-  return useQuery({ queryKey: [useKey(), 'team', teamId], queryFn: () => repo.getTeam(teamId) });
+  return useQuery({ queryKey: [useKey(), 'team', teamId], queryFn: () => repo.getTeam(teamId), enabled: !!teamId });
 }
 
 export function usePlayers(teamId: string | null | undefined) {
@@ -221,9 +221,10 @@ export function useDecideJoin() {
     mutationFn: (v: { id: string; approve: true; options: ApproveOptions } | { id: string; approve: false; note: string | null }) =>
       v.approve ? repo.approveJoin(v.id, v.options) : repo.rejectJoin(v.id, v.note),
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: [key, 'joinRequests'] });
-      qc.invalidateQueries({ queryKey: [key, 'players'] });
-      qc.invalidateQueries({ queryKey: [key, 'teams'] });
+      // Approving can add a coach, a club admin, a parent or a player: refresh every list that shows them.
+      for (const k of ['joinRequests', 'players', 'teams', 'team', 'teamStaff', 'people', 'staffCandidates']) {
+        qc.invalidateQueries({ queryKey: [key, k] });
+      }
     },
   });
 }

@@ -15,7 +15,7 @@ import {
   useReadReceipt,
   useTeams,
 } from '@/data/queries';
-import type { ClubEvent, Player, Team } from '@/data/types';
+import { myPlayers, type ClubEvent, type Player, type Team } from '@/data/types';
 import { useLang } from '@/i18n/useLang';
 import { formatTime } from '@/lib/dates';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -48,7 +48,7 @@ export default function HomeScreen() {
 
       <StaffActions />
 
-      {me.data?.children.map((child) => (
+      {(me.data ? myPlayers(me.data) : []).map((child) => (
         <ChildCard key={child.id} child={child} event={nextFor(child.teamId)} />
       ))}
 
@@ -70,7 +70,7 @@ export default function HomeScreen() {
         )}
       </Card>
 
-      {!me.data?.children.length && !me.data?.staffTeamIds.length ? (
+      {!(me.data && myPlayers(me.data).length) && !me.data?.staffTeamIds.length ? (
         <Card>
           <SectionHeader title={t('schedule.upcoming')} />
           {events.data?.length ? (
