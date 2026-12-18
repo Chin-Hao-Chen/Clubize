@@ -8,6 +8,7 @@ import { supabase } from '@/lib/supabase';
 import { radius, space } from '@/theme/palette';
 import { useTheme } from '@/theme/ThemeProvider';
 
+import { PrivacyNotice } from './onboarding/PrivacyNotice';
 import { Button, Card, T } from './ui';
 
 /**
@@ -148,6 +149,8 @@ export function SignIn({ role = null, onBack }: { role?: SignUpRole | null; onBa
           )}
         </View>
 
+        <SignUpPrivacy />
+
         <Pressable onPress={switchMode} accessibilityRole="button" hitSlop={8} style={{ alignSelf: 'center', paddingVertical: space.xs }}>
           <T variant="smallStrong" color={colors.accentText}>
             {mode === 'password' ? t('auth.useCode') : t('auth.usePassword')}
@@ -163,3 +166,19 @@ const styles = StyleSheet.create({
   wrap: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: space.lg },
   input: { minHeight: 48, borderWidth: 1, borderRadius: radius.md, paddingHorizontal: space.md, fontSize: 16 },
 });
+
+/** Store reviewers and the nDSG expect the privacy notice before an account is created. */
+function SignUpPrivacy() {
+  const { colors } = useTheme();
+  const { t } = useLang();
+  const [open, setOpen] = useState(false);
+  return (
+    <View style={{ gap: space.xs }}>
+      <T variant="caption">{t('auth.privacyNote')}</T>
+      <Pressable onPress={() => setOpen(!open)} accessibilityRole="button" hitSlop={8}>
+        <T variant="smallStrong" color={colors.accentText}>{open ? t('join.hidePrivacy') : t('join.readPrivacy')}</T>
+      </Pressable>
+      {open ? <PrivacyNotice clubName={t('privacy.yourClub')} /> : null}
+    </View>
+  );
+}

@@ -63,7 +63,7 @@ export default function NotificationsScreen() {
                   {n.body ? <T variant="small">{L(n.body)}</T> : null}
                   <T variant="caption">{formatRelative(n.createdAt, lang)}</T>
                 </View>
-                {!n.readAt ? <View style={[styles.dot, { backgroundColor: colors.badge }]} accessibilityLabel="unread" /> : null}
+                {!n.readAt ? <View style={[styles.dot, { backgroundColor: colors.badge }]} accessibilityLabel={t('notifications.unread')} /> : null}
               </Pressable>
             </View>
           ))

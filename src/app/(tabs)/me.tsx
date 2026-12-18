@@ -1,12 +1,13 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
-import { Alert, Platform, View } from 'react-native';
+import { View } from 'react-native';
 
 import { openPlayer } from '@/components/domain';
 import { PushSetting } from '@/components/PushSetting';
+import { useDeleteAccount } from '@/components/useDeleteAccount';
 import { Avatar, Button, Card, Chip, Divider, Row, Screen, Segmented, SectionHeader, T } from '@/components/ui';
-import { useDataActions, useRepo } from '@/data/DataProvider';
+import { useDataActions } from '@/data/DataProvider';
 import { useChildRequestActions, useJoinRequests, useMe, useMyChildRequests, usePermissions, usePhotoActions, useTeams } from '@/data/queries';
 import { LANGS, type Lang } from '@/data/types';
 import { LANGUAGE_NAMES, setLanguage } from '@/i18n';
@@ -21,7 +22,6 @@ import { useTheme, type ThemePreference } from '@/theme/ThemeProvider';
 
 /** Me is where signed-in users change language and appearance (the welcome screen also has a language picker). */
 export default function MeScreen() {
-  const repo = useRepo();
   const { colors, preference, setPreference } = useTheme();
   const { t, L, lang } = useLang();
   const me = useMe();
@@ -44,29 +44,7 @@ export default function MeScreen() {
     .filter((x) => !!x)
     .map((x) => L(x.name));
 
-  const confirm = (title: string, body: string, ok: string, onOk: () => void) => {
-    if (Platform.OS === 'web') {
-      if (window.confirm(`${title}\n\n${body}`)) onOk();
-      return;
-    }
-    Alert.alert(title, body, [
-      { text: t('common.cancel'), style: 'cancel' },
-      { text: ok, style: 'destructive', onPress: onOk },
-    ]);
-  };
-
-  const deleteAccount = () => {
-    if (repo.mode === 'demo' || !supabase) {
-      if (Platform.OS === 'web') window.alert(t('me.deleteDemo'));
-      else Alert.alert(t('me.deleteAccount'), t('me.deleteDemo'));
-      return;
-    }
-    confirm(t('me.deleteTitle'), t('me.deleteBody'), t('me.deleteConfirm'), async () => {
-      const { error } = await supabase!.rpc('delete_my_account');
-      if (error) Alert.alert(t('common.error'), error.message);
-      else await supabase!.auth.signOut();
-    });
-  };
+  const deleteAccount = useDeleteAccount();
 
   return (
     <Screen>
@@ -185,7 +163,7 @@ export default function MeScreen() {
               title={LANGUAGE_NAMES[l]}
               onPress={() => setLanguage(l)}
               chevron={false}
-              right={l === lang ? <Ionicons name="checkmark" size={22} color={colors.accentText} accessibilityLabel="selected" /> : undefined}
+              right={l === lang ? <Ionicons name="checkmark" size={22} color={colors.accentText} accessibilityLabel={t('common.selected')} /> : undefined}
             />
           </View>
         ))}

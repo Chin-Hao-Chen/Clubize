@@ -17,6 +17,8 @@ import { supabase } from './supabase';
 
 const PREF_KEY = 'clubize.push';
 const TOKEN_KEY = 'clubize.pushToken';
+/** A token that couldn't be unregistered at sign-out (offline); released at the next sign-in. */
+const STALE_KEY = 'clubize.pushStale';
 
 export type PushStatus =
   | 'on'
@@ -71,13 +73,18 @@ export async function enablePush(ask: boolean): Promise<PushStatus> {
   const { error } = await supabase.rpc('register_push_token', { p_token: token, p_platform: Platform.OS });
   if (error) throw new Error(error.message);
   await AsyncStorage.multiSet([[TOKEN_KEY, token], [PREF_KEY, 'on']]);
+  // Registering moved the token to this user, so a token left from the last user is settled.
+  if ((await AsyncStorage.getItem(STALE_KEY)) === token) await AsyncStorage.removeItem(STALE_KEY);
   return 'on';
 }
 
-/** Stops push to this phone for the signed-in user. */
+/** Stops push to this phone for the signed-in user. Throws when the server can't be reached. */
 export async function disablePush(remember = true): Promise<void> {
   const token = await AsyncStorage.getItem(TOKEN_KEY);
-  if (token && supabase) await supabase.rpc('unregister_push_token', { p_token: token });
+  if (token && supabase) {
+    const { error } = await supabase.rpc('unregister_push_token', { p_token: token });
+    if (error) throw new Error(error.message);
+  }
   await AsyncStorage.removeItem(TOKEN_KEY);
   if (remember) await AsyncStorage.setItem(PREF_KEY, 'off');
 }
@@ -87,12 +94,47 @@ export async function pushSwitchedOff(): Promise<boolean> {
   return (await AsyncStorage.getItem(PREF_KEY)) === 'off';
 }
 
+/**
+ * A token the last user couldn't unregister (signed out offline) still sends their messages
+ * to this phone. The next signed-in user releases it, whoever it belongs to.
+ */
+export async function releaseStaleToken(): Promise<void> {
+  const token = await AsyncStorage.getItem(STALE_KEY);
+  if (!token || !supabase) return;
+  const { error } = await supabase.rpc('release_push_token', { p_token: token });
+  if (!error) await AsyncStorage.removeItem(STALE_KEY);
+}
+
+/** Forgets this phone's push token and the push choice, so the next user starts fresh. */
+async function forgetPushOnDevice(): Promise<void> {
+  await AsyncStorage.multiRemove([TOKEN_KEY, PREF_KEY]);
+}
+
 /** Signing out also stops push to this phone, so the next user doesn't get the last one's messages. */
 export async function signOut(): Promise<void> {
   if (!supabase) return;
   try {
-    await disablePush(false);
+    const token = await AsyncStorage.getItem(TOKEN_KEY);
+    try {
+      await disablePush(false);
+    } catch {
+      // Offline or the session already expired: release the token at the next sign-in.
+      if (token) await AsyncStorage.setItem(STALE_KEY, token);
+    }
+    await forgetPushOnDevice();
   } finally {
     await supabase.auth.signOut();
   }
+}
+
+/**
+ * Deletes the signed-in account and everything that belongs only to it (the database
+ * removes the phone's push tokens with it), then signs out. Throws if the server refuses.
+ */
+export async function deleteMyAccount(): Promise<void> {
+  if (!supabase) return;
+  const { error } = await supabase.rpc('delete_my_account');
+  if (error) throw new Error(error.message);
+  await forgetPushOnDevice();
+  await supabase.auth.signOut();
 }

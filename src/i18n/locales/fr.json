@@ -8,7 +8,8 @@
     "cancel": "Annuler",
     "comingSoon": "Bientôt disponible",
     "demoBanner": "Mode démo : ce club est fictif. Connectez Supabase pour utiliser de vraies données.",
-    "saving": "Enregistrement…"
+    "saving": "Enregistrement…",
+    "selected": "Sélectionné"
   },
   "tabs": {
     "home": "Accueil",
@@ -228,7 +229,8 @@
   "notifications": {
     "title": "Notifications",
     "markAll": "Tout marquer comme lu",
-    "empty": "Vous êtes à jour."
+    "empty": "Vous êtes à jour.",
+    "unread": "Non lu"
   },
   "shop": {
     "title": "La boutique arrive en phase 2",
@@ -271,7 +273,8 @@
     "usePassword": "Se connecter avec un mot de passe",
     "introPassword": "Connectez-vous avec votre e-mail et votre mot de passe, ou créez un compte.",
     "createAs": "Créer votre compte : {{role}}",
-    "approvalNote": "Après la création du compte, dites au club qui vous êtes. Vous pourrez utiliser l'app dès que le club vous aura approuvé."
+    "approvalNote": "Après la création du compte, dites au club qui vous êtes. Vous pourrez utiliser l'app dès que le club vous aura approuvé.",
+    "privacyNote": "En créant un compte, vous acceptez la déclaration de confidentialité."
   },
   "roles": {
     "staff": "Staff du club",
@@ -338,7 +341,8 @@
     "guestBody": "Pour rejoindre le club comme staff, parent ou joueur, ou pour acheter dans la boutique plus tard, créez un compte. Le club approuve le staff, les parents et les joueurs.",
     "createAccount": "Créer un compte ou se connecter",
     "team_judo": "Votre groupe",
-    "childTeam_judo": "Le groupe de votre enfant"
+    "childTeam_judo": "Le groupe de votre enfant",
+    "teamsFailed": "Les équipes n'ont pas pu être chargées."
   },
   "pending": {
     "title": "En attente d'approbation",
@@ -357,12 +361,13 @@
     "whyTitle": "Pourquoi",
     "why": "Uniquement pour le fonctionnement du club : calendriers, présences, annonces et informations d'équipe. Pas de publicité, pas de vente de données.",
     "whereTitle": "Où",
-    "where": "Sur des serveurs en Suisse (Zurich). Les prestataires traitent les données uniquement pour le compte du club.",
+    "where": "Sur des serveurs en Suisse (Zurich). Les notifications push (un titre et un texte courts, qui peuvent contenir le prénom d'un enfant) passent par Expo (États-Unis), Apple et Google. Les prestataires traitent les données uniquement pour le compte du club.",
     "minorsTitle": "Enfants",
     "minors": "Les joueurs de moins de 14 ans sont inscrits et gérés par un parent. Les photos de mineurs ne sont publiées qu'avec l'accord d'un parent.",
     "rightsTitle": "Vos droits",
     "rights": "Vous pouvez consulter, corriger et supprimer vos données. Supprimez votre compte à tout moment dans Moi ; demandez au club pour toute autre correction.",
-    "version": "Version {{version}}"
+    "version": "Version {{version}}",
+    "yourClub": "Votre club"
   },
   "form": {
     "datePlaceholder": "JJ.MM.AAAA",
