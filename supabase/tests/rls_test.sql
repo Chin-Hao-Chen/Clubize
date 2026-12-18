@@ -328,6 +328,48 @@ select pg_temp.check((select count(*) from public.push_tokens) = 0, 'B can remov
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000aa"}', true);
 select public.register_push_token('ExponentPushToken[bbb]', 'ios');
 select pg_temp.check((select count(*) from public.push_tokens) = 2, 'a shared phone moves to the new user');
+-- B signed out offline: the token stayed theirs. The next user on the phone releases it.
+select public.register_push_token('ExponentPushToken[ccc]', 'ios');
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000bb"}', true);
+select public.register_push_token('ExponentPushToken[ccc]', 'ios');
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000aa"}', true);
+select public.release_push_token('ExponentPushToken[ccc]');
+reset role;
+select pg_temp.check(not exists (select 1 from public.push_tokens where token = 'ExponentPushToken[ccc]'), 'the next user releases a token left behind');
+set local role anon;
+select pg_temp.fails($$select public.release_push_token('ExponentPushToken[bbb]')$$, 'guests cannot release push tokens');
+rollback;
+
+-- Old tokens of phones that stopped opening the app are pruned.
+begin;
+insert into public.push_tokens (token, user_id, platform, updated_at) values
+  ('ExponentPushToken[old]', '00000000-0000-4000-8000-0000000000aa', 'ios', now() - interval '200 days'),
+  ('ExponentPushToken[new]', '00000000-0000-4000-8000-0000000000aa', 'ios', now());
+select public.prune_push_tokens();
+select pg_temp.check((select array_agg(token order by token) from public.push_tokens) = array['ExponentPushToken[new]'], 'stale push tokens are pruned');
+set local role authenticated;
+select pg_temp.fails($$select public.prune_push_tokens()$$, 'clients cannot prune push tokens');
+rollback;
+
+-- ── Hardening: what guests may call or write ───────────────────────────────
+begin;
+set local role anon;
+select pg_temp.fails($$select public.is_minor('00000000-0000-4000-8002-000000000001')$$, 'guests cannot ask whether a player is a minor');
+select pg_temp.fails($$select public.shares_club('00000000-0000-4000-8000-0000000000aa')$$, 'guests cannot probe who shares a club');
+select pg_temp.fails($$select public.can_manage_player('00000000-0000-4000-8002-000000000001')$$, 'guests cannot call can_manage_player');
+select pg_temp.fails($$select public.team_of_player('00000000-0000-4000-8002-000000000001')$$, 'guests cannot look up a player''s team');
+select pg_temp.check(not has_table_privilege('anon', 'public.sports', 'insert'), 'guests have no write grant on sports');
+select pg_temp.check(not has_table_privilege('anon', 'public.judo_profiles', 'update'), 'guests have no write grant on judo profiles');
+-- Guests still see public posts and events (the policies they use keep working).
+select pg_temp.check((select count(*) from public.posts) > 0, 'guests still read public posts');
+select pg_temp.check((select count(*) from public.events) > 0, 'guests still read public events');
+rollback;
+begin;
+select pg_temp.check(not exists (
+  select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+  where n.nspname = 'public' and p.proname in ('club_datetime', 'uuid_or_null', 'is_localized', 'season_of', 'judo_grade_rank')
+    and not coalesce(p.proconfig, '{}') @> array['search_path=""']
+), 'helper functions have a fixed search_path');
 rollback;
 
 -- ── Post photos ─────────────────────────────────────────────────────────────
