@@ -1,20 +1,9 @@
 # 由 run.sh 呼叫：每一項在交易裡以某個角色執行後回滾
-P="psql -d ${TEST_DB:-perm_test} -qAt"
-declare -A U=([a1]=a1 [p1]=b1 [a2]=a2 [x]=c1)
-pass=0; fail=0
-t() { # who expect(ok|fail|value) sql
-  local who=$1 exp=$2 sql=$3
-  local id="00000000-0000-0000-0000-0000000000${U[$who]}"
-  out=$($P -v ON_ERROR_STOP=1 -c "begin; set local role authenticated; select set_config('request.jwt.claim.sub','$id',true); $sql; rollback;" 2>&1)
-  err=$(echo "$out" | grep -c ERROR); [[ $err == 0 ]] && out=$(echo "$out" | tail -1)
-  if [[ $exp == ok && $err == 0 ]] || [[ $exp == fail && $err != 0 ]] || [[ $exp != ok && $exp != fail && "$out" == "$exp" ]]; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL [$who expect $exp] $sql => $out"; fi
-}
-C1=20000000-0000-0000-0000-000000000001; C2=20000000-0000-0000-0000-000000000002
-A1=00000000-0000-0000-0000-0000000000a1; P1=00000000-0000-0000-0000-0000000000b1; A2=00000000-0000-0000-0000-0000000000a2; X=00000000-0000-0000-0000-0000000000c1
+source "$(dirname "$0")/lib.sh"
 
 # 讀取範圍
-t x  0 "select count(*) from clubs"
-t p1 1 "select count(*) from clubs"
+t x  2 "select count(*) from clubs where id in ('$C1','$C2')"   # 俱樂部名稱所有登入者都看得到
+t p1 0 "select count(*) from club_members where club_id='$C2'"
 t p1 2 "select count(*) from club_members"
 t x  0 "select count(*) from club_members"
 t p1 2 "select count(*) from profiles"          # 自己＋同俱樂部的 a1

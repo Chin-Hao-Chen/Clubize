@@ -10,4 +10,9 @@ $P -f stub.sql
 for f in ../../migrations/*.sql; do sed 's/^create extension if not exists pg_net.*$//' "$f" | $P; done
 $P -c "grant select, insert, update, delete on all tables in schema public to anon, authenticated;"
 $P -f seed.sql
+$P -f seed_shared.sql
+[[ $($P -tAc "select to_regclass('public.games')") == games ]] && GAMES=1 || GAMES=0  # TEMP until task 5
+[[ $GAMES == 1 ]] && $P -f seed_games.sql
+TEST_DB=$DB bash checks_people.sh
+[[ $GAMES == 1 ]] && TEST_DB=$DB bash checks_games.sh
 TEST_DB=$DB bash checks.sh
