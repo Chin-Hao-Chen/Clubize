@@ -191,6 +191,35 @@ language sql stable security definer set search_path = '' as $$
                  where r.id = p_record and private.can_coach(t.club_id));
 $$;
 
+-- 球員在這份記錄所屬比賽的任一隊（實際名單）上
+create or replace function private.player_in_game(p_record uuid, p_player uuid) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (
+    select 1 from public.game_records r join public.games g on g.id = r.game_id
+    join public.effective_rosters e on e.team_id in (g.home_team_id, g.away_team_id)
+    where r.id = p_record and e.player_id = p_player
+  );
+$$;
+
+-- 球員在這個活動的球隊（實際名單）上
+create or replace function private.player_in_event(p_event uuid, p_player uuid) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (
+    select 1 from public.event_teams et join public.effective_rosters e on e.team_id = et.team_id
+    where et.event_id = p_event and e.player_id = p_player
+  );
+$$;
+
+-- 成績數值只接受非負整數，欄位名稱為短的英文小寫
+create or replace function private.valid_counts(p jsonb) returns boolean
+language sql immutable as $$
+  select jsonb_typeof(p) = 'object' and not exists (
+    select 1 from jsonb_each(p) e
+    where e.key !~ '^[a-z0-9_]{1,16}$' or jsonb_typeof(e.value) <> 'number'
+       or (e.value)::numeric < 0 or (e.value)::numeric <> trunc((e.value)::numeric)
+  );
+$$;
+
 grant execute on all functions in schema private to authenticated;
 revoke all on all functions in schema private from public, anon;
 revoke all on function private.merge_players(uuid, uuid) from authenticated;
@@ -236,7 +265,8 @@ create policy games_read on public.games for select to authenticated using (true
 create policy game_records_read on public.game_records for select to authenticated using (true);
 create policy game_lineups_read on public.game_lineups for select to authenticated using (true);
 create policy game_lineups_write on public.game_lineups for all to authenticated
-  using (private.can_edit_record(record_id)) with check (private.can_edit_record(record_id));
+  using (private.can_edit_record(record_id))
+  with check (private.can_edit_record(record_id) and private.player_in_game(record_id, player_id));
 create policy game_events_read on public.game_events for select to authenticated using (true);
 create policy player_record_stats_read on public.player_record_stats for select to authenticated using (true);
 create policy game_record_votes_read on public.game_record_votes for select to authenticated
@@ -297,7 +327,7 @@ begin
     or exists (select 1 from public.player_guardians where player_id = p_player_id and user_id = auth.uid())
     or private.can_coach(private.event_club(p_event_id))
   ) then raise exception 'not allowed'; end if;
-  if private.event_club(p_event_id) is null then raise exception 'not allowed'; end if;
+  if not private.player_in_event(p_event_id, p_player_id) then raise exception 'not on team'; end if;
   insert into public.attendance (event_id, player_id, rsvp, reason, updated_by)
     values (p_event_id, p_player_id, p_rsvp, nullif(btrim(p_reason), ''), auth.uid())
     on conflict (event_id, player_id) do update
@@ -309,6 +339,7 @@ create or replace function public.set_check_in(p_event_id uuid, p_player_id uuid
 language plpgsql security definer set search_path = '' as $$
 begin
   if not private.can_coach(private.event_club(p_event_id)) then raise exception 'not coach'; end if;
+  if not private.player_in_event(p_event_id, p_player_id) then raise exception 'not on team'; end if;
   insert into public.attendance (event_id, player_id, checked_in, updated_by)
     values (p_event_id, p_player_id, p_present, auth.uid())
     on conflict (event_id, player_id) do update
@@ -325,20 +356,33 @@ create or replace function public.find_or_create_game(
 language plpgsql security definer set search_path = '' as $$
 declare
   v_id uuid;
+  v_league uuid;
 begin
   if not (private.can_coach(private.team_club(p_home)) or private.can_coach(private.team_club(p_away))) then
     raise exception 'not coach';
   end if;
-  if p_kind = 'official' and p_season_id is null then raise exception 'official game needs season'; end if;
+  if p_kind not in ('official', 'friendly') then raise exception 'invalid kind'; end if;
+  if p_kind = 'official' then
+    if p_season_id is null then raise exception 'official game needs season'; end if;
+    -- 官方賽的聯盟一定是賽季所屬的聯盟
+    select league_id into v_league from public.seasons where id = p_season_id;
+    if v_league is null or (p_league_id is not null and p_league_id <> v_league) then raise exception 'league mismatch'; end if;
+  else
+    v_league := p_league_id;
+  end if;
   select id into v_id from public.games
-    where status <> 'cancelled'
+    where status <> 'cancelled' and kind = p_kind and season_id is not distinct from p_season_id
       and ((home_team_id = p_home and away_team_id = p_away) or (home_team_id = p_away and away_team_id = p_home))
       and (starts_at at time zone 'Europe/Zurich')::date = (p_starts_at at time zone 'Europe/Zurich')::date
     order by created_at limit 1;
   if v_id is not null then return v_id; end if;
+  -- 官方賽：兩隊都要已核准報名這個賽季
+  if p_kind = 'official' and (select count(*) from public.season_entries
+      where season_id = p_season_id and team_id in (p_home, p_away) and status = 'approved') < 2 then
+    raise exception 'team not entered';
+  end if;
   insert into public.games (home_team_id, away_team_id, starts_at, kind, season_id, league_id, created_by)
-    values (p_home, p_away, p_starts_at, p_kind, p_season_id,
-            coalesce(p_league_id, (select league_id from public.seasons where id = p_season_id)), auth.uid())
+    values (p_home, p_away, p_starts_at, p_kind, p_season_id, v_league, auth.uid())
     returning id into v_id;
   return v_id;
 end;
@@ -398,6 +442,15 @@ begin
   select * into r from public.game_records where id = p_record_id for update;
   if r.id is null or not private.can_edit_record(p_record_id) then raise exception 'not coach'; end if;
   if r.status <> 'live' then raise exception 'record final'; end if;
+  if p_home_score < 0 or p_away_score < 0 then raise exception 'invalid score'; end if;
+  -- 成績只能給這份記錄名單上的球員，數值必須是非負整數
+  if exists (
+    select 1 from jsonb_array_elements(coalesce(p_stats, '[]')) s
+    where not exists (select 1 from public.game_lineups l where l.record_id = p_record_id and l.player_id = (s->>'player_id')::uuid)
+       or not private.valid_counts(coalesce(s->'batting', '{}'))
+       or not private.valid_counts(coalesce(s->'pitching', '{}'))
+       or not private.valid_counts(coalesce(s->'fielding', '{}'))
+  ) then raise exception 'invalid stats'; end if;
   update public.game_records set status = 'final', home_score = p_home_score, away_score = p_away_score where id = p_record_id;
   delete from public.player_record_stats where record_id = p_record_id;
   insert into public.player_record_stats (record_id, player_id, batting, pitching, fielding)
@@ -432,6 +485,8 @@ begin
   if g.id is null or not exists (select 1 from public.game_records where id = p_record_id and game_id = p_game_id and status = 'final') then
     raise exception 'record not final';
   end if;
+  -- 同一個俱樂部的兩隊互打（隊內賽）不計成績
+  if private.team_club(g.home_team_id) = private.team_club(g.away_team_id) then raise exception 'intra-club game'; end if;
   if g.kind = 'official' then
     if not private.is_organizer(g.league_id) then raise exception 'not organizer'; end if;
     perform private.set_official(p_game_id, p_record_id);

@@ -77,4 +77,26 @@ t a3 friendly "select finalize_record('$RF',1,0,$(ST 1)); select choose_official
 t a3 1 "select request_player_merge('$PK','$PG'); select count(*) from player_record_stats where player_id='$PK' and record_id='$RF'"
 t a3 0 "select request_player_merge('$PK','$PG'); select count(*) from player_record_stats where player_id='$PG'"
 
+# 審查修正：官方賽的聯盟一定是賽季所屬的聯盟，兩隊都要已核准報名
+t a2 fail "select set_config('t.l', create_league('Mine','CH')::text, true); select find_or_create_game('$T2','$T3','2026-12-10 14:00+01','official','$S1',current_setting('t.l')::uuid)"
+t a1 fail "select find_or_create_game('$T1','$T3','2026-12-10 14:00+01','official','$S1',null)"
+t s3 fail "select find_or_create_game('$T3','$T2','2026-12-10 14:00+01','official','$S1',null)"
+t s3 $L1 "$(as o1); select review_entry('$S1','$T2',true); $(as s3); select set_config('t.g', find_or_create_game('$T3','$T2','2026-12-10 14:00+01','official','$S1','$L1')::text, true); select league_id from games where id=current_setting('t.g')::uuid"
+# 同一天先有友誼賽，不會擋住官方賽
+t a2 t "select set_config('t.f', find_or_create_game('$T2','$T3','2026-12-11 14:00+01','friendly',null,null)::text, true); $(as o1); select review_entry('$S1','$T2',true); $(as s3); select find_or_create_game('$T3','$T2','2026-12-11 14:00+01','official','$S1',null)::text <> current_setting('t.f')"
+# 成績只能寫給這份記錄先發名單上的球員，數值必須是非負整數
+t s3 fail "select finalize_record('$R3',1,0,'[{\"player_id\":\"$PB\",\"batting\":{\"ab\":40}}]')"
+t s3 fail "select finalize_record('$R3',1,0,'[{\"player_id\":\"$PK\",\"batting\":{\"h\":\"lol\"}}]')"
+t s3 fail "select finalize_record('$R3',1,0,'[{\"player_id\":\"$PK\",\"batting\":{\"h\":-1}}]')"
+t s3 fail "select finalize_record('$R3',1,0,'[{\"player_id\":\"$PK\",\"batting\":{\"h\":1.5}}]')"
+# 名單上只能放兩隊現役的球員
+t s3 fail "insert into game_lineups (record_id, side, player_id, batting_order) values ('$R3','home','$PU',2)"
+t s3 ok "insert into game_lineups (record_id, side, player_id, batting_order) values ('$R3','away','$PB',1)"
+# 同一個俱樂部的兩隊互打（隊內賽）不計成績
+t a3 fail "select set_config('t.b', create_team('$C3','B',null,null)::text, true); select set_config('t.g', find_or_create_game('$T3',current_setting('t.b')::uuid,'2026-12-12 14:00+01','friendly',null,null)::text, true); select set_config('t.r', start_record(current_setting('t.g')::uuid,'$T3')::text, true); select finalize_record(current_setting('t.r')::uuid,1,0,'[]'); select choose_official_record(current_setting('t.g')::uuid, current_setting('t.r')::uuid)"
+# 出缺席只能回覆自己俱樂部活動、且球員在活動球隊名單上
+t p1 fail "select set_rsvp('$E3','$PU','yes','spam')"
+t s3 fail "select set_rsvp('$E3','$PB','yes',null)"
+t s3 fail "select set_check_in('$E3','$PB',true)"
+
 echo "games: pass=$pass fail=$fail"; [[ $fail == 0 ]]

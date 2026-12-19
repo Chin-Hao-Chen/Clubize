@@ -120,27 +120,31 @@ language sql stable security definer set search_path = '' as $$
   );
 $$;
 
--- 轉隊申請超過 14 天沒回應就算生效
-create or replace function private.transfer_effective(p_status text, p_created timestamptz) returns boolean
-language sql immutable as $$
-  select p_status = 'approved' or (p_status = 'pending' and p_created < now() - interval '14 days');
+-- 實際名單（查詢當下套用規則）：轉隊申請超過 14 天沒回應就算生效——
+-- 原俱樂部的那筆不算，改算在新球隊；不需要排程
+-- 已逾期、視為生效的轉隊（轉隊申請本身不公開，這裡只給出名單需要的欄位）
+create or replace function private.auto_transfers()
+returns table (player_id uuid, from_club uuid, to_team uuid, jersey_number int)
+language sql stable security definer set search_path = '' as $$
+  select q.player_id, q.from_club, q.to_team, q.jersey_number from public.transfer_requests q
+  where q.status = 'pending' and q.created_at < now() - interval '14 days';
 $$;
 
--- 目前「擁有」這位球員的俱樂部：現役名單所在的俱樂部（扣掉已逾期轉出的），加上逾期轉入的；
--- 都沒有時，算建立他的俱樂部
+create or replace view public.effective_rosters with (security_invoker = on) as
+select r.player_id, r.team_id, r.jersey_number, r.position, false as auto_transfer
+from public.roster_memberships r join public.teams t on t.id = r.team_id
+where r.end_date is null
+  and not exists (select 1 from private.auto_transfers() a where a.player_id = r.player_id and a.from_club = t.club_id)
+union all
+select a.player_id, a.to_team, a.jersey_number, null, true from private.auto_transfers() a;
+grant select on public.effective_rosters to authenticated;
+
+-- 目前「擁有」這位球員的俱樂部：實際名單所在的俱樂部；不在任何名單上時，算建立他的俱樂部
 create or replace function private.player_clubs(p_player uuid) returns setof uuid
 language sql stable security definer set search_path = '' as $$
   with active as (
-    select t.club_id from public.roster_memberships r join public.teams t on t.id = r.team_id
-    where r.player_id = p_player and r.end_date is null
-      and not exists (
-        select 1 from public.transfer_requests q
-        where q.player_id = p_player and q.from_club = t.club_id and q.status = 'pending'
-          and q.created_at < now() - interval '14 days'
-      )
-    union
-    select q.to_club from public.transfer_requests q
-    where q.player_id = p_player and q.status = 'pending' and q.created_at < now() - interval '14 days'
+    select t.club_id from public.effective_rosters r join public.teams t on t.id = r.team_id
+    where r.player_id = p_player
   )
   select club_id from active
   union
@@ -287,10 +291,12 @@ declare
 begin
   select club_id into v_club from public.teams where id = p_team_id;
   if v_club is null or not private.can_coach(v_club) then raise exception 'not coach'; end if;
-  select c into v_from from private.player_clubs(p_player_id) c
-    where private.managing_club(c) <> private.managing_club(v_club)
-      and exists (select 1 from public.roster_memberships r join public.teams t on t.id = r.team_id
-                  where r.player_id = p_player_id and r.end_date is null and t.club_id = c)
+  if exists (select 1 from public.transfer_requests where player_id = p_player_id and status = 'pending') then
+    raise exception 'transfer pending';
+  end if;
+  -- 他目前在其他俱樂部的（實際）名單上：要送轉隊申請
+  select t.club_id into v_from from public.effective_rosters r join public.teams t on t.id = r.team_id
+    where r.player_id = p_player_id and private.managing_club(t.club_id) <> private.managing_club(v_club)
     limit 1;
   if v_from is not null then
     insert into public.transfer_requests (player_id, from_club, to_club, to_team, jersey_number, requested_by)
@@ -316,6 +322,10 @@ begin
     raise exception 'not allowed';
   end if;
   if p_approve then
+    -- 原俱樂部必須仍擁有這位球員（逾期自動生效的情況，新俱樂部已經算擁有）
+    if not exists (select 1 from private.player_clubs(q.player_id) c where c in (q.from_club, q.to_club)) then
+      raise exception 'not owner';
+    end if;
     update public.roster_memberships r set end_date = current_date
       from public.teams t where t.id = r.team_id and t.club_id = q.from_club
         and r.player_id = q.player_id and r.end_date is null;
@@ -325,6 +335,10 @@ begin
   update public.transfer_requests
     set status = case when p_approve then 'approved' else 'rejected' end, decided_at = now()
     where id = p_request_id;
+  if p_approve then
+    update public.transfer_requests set status = 'rejected', decided_at = now()
+      where player_id = q.player_id and status = 'pending' and id <> p_request_id;
+  end if;
 end;
 $$;
 
@@ -387,6 +401,13 @@ begin
   select * into c from public.clubs where id = p_club_id for update;
   if c.id is null or c.status <> 'guest' or not private.is_admin(c.guest_of) then raise exception 'not admin'; end if;
   if c.claim_requested_by is null then raise exception 'no claim'; end if;
+  -- 原俱樂部借給訪客隊的球員（不是訪客隊自己建立的）先退出名單，私人資料不會跟著轉過去
+  update public.roster_memberships r set end_date = current_date
+    from public.teams t, public.players p
+    where t.id = r.team_id and t.club_id = p_club_id and p.id = r.player_id
+      and r.end_date is null and p.created_by_club is distinct from p_club_id;
+  update public.transfer_requests set status = 'rejected', decided_at = now()
+    where status = 'pending' and (from_club = p_club_id or to_club = p_club_id);
   update public.clubs set status = 'active', guest_of = null, claim_requested_by = null where id = p_club_id;
   insert into public.club_members (club_id, user_id, role) values (p_club_id, c.claim_requested_by, 'admin')
     on conflict (club_id, user_id) do update set role = 'admin';

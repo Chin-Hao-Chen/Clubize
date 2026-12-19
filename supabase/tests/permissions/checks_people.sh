@@ -90,4 +90,18 @@ t x  fail "select request_player_merge('$PK','$PG')"
 t o1 0 "with u as (update clubs set name='hack' where id='$C3' returning 1) select count(*) from u"
 t o1 fail "select create_team('$C3','x',null,null)"
 
+# 審查修正：逾期未處理的轉隊不能讓第三個俱樂部直接搶人；同一時間只能有一筆待審轉隊
+t a1 fail "$(su_ "update transfer_requests set created_at=now()-interval '15 days' where id='$QM'"); select add_existing_player('$T1','$PM',5)"
+t a1 0 "$(su_ "update transfer_requests set created_at=now()-interval '15 days' where id='$QM'"); select count(*) from player_private where player_id='$PM'"
+t a1 fail "select add_existing_player('$T1','$PM',5)"
+# 已不擁有球員的俱樂部不能再核可其他轉隊
+t a3 fail "$(as a2); select add_existing_player('$T2','$PK',9); $(as a1); select add_existing_player('$T1','$PK',9)"
+t a3 1 "$(as a2); select add_existing_player('$T2','$PK',9); $(as a3); select decide_transfer((select id from transfer_requests where player_id='$PK'), true); select count(*) from roster_memberships where player_id='$PK' and end_date is null"
+# 逾期自動生效時，名單也要跟著變（查詢當下）
+t x  $T2 "$(su_ "update transfer_requests set created_at=now()-interval '15 days' where id='$QM'"); select team_id from effective_rosters where player_id='$PM'"
+t x  $T3 "select team_id from effective_rosters where player_id='$PM'"
+# 認領後，原俱樂部借給訪客隊的球員要退出，對方看不到他的私人資料
+t a3 0 "select add_existing_player('$TG','$PK',1); $(as x); select request_claim('CLAQM2'); $(as a3); select approve_claim('$G1'); $(as x); select count(*) from player_private where player_id='$PK'"
+t a3 1 "select add_existing_player('$TG','$PK',1); $(as x); select request_claim('CLAQM2'); $(as a3); select approve_claim('$G1'); select count(*) from roster_memberships where player_id='$PG' and end_date is null"
+
 echo "people: pass=$pass fail=$fail"; [[ $fail == 0 ]]
