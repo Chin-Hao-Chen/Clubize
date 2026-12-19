@@ -1,38 +1,73 @@
-import { JoinForm } from '@/components/onboarding/JoinForm';
-import { Button, Card, Screen, T } from '@/components/ui';
-import { useDataActions, useRepo } from '@/data/DataProvider';
-import { useClub, useMe } from '@/data/queries';
-import { useLang } from '@/i18n/useLang';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
 
-/** Fans and guests who want to become part of the club. */
+import { ThemedText } from '@/components/themed-text';
+import { Button, Card, ErrorText, Field, Screen } from '@/components/ui';
+import { useI18n } from '@/i18n';
+import { useClubs } from '@/lib/clubs';
+import { normalizeCode, parseJoinPayload } from '@/lib/invite-code';
+import { supabase } from '@/lib/supabase';
+
+// 用邀請碼加入俱樂部；邀請連結 clubize://join?code=… 與掃描 QR code 也會帶著邀請碼開到這頁
 export default function JoinScreen() {
-  const { t } = useLang();
-  const repo = useRepo();
-  const me = useMe();
-  const club = useClub();
-  const { leaveGuest, setIntendedRole } = useDataActions();
+  const { t } = useI18n();
+  const { code: fromLink } = useLocalSearchParams<{ code?: string }>();
+  const { refresh, select } = useClubs();
+  const [input, setInput] = useState(fromLink ? (parseJoinPayload(fromLink) ?? fromLink) : '');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  if (me.data?.access === 'guest') {
-    return (
-      <Screen>
-        <Card>
-          <T variant="heading">{t('join.guestTitle')}</T>
-          <T variant="small">{t('join.guestBody')}</T>
-          <Button
-            label={t('join.createAccount')}
-            onPress={() => {
-              setIntendedRole(null);
-              leaveGuest();
-            }}
-          />
-        </Card>
-      </Screen>
-    );
+  const code = normalizeCode(input);
+
+  async function join() {
+    if (!code) return;
+    setBusy(true);
+    setError(null);
+    const { data, error: e } = await supabase.rpc('join_club', { p_code: code });
+    if (e || !data) {
+      setBusy(false);
+      // 邀請碼無效時資料庫回傳 null
+      return setError(e ? e.message : 'errors.inviteInvalid');
+    }
+    try {
+      await refresh();
+      await select(data as string);
+    } finally {
+      setBusy(false);
+    }
+    router.dismissAll();
+    router.replace('/');
   }
 
   return (
     <Screen>
-      <JoinForm embedded clubs={[{ clubId: repo.clubId, clubName: club.data?.name ?? '' }]} />
+      <Card>
+        <ThemedText themeColor="textSecondary">{t('join.intro')}</ThemedText>
+        <Field
+          label={t('join.code')}
+          value={input}
+          onChangeText={(v) => {
+            setInput(v);
+            setError(null);
+          }}
+          autoCapitalize="characters"
+          autoCorrect={false}
+          maxLength={9}
+          placeholder="AB3K9X"
+          style={{ fontSize: 26, letterSpacing: 6, textAlign: 'center' }}
+          returnKeyType="go"
+          onSubmitEditing={join}
+          autoFocus={!fromLink}
+        />
+        {input.trim() && !code ? (
+          <ThemedText type="small" themeColor="textSecondary">
+            {t('join.codeHint')}
+          </ThemedText>
+        ) : null}
+        <ErrorText message={error} />
+        <Button label={t('join.submit')} onPress={join} busy={busy} disabled={!code} />
+        <Button icon="qr-code" label={t('join.scan')} variant="secondary" onPress={() => router.push('/scan')} />
+      </Card>
     </Screen>
   );
 }
