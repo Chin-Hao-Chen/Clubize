@@ -1,4 +1,3 @@
-import * as Linking from 'expo-linking';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator } from 'react-native';
@@ -6,23 +5,24 @@ import { ActivityIndicator } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { Button, Card, ErrorText, Screen } from '@/components/ui';
 import { useI18n } from '@/i18n';
-import { createSessionFromUrl } from '@/lib/auth-link';
+import { useAuthLinkStatus } from '@/lib/auth-link';
 
-// 點了信裡的登入連結後回到這裡完成登入
+// 等太久還沒登入就讓使用者回登入頁
+const TIMEOUT_MS = 15000;
+
+// 點了信裡的登入連結後回到這裡。連結由 App 最外層處理（useAuthLinkListener），
+// 成功後由 _layout 帶回原本要去的頁面。
 export default function AuthCallbackScreen() {
   const { t } = useI18n();
-  const url = Linking.useLinkingURL();
-  const [failed, setFailed] = useState(false);
+  const status = useAuthLinkStatus();
+  const [timedOut, setTimedOut] = useState(false);
 
   useEffect(() => {
-    if (!url) return;
-    createSessionFromUrl(url)
-      // 成功後由 _layout 帶回原本要去的頁面
-      .then((ok) => {
-        if (!ok) setFailed(true);
-      })
-      .catch(() => setFailed(true));
-  }, [url]);
+    const id = setTimeout(() => setTimedOut(true), TIMEOUT_MS);
+    return () => clearTimeout(id);
+  }, []);
+
+  const failed = status === 'failed' || (timedOut && status !== 'working');
 
   return (
     <Screen>

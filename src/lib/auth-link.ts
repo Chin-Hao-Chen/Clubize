@@ -1,33 +1,60 @@
 import * as Linking from 'expo-linking';
+import { useEffect, useSyncExternalStore } from 'react';
 
+import { parseAuthLink } from '@/lib/auth-link-parse';
 import { supabase } from '@/lib/supabase';
 
 // 登入信裡的連結會導回這個網址；它必須列在 Supabase「URL Configuration > Redirect URLs」中
 export const authRedirectUrl = Linking.createURL('auth-callback');
 
-// 從登入連結取出 token 並建立登入狀態。支援 #access_token=… 與 ?code=… 兩種格式
-export async function createSessionFromUrl(url: string): Promise<boolean> {
-  const params = new URLSearchParams();
-  for (const part of [url.split('#')[1], url.split('?')[1]?.split('#')[0]]) {
-    if (part) new URLSearchParams(part).forEach((v, k) => params.set(k, v));
-  }
+export type AuthLinkStatus = 'idle' | 'working' | 'failed';
 
-  const errorDescription = params.get('error_description');
-  if (errorDescription) throw new Error(errorDescription);
+let status: AuthLinkStatus = 'idle';
+const listeners = new Set<() => void>();
+const handled = new Set<string>();
 
-  const accessToken = params.get('access_token');
-  const refreshToken = params.get('refresh_token');
-  if (accessToken && refreshToken) {
-    const { error } = await supabase.auth.setSession({ access_token: accessToken, refresh_token: refreshToken });
+function setStatus(next: AuthLinkStatus) {
+  status = next;
+  listeners.forEach((l) => l());
+}
+
+// 用登入連結建立登入狀態。同一個連結只處理一次；不是登入連結就略過
+export async function createSessionFromUrl(url: string): Promise<void> {
+  const link = parseAuthLink(url);
+  if (!link || handled.has(url)) return;
+  handled.add(url);
+  setStatus('working');
+  try {
+    if (link.kind === 'error') throw new Error(link.message);
+    const { error } =
+      link.kind === 'tokens'
+        ? await supabase.auth.setSession({ access_token: link.accessToken, refresh_token: link.refreshToken })
+        : await supabase.auth.exchangeCodeForSession(link.code);
     if (error) throw error;
-    return true;
+    setStatus('idle');
+  } catch {
+    setStatus('failed');
   }
+}
 
-  const code = params.get('code');
-  if (code) {
-    const { error } = await supabase.auth.exchangeCodeForSession(code);
-    if (error) throw error;
-    return true;
-  }
-  return false;
+// 在 App 最外層監聽登入連結：App 冷啟動時的網址，以及開著時收到的網址。
+// 放在最外層，連結抵達時不管畫面在哪一頁都不會漏掉。
+export function useAuthLinkListener() {
+  useEffect(() => {
+    Linking.getInitialURL().then((url) => {
+      if (url) createSessionFromUrl(url);
+    });
+    const sub = Linking.addEventListener('url', ({ url }) => createSessionFromUrl(url));
+    return () => sub.remove();
+  }, []);
+}
+
+export function useAuthLinkStatus(): AuthLinkStatus {
+  return useSyncExternalStore(
+    (l) => {
+      listeners.add(l);
+      return () => listeners.delete(l);
+    },
+    () => status,
+  );
 }

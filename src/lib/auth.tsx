@@ -1,6 +1,7 @@
 import type { Session } from '@supabase/supabase-js';
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 
+import { useAuthLinkListener } from '@/lib/auth-link';
 import { supabase } from '@/lib/supabase';
 
 export type Profile = { display_name: string };
@@ -27,6 +28,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [sessionReady, setSessionReady] = useState(false);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [profileFor, setProfileFor] = useState<string | null>(null);
+  useAuthLinkListener();
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
