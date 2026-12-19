@@ -20,6 +20,7 @@ export const en = {
   },
   roles: {
     admin: 'Admin',
+    staff: 'Coach / staff',
     player: 'Player',
     parent: 'Parent',
   },
@@ -102,6 +103,8 @@ export const en = {
     language: 'Language',
     leave: 'Leave club',
     signOut: 'Sign out',
+    staffTitle: 'Title',
+    staffTitlePlaceholder: 'e.g. Head coach',
   },
   invite: {
     title: 'Invite',
@@ -152,6 +155,7 @@ export const fr: DeepStrings<Strings> = {
   },
   roles: {
     admin: 'Administrateur',
+    staff: 'Coach / staff',
     player: 'Joueur',
     parent: 'Parent',
   },
@@ -234,6 +238,8 @@ export const fr: DeepStrings<Strings> = {
     language: 'Langue',
     leave: 'Quitter le club',
     signOut: 'Se déconnecter',
+    staffTitle: 'Fonction',
+    staffTitlePlaceholder: 'p. ex. Entraîneur principal',
   },
   invite: {
     title: 'Invitation',
@@ -281,6 +287,7 @@ export const de: DeepStrings<Strings> = {
   },
   roles: {
     admin: 'Admin',
+    staff: 'Trainer / Staff',
     player: 'Spieler',
     parent: 'Elternteil',
   },
@@ -363,6 +370,8 @@ export const de: DeepStrings<Strings> = {
     language: 'Sprache',
     leave: 'Verein verlassen',
     signOut: 'Abmelden',
+    staffTitle: 'Funktion',
+    staffTitlePlaceholder: 'z. B. Cheftrainer',
   },
   invite: {
     title: 'Einladung',
@@ -410,6 +419,7 @@ export const zhHant: DeepStrings<Strings> = {
   },
   roles: {
     admin: '管理員',
+    staff: '教練／職員',
     player: '球員',
     parent: '家長',
   },
@@ -492,6 +502,8 @@ export const zhHant: DeepStrings<Strings> = {
     language: '語言',
     leave: '退出俱樂部',
     signOut: '登出',
+    staffTitle: '職稱',
+    staffTitlePlaceholder: '例如：總教練',
   },
   invite: {
     title: '邀請',

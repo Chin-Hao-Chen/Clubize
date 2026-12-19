@@ -12,7 +12,7 @@ import { canManage, ROLES, roleKey, type Role } from '@/lib/roles';
 import { supabase } from '@/lib/supabase';
 import { must, useLoad } from '@/lib/use-load';
 
-type Member = { user_id: string; role: Role; name: string };
+type Member = { user_id: string; role: Role; title: string | null; name: string };
 type Invite = { code: string; role: Role; expires_at: string };
 
 export default function ClubScreen() {
@@ -27,10 +27,11 @@ export default function ClubScreen() {
   const [open, setOpen] = useState<string | null>(null);
   const [inviteRole, setInviteRole] = useState<Role>('player');
   const [name, setName] = useState<string | null>(null);
+  const [title, setTitle] = useState<Record<string, string>>({});
 
   const { data, error: loadError, reload } = useLoad(async () => {
     if (!clubId) return { members: [] as Member[], invites: [] as Invite[] };
-    const rows = await must<{ user_id: string; role: Role }[]>(supabase.from('club_members').select('user_id, role').eq('club_id', clubId));
+    const rows = await must<{ user_id: string; role: Role; title: string | null }[]>(supabase.from('club_members').select('user_id, role, title').eq('club_id', clubId));
     const profiles = await must<{ user_id: string; display_name: string }[]>(
       supabase.from('profiles').select('user_id, display_name').in('user_id', rows.map((r) => r.user_id)),
     );
@@ -120,7 +121,7 @@ export default function ClubScreen() {
           <Card key={m.user_id}>
             <ListItem
               title={m.user_id === me ? `${m.name} (${t('club.you')})` : m.name}
-              subtitle={t(roleKey(m.role))}
+              subtitle={m.role === 'staff' && m.title ? `${t(roleKey(m.role))} · ${m.title}` : t(roleKey(m.role))}
               onPress={admin ? () => setOpen(open === m.user_id ? null : m.user_id) : undefined}
             />
             {admin && open === m.user_id ? (
@@ -135,6 +136,26 @@ export default function ClubScreen() {
                     run('role', () => supabase.rpc('set_member_role', { p_club_id: clubId, p_user_id: m.user_id, p_role: r }), refresh)
                   }
                 />
+                {m.role === 'staff' ? (
+                  <>
+                    <Field
+                      label={t('club.staffTitle')}
+                      placeholder={t('club.staffTitlePlaceholder')}
+                      maxLength={40}
+                      value={title[m.user_id] ?? m.title ?? ''}
+                      onChangeText={(v) => setTitle({ ...title, [m.user_id]: v })}
+                    />
+                    <Button
+                      label={t('common.save')}
+                      busy={busy === `title-${m.user_id}`}
+                      onPress={() =>
+                        run(`title-${m.user_id}`, () =>
+                          supabase.rpc('set_member_title', { p_club_id: clubId, p_user_id: m.user_id, p_title: (title[m.user_id] ?? m.title ?? '').trim() }),
+                        )
+                      }
+                    />
+                  </>
+                ) : null}
                 {m.user_id !== me ? (
                   <ConfirmButton
                     label={t('club.remove')}
