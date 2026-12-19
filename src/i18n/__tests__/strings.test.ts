@@ -1,5 +1,6 @@
 import { lookup } from '@/i18n/lookup';
-import { de, en, fr } from '@/i18n/strings';
+import { pickLanguage } from '@/i18n/pick-language';
+import { de, en, fr, zhHant } from '@/i18n/strings';
 
 function flat(o: object, prefix = ''): Record<string, string> {
   return Object.entries(o).reduce<Record<string, string>>((acc, [k, v]) => {
@@ -9,6 +10,21 @@ function flat(o: object, prefix = ''): Record<string, string> {
     return acc;
   }, {});
 }
+
+test('zh-Hant 的 key 與 en 相同且沒有空字串', () => {
+  expect(Object.keys(flat(zhHant)).sort()).toEqual(Object.keys(flat(en)).sort());
+  for (const v of Object.values(flat(zhHant))) expect(v.trim()).not.toBe('');
+});
+
+test('依裝置語言挑介面語言', () => {
+  expect(pickLanguage(['zh-Hant-TW'])).toBe('zh-Hant');
+  expect(pickLanguage(['zh-Hans-CN'])).toBe('zh-Hant');
+  expect(pickLanguage(['de-CH'])).toBe('de');
+  expect(pickLanguage(['fr-CH'])).toBe('fr');
+  expect(pickLanguage(['ja-JP'])).toBe('en');
+  expect(pickLanguage(['ja-JP', 'fr-CH'])).toBe('fr');
+  expect(pickLanguage([])).toBe('en');
+});
 
 test('en、fr、de 的 key 完全相同且沒有空字串', () => {
   const keys = Object.keys(flat(en)).sort();

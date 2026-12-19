@@ -1,3 +1,5 @@
+import type { Lang } from '@/i18n/pick-language';
+
 // 介面文字：英文為基準，法文、德文必須有完全相同的 key（型別會檢查）
 export const en = {
   common: {
@@ -389,6 +391,135 @@ export const de: DeepStrings<Strings> = {
   },
 };
 
-export const dictionaries = { en, fr, de };
-export type Lang = keyof typeof dictionaries;
-export const languageNames: Record<Lang, string> = { en: 'English', fr: 'Français', de: 'Deutsch' };
+export const zhHant: DeepStrings<Strings> = {
+  common: {
+    appName: 'Clubize',
+    save: '儲存',
+    cancel: '取消',
+    continue: '繼續',
+    confirmAgain: '再按一次確認',
+    loading: '載入中…',
+    retry: '再試一次',
+    comingSoon: '之後的版本會推出。',
+  },
+  tabs: {
+    home: '首頁',
+    calendar: '行事曆',
+    games: '比賽',
+    club: '俱樂部',
+  },
+  roles: {
+    admin: '管理員',
+    player: '球員',
+    parent: '家長',
+  },
+  signIn: {
+    title: '登入',
+    intro: '輸入你的電子郵件，我們會寄一組 6 位數驗證碼給你。第一次使用會自動建立帳號。',
+    email: '電子郵件',
+    emailPlaceholder: 'you@example.com',
+    sendCode: '寄送驗證碼',
+    sentTo: '驗證碼已寄到 {email}。',
+    code: '6 位數驗證碼',
+    verify: '登入',
+    linkHint: '也可以直接點信裡的連結。',
+    openMail: '開啟郵件',
+    resend: '重新寄送',
+    resendIn: '{n} 秒後可重新寄送',
+    otherEmail: '改用其他電子郵件',
+    signingIn: '登入中…',
+    linkFailed: '這個登入連結無法使用，請重新索取驗證碼。',
+    backToSignIn: '回到登入',
+  },
+  profileName: {
+    title: '你的名字',
+    intro: '俱樂部的其他成員會看到這個名字。',
+    label: '名字',
+    placeholder: '姓名',
+  },
+  welcome: {
+    title: '歡迎使用 Clubize',
+    intro: '為你的球隊建立俱樂部，或用邀請加入現有的俱樂部。',
+    create: '建立俱樂部',
+    createHint: '你會成為俱樂部管理員。',
+    join: '加入俱樂部',
+    joinHint: '使用邀請碼、連結或 QR code。',
+  },
+  createClub: {
+    title: '建立俱樂部',
+    name: '俱樂部名稱',
+    placeholder: '例如：Lausanne Mariners',
+    submit: '建立俱樂部',
+  },
+  join: {
+    title: '加入俱樂部',
+    intro: '輸入俱樂部管理員給你的邀請碼。',
+    code: '邀請碼',
+    codeHint: '邀請碼是 6 個英文字母或數字。',
+    submit: '加入',
+    scan: '掃描 QR code',
+  },
+  scan: {
+    title: '掃描 QR code',
+    hint: '把相機對準俱樂部的邀請 QR code。',
+    notInvite: '這不是 Clubize 的邀請 QR code。',
+    needPermission: 'Clubize 需要使用相機才能掃描 QR code。',
+    allow: '允許使用相機',
+    typeInstead: '改成輸入邀請碼',
+  },
+  home: {
+    hello: '{name}，你好',
+    yourRole: '你在這個俱樂部的身分是{role}。',
+    nextSteps: '行事曆、點名和比賽記分即將推出。',
+  },
+  club: {
+    members: '成員',
+    memberCount: '{n} 位成員',
+    you: '你',
+    invite: '邀請成員',
+    inviteRole: '邀請身分',
+    createInvite: '建立邀請',
+    activeInvites: '有效的邀請',
+    noInvites: '目前沒有有效的邀請。',
+    expires: '{date} 到期',
+    revoke: '撤銷',
+    changeRole: '變更身分',
+    remove: '移出俱樂部',
+    rename: '俱樂部名稱',
+    switchClub: '切換俱樂部',
+    joinAnother: '加入其他俱樂部',
+    createAnother: '建立其他俱樂部',
+    language: '語言',
+    leave: '退出俱樂部',
+    signOut: '登出',
+  },
+  invite: {
+    title: '邀請',
+    intro: '分享這組邀請碼，或讓對方在 Clubize 裡掃描 QR code。',
+    role: '加入身分：{role}',
+    expires: '有效期限至 {date}',
+    share: '分享邀請',
+    shareText: '用邀請碼 {code} 在 Clubize 加入{club}：{url}',
+    notFound: '這個邀請已經不存在。',
+    revoked: '這個邀請已被撤銷，無法再使用。',
+    expired: '這個邀請已經過期，無法再使用。',
+    revoke: '撤銷邀請',
+  },
+  errors: {
+    inviteInvalid: '邀請碼無效或已過期。',
+    lastAdmin: '俱樂部至少要有一位管理員。',
+    notAdmin: '只有俱樂部管理員可以這樣做。',
+    rateLimit: '嘗試次數太多，請稍候再試。',
+    badCode: '驗證碼錯誤或已過期。',
+    network: '連線有問題，請再試一次。',
+    permission: '你沒有權限這樣做。',
+    duplicate: '這筆資料已經存在。',
+    invalidCode: '驗證碼錯誤或已過期。',
+    nameRequired: '請輸入名字。',
+    tooManyAttempts: '輸入錯誤的邀請碼太多次，請一小時後再試。',
+  },
+};
+
+export type { Lang } from '@/i18n/pick-language';
+export const dictionaries: Record<Lang, Strings | DeepStrings<Strings>> = { 'zh-Hant': zhHant, en, fr, de };
+export const languageNames: Record<Lang, string> = { 'zh-Hant': '繁體中文', en: 'English', fr: 'Français', de: 'Deutsch' };

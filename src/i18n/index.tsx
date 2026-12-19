@@ -3,17 +3,13 @@ import { getLocales } from 'expo-localization';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
 import { lookup } from '@/i18n/lookup';
-import { dictionaries, type Lang } from '@/i18n/strings';
+import { LANGS, pickLanguage, type Lang } from '@/i18n/pick-language';
 
 const STORAGE_KEY = 'clubize.language';
-const supported = Object.keys(dictionaries) as Lang[];
+const supported = LANGS;
 
 function deviceLanguage(): Lang {
-  for (const locale of getLocales()) {
-    const code = locale.languageCode as Lang | null;
-    if (code && supported.includes(code)) return code;
-  }
-  return 'en';
+  return pickLanguage(getLocales().map((l) => l.languageTag));
 }
 
 type I18n = {
