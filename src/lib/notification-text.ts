@@ -53,7 +53,7 @@ export function describeNotification(n: AppNotification, t: T, locale: string): 
       return {
         icon: ICONS[n.kind],
         title: t('notify.member_joined'),
-        body: t('notify.joinedBody', { name: s(d.name) || '?', role: t(`roles.${s(d.role) || 'player'}`) }),
+        body: t('notify.joinedBody', { name: s(d.name) || '?', role: t(`roles.${s(d.role) === 'admin' || s(d.role) === 'staff' ? s(d.role) : 'member'}`) }),
         href: '/club',
       };
     default:

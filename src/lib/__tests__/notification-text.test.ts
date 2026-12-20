@@ -30,7 +30,7 @@ describe('describeNotification', () => {
   });
   it('new member names the person and opens the club tab', () => {
     const d = describeNotification({ ...base, kind: 'member_joined', ref_id: 'u', data: { name: '小明', role: 'parent' } }, zh, 'zh-TW');
-    expect(d.body).toBe('小明（家長）加入了俱樂部');
+    expect(d.body).toBe('小明（成員）加入了俱樂部');
     expect(d.href).toBe('/club');
   });
 });

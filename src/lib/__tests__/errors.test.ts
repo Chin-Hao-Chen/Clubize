@@ -17,3 +17,9 @@ test('英文錯誤文字', () => {
   expect(lookup('en', 'errors.inviteInvalid')).toBe('This invite code is invalid or has expired.');
   expect(lookup('en', 'errors.lastAdmin')).toBe('A club needs at least one admin.');
 });
+
+test('linking errors', () => {
+  expect(friendlyError({ message: 'already linked' })).toBe('errors.alreadyLinked');
+  expect(friendlyError({ message: 'not member' })).toBe('errors.notMember');
+  expect(friendlyError({ message: 'not coach' })).toBe('errors.notCoach');
+});
