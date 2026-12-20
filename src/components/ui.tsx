@@ -27,7 +27,10 @@ export function Screen({
   tab,
   standalone,
   headerRight,
+  titleIcon,
 }: {
+  // 標題左邊的小圖（例如俱樂部 logo）
+  titleIcon?: ReactNode;
   // 沒有導覽列的頁面（登入等）：避開狀態列與瀏海，內容再往下一點
   standalone?: boolean;
   headerRight?: ReactNode;
@@ -44,6 +47,7 @@ export function Screen({
         {title ? (
           // 草野球式頁首：粗體大標題固定在最上方，頭像在右上角與標題同一行（放在捲動區外，手機上不會跑位）
           <View style={[styles.pageHeader, { paddingTop: tab && Platform.OS === 'web' ? 72 : Spacing.two }]}>
+            {titleIcon}
             <ThemedText type="title" style={{ flex: 1 }} numberOfLines={1}>
               {title}
             </ThemedText>

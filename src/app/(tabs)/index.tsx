@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 
 import { AnnouncementCard } from '@/components/announcement-card';
+import { ClubLogo } from '@/components/club-logo';
 import { EventItem } from '@/components/event-item';
 import { ThemedText } from '@/components/themed-text';
 import { Button, Card, EmptyState, ErrorText, Screen, Section } from '@/components/ui';
@@ -51,7 +52,7 @@ export default function HomeScreen() {
   }, [clubId, userId, coach]);
 
   return (
-    <Screen title={current?.name ?? t('common.appName')} tab>
+    <Screen title={current?.name ?? t('common.appName')} titleIcon={current ? <ClubLogo name={current.name} url={current.logoUrl} /> : undefined} tab>
       <ErrorText message={error} />
       <Card>
         <ThemedText type="subtitle">{t('home.hello', { name: profile?.display_name ?? '' })}</ThemedText>

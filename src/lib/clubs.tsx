@@ -2,10 +2,11 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
 import { useAuth } from '@/lib/auth';
+import { clubLogoUrl } from '@/lib/club-logo';
 import type { Role } from '@/lib/roles';
 import { supabase } from '@/lib/supabase';
 
-export type ClubSummary = { id: string; name: string; role: Role };
+export type ClubSummary = { id: string; name: string; role: Role; logoPath: string | null; logoUrl: string | null };
 
 const STORAGE_KEY = 'clubize.currentClub';
 
@@ -26,7 +27,7 @@ const ClubsContext = createContext<ClubsState>({
   refresh: async () => {},
 });
 
-type Row = { role: Role; clubs: { id: string; name: string } | null };
+type Row = { role: Role; clubs: { id: string; name: string; logo_path: string | null } | null };
 
 export function ClubProvider({ children }: { children: ReactNode }) {
   const { session } = useAuth();
@@ -38,13 +39,13 @@ export function ClubProvider({ children }: { children: ReactNode }) {
   const refresh = useCallback(async () => {
     if (!userId) return;
     const [{ data, error }, saved] = await Promise.all([
-      supabase.from('club_members').select('role, clubs(id, name)').eq('user_id', userId),
+      supabase.from('club_members').select('role, clubs(id, name, logo_path)').eq('user_id', userId),
       AsyncStorage.getItem(STORAGE_KEY),
     ]);
     if (error) throw new Error(error.message);
     const list = ((data ?? []) as unknown as Row[])
       .filter((r) => r.clubs)
-      .map((r) => ({ id: r.clubs!.id, name: r.clubs!.name, role: r.role }))
+      .map((r) => ({ id: r.clubs!.id, name: r.clubs!.name, role: r.role, logoPath: r.clubs!.logo_path, logoUrl: clubLogoUrl(r.clubs!.logo_path) }))
       .sort((a, b) => a.name.localeCompare(b.name));
     setClubs(list);
     setCurrentId((prev) => prev ?? saved);

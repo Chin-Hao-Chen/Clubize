@@ -1,12 +1,15 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
+import { View } from 'react-native';
 
+import { ClubLogo } from '@/components/club-logo';
 import { ConfirmButton } from '@/components/confirm-button';
 import { ThemedText } from '@/components/themed-text';
 import { AddPanel, Button, Card, EmptyState, ErrorText, Field, ListItem, Screen, Section, Segmented } from '@/components/ui';
 import { useI18n } from '@/i18n';
 import { languageNames, type Lang } from '@/i18n/strings';
 import { useAuth } from '@/lib/auth';
+import { pickClubLogo, setClubLogo } from '@/lib/club-logo';
 import { useClubs } from '@/lib/clubs';
 import { canCoach, canManage, ROLES, roleKey, type Role } from '@/lib/roles';
 import { supabase } from '@/lib/supabase';
@@ -68,6 +71,22 @@ export default function ClubScreen() {
   }
 
   if (!current || !clubId) return null;
+  // 換 logo 或移除：uri 為 null 代表移除；取消選圖時什麼都不做
+  async function changeLogo(remove: boolean) {
+    setError(null);
+    const uri = remove ? null : await pickClubLogo().catch((e: Error) => (setError(e.message), null));
+    if (!remove && !uri) return;
+    setBusy('logo');
+    try {
+      await setClubLogo(clubId!, uri, current!.logoPath);
+      await refresh();
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(null);
+    }
+  }
+
   const date = (iso: string) => new Date(iso).toLocaleDateString(locale, { day: 'numeric', month: 'short' });
 
   async function createInvite() {
@@ -80,7 +99,7 @@ export default function ClubScreen() {
   }
 
   return (
-    <Screen title={current.name} subtitle={t(roleKey(current.role))} tab>
+    <Screen title={current.name} subtitle={t(roleKey(current.role))} titleIcon={<ClubLogo name={current.name} url={current.logoUrl} />} tab>
       <ErrorText message={error ?? loadError} />
 
       <Section title={t('teams.title')}>
@@ -200,6 +219,27 @@ export default function ClubScreen() {
       </Section>
 
       {admin ? (
+        <Section title={t('club.logo')}>
+          <Card>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+              <ClubLogo name={current.name} url={current.logoUrl} size={72} />
+              <ThemedText type="small" themeColor="textSecondary" style={{ flex: 1 }}>
+                {t('club.logoHint')}
+              </ThemedText>
+            </View>
+            <Button
+              icon="image-outline"
+              label={current.logoPath ? t('club.changeLogo') : t('club.addLogo')}
+              variant="secondary"
+              busy={busy === 'logo'}
+              onPress={() => changeLogo(false)}
+            />
+            {current.logoPath ? <ConfirmButton label={t('club.removeLogo')} compact busy={busy === 'logo'} onConfirm={() => changeLogo(true)} /> : null}
+          </Card>
+        </Section>
+      ) : null}
+
+      {admin ? (
         <Section title={t('club.rename')}>
           <Card>
             <Field label={t('club.rename')} value={name ?? current.name} onChangeText={setName} maxLength={60} />
@@ -222,7 +262,7 @@ export default function ClubScreen() {
       {clubs.length > 1 ? (
         <Section title={t('club.switchClub')}>
           {clubs.map((c) => (
-            <ListItem key={c.id} title={c.name} subtitle={t(roleKey(c.role))} onPress={() => select(c.id)} trailing={c.id === clubId ? <ThemedText>✓</ThemedText> : undefined} />
+            <ListItem key={c.id} title={c.name} subtitle={t(roleKey(c.role))} leading={<ClubLogo name={c.name} url={c.logoUrl} size={32} />} onPress={() => select(c.id)} trailing={c.id === clubId ? <ThemedText>✓</ThemedText> : undefined} />
           ))}
         </Section>
       ) : null}
