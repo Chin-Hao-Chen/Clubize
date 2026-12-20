@@ -34,3 +34,26 @@ test('一般開啟 App 的網址不是登入連結', () => {
   expect(parseAuthLink('clubize://invite/ABC123')).toBeNull();
   expect(parseAuthLink(`${base}#access_token=AAA`)).toBeNull();
 });
+
+test('信裡原始的 verify 連結（含 token 與 type）', () => {
+  const url =
+    'https://abc.supabase.co/auth/v1/verify?token=7571c1&amp;type=magiclink&amp;redirect_to=clubize://';
+  expect(parseAuthLink(url)).toEqual({ kind: 'tokenHash', tokenHash: '7571c1', type: 'magiclink' });
+  expect(parseAuthLink('https://abc.supabase.co/auth/v1/verify?token=XYZ&type=signup')).toEqual({
+    kind: 'tokenHash',
+    tokenHash: 'XYZ',
+    type: 'signup',
+  });
+});
+
+test('前後有空白也能讀', () => {
+  expect(parseAuthLink('  https://abc.supabase.co/auth/v1/verify?token=XYZ&type=magiclink \n')).toEqual({
+    kind: 'tokenHash',
+    tokenHash: 'XYZ',
+    type: 'magiclink',
+  });
+});
+
+test('不認得的 type 不當成登入連結', () => {
+  expect(parseAuthLink('https://abc.supabase.co/auth/v1/verify?token=XYZ&type=recovery')).toBeNull();
+});

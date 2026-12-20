@@ -4,7 +4,7 @@ import { Linking, Platform } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { Button, Card, ErrorText, Field, IconTile, Screen } from '@/components/ui';
 import { useI18n } from '@/i18n';
-import { authRedirectUrl } from '@/lib/auth-link';
+import { authRedirectUrl, signInWithPastedLink } from '@/lib/auth-link';
 import { friendlyError } from '@/lib/errors';
 import { supabase } from '@/lib/supabase';
 
@@ -17,6 +17,7 @@ export default function SignInScreen() {
   const { t } = useI18n();
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
+  const [pasted, setPasted] = useState('');
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [wait, setWait] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -52,6 +53,20 @@ export default function SignInScreen() {
     if (e) setError(friendlyError(e));
   }
 
+  // 信裡沒有驗證碼、連結又無法跳回 App 時，可以把連結貼進來登入
+  async function usePastedLink() {
+    if (busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      if (!(await signInWithPastedLink(pasted))) setError(t('signIn.notALink'));
+    } catch (e) {
+      setError(friendlyError(e as Error));
+    } finally {
+      setBusy(false);
+    }
+  }
+
   function onCodeChange(value: string) {
     const digits = value.replace(/\D/g, '').slice(0, CODE_LENGTH);
     setCode(digits);
@@ -85,6 +100,16 @@ export default function SignInScreen() {
           <ThemedText type="small" themeColor="textSecondary">
             {t('signIn.linkHint')}
           </ThemedText>
+          <Field
+            label={t('signIn.pasteLink')}
+            value={pasted}
+            onChangeText={setPasted}
+            autoCapitalize="none"
+            autoCorrect={false}
+            keyboardType="url"
+            placeholder="https://…"
+          />
+          <Button icon="link" label={t('signIn.useLink')} variant="secondary" onPress={usePastedLink} busy={busy} disabled={!pasted.trim()} />
           <Button
             icon="refresh"
             label={wait > 0 ? t('signIn.resendIn', { n: wait }) : t('signIn.resend')}
