@@ -77,6 +77,10 @@ export const calendarEn = {
     less: 'Show less',
     publish: 'Publish',
     delete: 'Delete announcement',
+    image: 'Image',
+    addImage: 'Add image',
+    changeImage: 'Change image',
+    removeImage: 'Remove',
   },
 };
 
@@ -157,6 +161,10 @@ export const calendarFr: typeof calendarEn = {
     less: 'Afficher moins',
     publish: 'Publier',
     delete: "Supprimer l'annonce",
+    image: 'Image',
+    addImage: 'Ajouter une image',
+    changeImage: "Changer l'image",
+    removeImage: 'Retirer',
   },
 };
 
@@ -237,6 +245,10 @@ export const calendarDe: typeof calendarEn = {
     less: 'Weniger anzeigen',
     publish: 'Veröffentlichen',
     delete: 'Mitteilung löschen',
+    image: 'Bild',
+    addImage: 'Bild hinzufügen',
+    changeImage: 'Bild ändern',
+    removeImage: 'Entfernen',
   },
 };
 
@@ -317,5 +329,9 @@ export const calendarZhHant: typeof calendarEn = {
     less: '收合',
     publish: '發布',
     delete: '刪除公告',
+    image: '圖片',
+    addImage: '加入圖片',
+    changeImage: '更換圖片',
+    removeImage: '移除',
   },
 };
