@@ -38,6 +38,12 @@
       ],
       "expo-localization",
       [
+        "expo-image-picker",
+        {
+          "photosPermission": "Choose a photo for a club announcement"
+        }
+      ],
+      [
         "expo-camera",
         {
           "cameraPermission": "Scan a club invite QR code",

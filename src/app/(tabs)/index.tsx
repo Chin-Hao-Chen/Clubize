@@ -5,6 +5,7 @@ import { EventItem } from '@/components/event-item';
 import { ThemedText } from '@/components/themed-text';
 import { Button, Card, EmptyState, ErrorText, Screen, Section } from '@/components/ui';
 import { useI18n } from '@/i18n';
+import { signImages } from '@/lib/announcement-image';
 import { isForMe, isUnread, loadAnnouncements, loadSeenAt } from '@/lib/announcements';
 import { useAuth } from '@/lib/auth';
 import { useClubs } from '@/lib/clubs';
@@ -36,6 +37,7 @@ export default function HomeScreen() {
     const att = await loadAttendance(active.map((e) => e.id), mine.map((p) => p.id));
     const pending = active.filter((e) => playersInEvent(e, mine).some((p) => !att.find((a) => a.event_id === e.id && a.player_id === p.id)?.rsvp));
     const forMe = anns.filter((a) => isForMe(a, mine, coach));
+    const images = await signImages(forMe.slice(0, 3).map((a) => a.image_path)).catch(() => ({}) as Record<string, string>);
     return {
       mine,
       att,
@@ -44,6 +46,7 @@ export default function HomeScreen() {
       anns: forMe.slice(0, 3),
       unread: forMe.filter((a) => isUnread(a, seenAt, userId)).length,
       seenAt,
+      images,
     };
   }, [clubId, userId, coach]);
 
@@ -75,7 +78,9 @@ export default function HomeScreen() {
         title={data?.unread ? t('home.announcementsUnread', { n: data.unread }) : t('announce.title')}
         action={<Button compact variant="ghost" label={t('home.all')} onPress={() => router.push('/announcements')} />}>
         {data && !data.anns.length ? <EmptyState icon="megaphone-outline" text={t('announce.none')} /> : null}
-        {data?.anns.map((a) => <AnnouncementCard key={a.id} a={a} seenAt={data.seenAt} userId={userId} coach={false} />)}
+        {data?.anns.map((a) => (
+          <AnnouncementCard key={a.id} a={a} seenAt={data.seenAt} userId={userId} coach={false} imageUrl={a.image_path ? data.images[a.image_path] : undefined} />
+        ))}
         {coach ? <Button variant="secondary" icon="add" label={t('announce.new')} onPress={() => router.push('/announcement/edit')} /> : null}
       </Section>
     </Screen>

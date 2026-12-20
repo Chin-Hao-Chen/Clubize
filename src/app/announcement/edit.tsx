@@ -1,10 +1,14 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { Image } from 'expo-image';
 import { useState } from 'react';
+import { StyleSheet } from 'react-native';
 
 import { ConfirmButton } from '@/components/confirm-button';
 import { ThemedText } from '@/components/themed-text';
-import { Button, Card, ErrorText, Field, MultiChips, Screen, Section, Segmented } from '@/components/ui';
+import { Button, Card, ErrorText, Field, Grow, MultiChips, Row, Screen, Section, Segmented } from '@/components/ui';
+import { Radius } from '@/constants/theme';
 import { useI18n } from '@/i18n';
+import { pickAnnouncementImage, removeAnnouncementImage, signImages, uploadAnnouncementImage } from '@/lib/announcement-image';
 import { loadAnnouncement, type Announcement } from '@/lib/announcements';
 import { useClubs } from '@/lib/clubs';
 import { rpc } from '@/lib/events';
@@ -20,7 +24,8 @@ export default function EditAnnouncementScreen() {
   const clubId = current?.id ?? '';
   const { data, error } = useLoad(async () => {
     const [teams, a] = await Promise.all([loadTeams(clubId), id ? loadAnnouncement(id) : Promise.resolve(null)]);
-    return { teams, a };
+    const images = a?.image_path ? await signImages([a.image_path]).catch(() => ({}) as Record<string, string>) : {};
+    return { teams, a, imageUrl: a?.image_path ? images[a.image_path] : undefined };
   }, [clubId, id]);
   return (
     <>
@@ -36,7 +41,7 @@ export default function EditAnnouncementScreen() {
   );
 }
 
-function AnnouncementForm({ clubId, id, teams, a }: { clubId: string; id?: string; teams: Team[]; a: Announcement | null }) {
+function AnnouncementForm({ clubId, id, teams, a, imageUrl }: { clubId: string; id?: string; teams: Team[]; a: Announcement | null; imageUrl?: string }) {
   const { t } = useI18n();
   const initialTeams = a?.announcement_teams.map((x) => x.team_id) ?? [];
   const [title, setTitle] = useState(a?.title ?? '');
@@ -44,6 +49,9 @@ function AnnouncementForm({ clubId, id, teams, a }: { clubId: string; id?: strin
   const [pinned, setPinned] = useState(a?.pinned ?? false);
   const [audience, setAudience] = useState<'all' | 'teams'>(initialTeams.length ? 'teams' : 'all');
   const [teamIds, setTeamIds] = useState<string[]>(initialTeams);
+  // 圖片：keep＝沿用原本的；新選的圖先存在手機上，按儲存時才上傳
+  const [image, setImage] = useState<{ kind: 'keep' } | { kind: 'new'; uri: string } | { kind: 'none' }>(a?.image_path ? { kind: 'keep' } : { kind: 'none' });
+  const preview = image.kind === 'new' ? image.uri : image.kind === 'keep' ? imageUrl : undefined;
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -54,6 +62,8 @@ function AnnouncementForm({ clubId, id, teams, a }: { clubId: string; id?: strin
     setBusy('save');
     setError(null);
     try {
+      const oldPath = a?.image_path ?? null;
+      const path = image.kind === 'new' ? await uploadAnnouncementImage(clubId, image.uri) : image.kind === 'keep' ? oldPath : null;
       await rpc('save_announcement', {
         p_id: id ?? null,
         p_club_id: clubId,
@@ -61,8 +71,23 @@ function AnnouncementForm({ clubId, id, teams, a }: { clubId: string; id?: strin
         p_body: body,
         p_pinned: pinned,
         p_team_ids: audience === 'all' ? [] : teamIds,
+        p_image_path: path,
       });
+      if (oldPath && oldPath !== path) await removeAnnouncementImage(oldPath).catch(() => {});
       router.back();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function pick() {
+    setBusy('pick');
+    setError(null);
+    try {
+      const uri = await pickAnnouncementImage();
+      if (uri) setImage({ kind: 'new', uri });
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
@@ -75,7 +100,10 @@ function AnnouncementForm({ clubId, id, teams, a }: { clubId: string; id?: strin
     const { error: err } = await supabase.from('announcements').delete().eq('id', id!);
     setBusy(null);
     if (err) setError(err.message);
-    else router.back();
+    else {
+      await removeAnnouncementImage(a?.image_path).catch(() => {});
+      router.back();
+    }
   }
 
   return (
@@ -85,6 +113,25 @@ function AnnouncementForm({ clubId, id, teams, a }: { clubId: string; id?: strin
         <Field label={t('announce.titleLabel')} value={title} onChangeText={setTitle} maxLength={80} />
         <Field label={t('announce.body')} value={body} onChangeText={setBody} maxLength={4000} multiline style={{ minHeight: 160, textAlignVertical: 'top' }} />
       </Card>
+      <Section title={t('announce.image')}>
+        {preview ? <Image source={{ uri: preview }} style={styles.preview} contentFit="cover" /> : null}
+        <Row>
+          <Grow>
+            <Button
+              variant="secondary"
+              icon="image-outline"
+              label={preview ? t('announce.changeImage') : t('announce.addImage')}
+              busy={busy === 'pick'}
+              onPress={pick}
+            />
+          </Grow>
+          {preview ? (
+            <Grow>
+              <Button variant="secondary" icon="trash-outline" label={t('announce.removeImage')} onPress={() => setImage({ kind: 'none' })} />
+            </Grow>
+          ) : null}
+        </Row>
+      </Section>
       <Section title={t('announce.audience')}>
         <Segmented
           options={[
@@ -114,3 +161,5 @@ function AnnouncementForm({ clubId, id, teams, a }: { clubId: string; id?: strin
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({ preview: { width: '100%', aspectRatio: 16 / 9, borderRadius: Radius.md } });

@@ -41,22 +41,39 @@ t g3 0 "$(as s3); select save_roll('$E3',array['$PK']::uuid[]); update events se
 t x  0 "$(as s3); select save_roll('$E3',array['$PK']::uuid[]); $(as x); select count(*) from player_attendance"
 
 # 公告：教練發布，全俱樂部成員可讀，外人讀不到
-t s3 ok "select save_announcement(null,'$C3','Hi','Body',false,array[]::uuid[])"
-t a3 1 "select save_announcement(null,'$C3','Hi','Body',true,array['$T3']::uuid[]); select count(*) from announcement_teams"
-t g3 fail "select save_announcement(null,'$C3','Hi','Body',false,array[]::uuid[])"
-t a2 fail "select save_announcement(null,'$C3','Hi','Body',false,array[]::uuid[])"
-t s3 fail "select save_announcement(null,'$C3','Hi','Body',false,array['$T2']::uuid[])"
-t s3 fail "select save_announcement(null,'$C3','','Body',false,array[]::uuid[])"
-t g3 1 "$(as s3); select save_announcement(null,'$C3','Hi','Body',false,array[]::uuid[]); $(as g3); select count(*) from announcements"
-t x  0 "$(as s3); select save_announcement(null,'$C3','Hi','Body',false,array[]::uuid[]); $(as x); select count(*) from announcements"
-t s3 'Edited|true' "with a as (select save_announcement(null,'$C3','Hi','Body',false,array[]::uuid[]) id) select save_announcement((select id from a),'$C3','Edited','B',true,array[]::uuid[]); select title||'|'||pinned from announcements"
-t g3 fail "$(as s3); create temp table tmp as select save_announcement(null,'$C3','Hi','Body',false,array[]::uuid[]) id; $(as g3); select save_announcement((select id from tmp),'$C3','X','B',false,array[]::uuid[])"
-t g3 0 "$(as s3); select save_announcement(null,'$C3','Hi','Body',false,array[]::uuid[]); $(as g3); with d as (delete from announcements returning 1) select count(*) from d"
-t s3 0 "select save_announcement(null,'$C3','Hi','Body',false,array[]::uuid[]); delete from announcements; select count(*) from announcements"
+t s3 ok "select save_announcement(null,'$C3','Hi','Body',false,array[]::uuid[],null)"
+t a3 1 "select save_announcement(null,'$C3','Hi','Body',true,array['$T3']::uuid[],null); select count(*) from announcement_teams"
+t g3 fail "select save_announcement(null,'$C3','Hi','Body',false,array[]::uuid[],null)"
+t a2 fail "select save_announcement(null,'$C3','Hi','Body',false,array[]::uuid[],null)"
+t s3 fail "select save_announcement(null,'$C3','Hi','Body',false,array['$T2']::uuid[],null)"
+t s3 fail "select save_announcement(null,'$C3','','Body',false,array[]::uuid[],null)"
+t g3 1 "$(as s3); select save_announcement(null,'$C3','Hi','Body',false,array[]::uuid[],null); $(as g3); select count(*) from announcements"
+t x  0 "$(as s3); select save_announcement(null,'$C3','Hi','Body',false,array[]::uuid[],null); $(as x); select count(*) from announcements"
+t s3 'Edited|true' "with a as (select save_announcement(null,'$C3','Hi','Body',false,array[]::uuid[],null) id) select save_announcement((select id from a),'$C3','Edited','B',true,array[]::uuid[],null); select title||'|'||pinned from announcements"
+t g3 fail "$(as s3); create temp table tmp as select save_announcement(null,'$C3','Hi','Body',false,array[]::uuid[],null) id; $(as g3); select save_announcement((select id from tmp),'$C3','X','B',false,array[]::uuid[],null)"
+t g3 0 "$(as s3); select save_announcement(null,'$C3','Hi','Body',false,array[]::uuid[],null); $(as g3); with d as (delete from announcements returning 1) select count(*) from d"
+t s3 0 "select save_announcement(null,'$C3','Hi','Body',false,array[]::uuid[],null); delete from announcements; select count(*) from announcements"
 t s3 fail "insert into announcements (club_id, author_id, title, body) values ('$C3','$S3','x','y')"
 
 # 已讀時間：只更新自己那一列
 t g3 t "select mark_announcements_seen('$C3'); select announcements_seen_at is not null from club_members where club_id='$C3' and user_id='$G3'"
 t g3 f "select mark_announcements_seen('$C3'); select announcements_seen_at is not null from club_members where club_id='$C3' and user_id='$S3'"
+
+# 公告圖片：路徑必須是自己俱樂部的；教練可上傳，成員可讀，外人不行
+t s3 "$C3/a.jpg" "select save_announcement(null,'$C3','Hi','B',false,array[]::uuid[],'$C3/a.jpg'); select image_path from announcements"
+t s3 fail "select save_announcement(null,'$C3','Hi','B',false,array[]::uuid[],'$C2/a.jpg')"
+t s3 fail "select save_announcement(null,'$C3','Hi','B',false,array[]::uuid[],'nope.jpg')"
+t s3 ok "insert into storage.objects (bucket_id, name) values ('announcement-images','$C3/a.jpg')"
+t g3 fail "insert into storage.objects (bucket_id, name) values ('announcement-images','$C3/a.jpg')"
+t a2 fail "insert into storage.objects (bucket_id, name) values ('announcement-images','$C3/a.jpg')"
+t s3 fail "insert into storage.objects (bucket_id, name) values ('announcement-images','junk/a.jpg')"
+t g3 1 "$(su_ "insert into storage.objects (bucket_id, name) values ('announcement-images','$C3/a.jpg')"); select count(*) from storage.objects"
+t x  0 "$(su_ "insert into storage.objects (bucket_id, name) values ('announcement-images','$C3/a.jpg')"); select count(*) from storage.objects"
+t g3 0 "$(su_ "insert into storage.objects (bucket_id, name) values ('announcement-images','$C3/a.jpg')"); with d as (delete from storage.objects returning 1) select count(*) from d"
+t s3 1 "$(su_ "insert into storage.objects (bucket_id, name) values ('announcement-images','$C3/a.jpg')"); with d as (delete from storage.objects returning 1) select count(*) from d"
+
+# 舊版六個參數：仍可用，保留原本的圖片
+t s3 "$C3/a.jpg" "with a as (select save_announcement(null,'$C3','Hi','B',false,array[]::uuid[],'$C3/a.jpg') id) select save_announcement((select id from a),'$C3','X','B',false,array[]::uuid[]); select image_path from announcements"
+t g3 fail "select save_announcement(null,'$C3','Hi','B',false,array[]::uuid[])"
 
 echo "calendar: $pass passed, $fail failed"; [[ $fail == 0 ]]

@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
+import { Image } from 'expo-image';
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Modal, Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { Button, Card, Pill } from '@/components/ui';
@@ -8,13 +9,33 @@ import { useI18n } from '@/i18n';
 import { isUnread, type Announcement } from '@/lib/announcements';
 
 // 一則公告：置頂、未讀標示、對象球隊；內容太長時先收合，點一下展開
-export function AnnouncementCard({ a, seenAt, userId, coach, collapsed = true }: { a: Announcement; seenAt: string | null; userId: string; coach: boolean; collapsed?: boolean }) {
+export function AnnouncementCard({
+  a,
+  seenAt,
+  userId,
+  coach,
+  imageUrl,
+  collapsed = true,
+}: {
+  a: Announcement;
+  seenAt: string | null;
+  userId: string;
+  coach: boolean;
+  imageUrl?: string;
+  collapsed?: boolean;
+}) {
   const { t, locale } = useI18n();
   const [open, setOpen] = useState(!collapsed);
+  const [zoom, setZoom] = useState(false);
   const teams = a.announcement_teams.map((x) => x.teams?.name).filter(Boolean).join(' · ');
   const long = a.body.length > 160 || a.body.split('\n').length > 4;
   return (
     <Card>
+      {imageUrl ? (
+        <Pressable accessibilityRole="imagebutton" onPress={() => setZoom(true)}>
+          <Image source={{ uri: imageUrl }} style={styles.cover} contentFit="cover" transition={150} />
+        </Pressable>
+      ) : null}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
         {a.pinned ? <Pill label={t('announce.pinned')} tone="lamp" /> : null}
         {isUnread(a, seenAt, userId) ? <Pill label={t('announce.unread')} tone="accent" dot /> : null}
@@ -34,7 +55,20 @@ export function AnnouncementCard({ a, seenAt, userId, coach, collapsed = true }:
       <ThemedText type="small" themeColor="textSecondary">
         {new Date(a.created_at).toLocaleString(locale, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
       </ThemedText>
+      {imageUrl ? (
+        <Modal visible={zoom} transparent animationType="fade" onRequestClose={() => setZoom(false)}>
+          <Pressable style={styles.zoom} onPress={() => setZoom(false)}>
+            <Image source={{ uri: imageUrl }} style={StyleSheet.absoluteFill} contentFit="contain" />
+          </Pressable>
+        </Modal>
+      ) : null}
       {coach ? <Button compact variant="secondary" icon="create-outline" label={t('announce.edit')} onPress={() => router.push({ pathname: '/announcement/edit', params: { id: a.id } })} /> : null}
     </Card>
   );
 }
+
+const styles = StyleSheet.create({
+  // 封面圖貼齊卡片上緣與兩側（卡片內距 16）
+  cover: { width: undefined, aspectRatio: 16 / 9, marginTop: -16, marginHorizontal: -16, borderTopLeftRadius: 13, borderTopRightRadius: 13 },
+  zoom: { flex: 1, backgroundColor: 'rgba(0,0,0,0.92)' },
+});
