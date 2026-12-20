@@ -1,4 +1,4 @@
-import { parseAuthLink } from '@/lib/auth-link-parse';
+import { isRecoveryLink, parseAuthLink } from '@/lib/auth-link-parse';
 
 const base = 'exp://192.168.1.157:8081/--/auth-callback';
 
@@ -55,5 +55,20 @@ test('前後有空白也能讀', () => {
 });
 
 test('不認得的 type 不當成登入連結', () => {
-  expect(parseAuthLink('https://abc.supabase.co/auth/v1/verify?token=XYZ&type=recovery')).toBeNull();
+  expect(parseAuthLink('https://abc.supabase.co/auth/v1/verify?token=XYZ&type=invite')).toBeNull();
+});
+
+test('重設密碼的原始連結也能解析', () => {
+  expect(parseAuthLink('https://x.supabase.co/auth/v1/verify?token=HHH&type=recovery&redirect_to=exp://a')).toEqual({
+    kind: 'tokenHash',
+    tokenHash: 'HHH',
+    type: 'recovery',
+  });
+});
+
+test('isRecoveryLink 認出重設密碼連結', () => {
+  expect(isRecoveryLink(`${base}#access_token=AAA&refresh_token=RRR&type=recovery`)).toBe(true);
+  expect(isRecoveryLink('https://x.supabase.co/auth/v1/verify?token=HHH&amp;type=recovery')).toBe(true);
+  expect(isRecoveryLink(`${base}#access_token=AAA&refresh_token=RRR&type=signup`)).toBe(false);
+  expect(isRecoveryLink('hello')).toBe(false);
 });

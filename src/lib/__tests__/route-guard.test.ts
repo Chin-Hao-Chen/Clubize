@@ -24,3 +24,13 @@ test('沒有俱樂部：只能留在建立／加入相關頁面', () => {
   expect(decideRoute({ ...base, hasClubs: false, pathname: '/scan' })).toEqual({ kind: 'stay' });
   expect(decideRoute({ ...base, pathname: '/club' })).toEqual({ kind: 'stay' });
 });
+
+test('用重設密碼連結登入後：先去設定新密碼', () => {
+  expect(decideRoute({ ...base, recovering: true, pathname: '/' })).toEqual({ kind: 'go', to: '/set-password' });
+  expect(decideRoute({ ...base, recovering: true, hasProfile: false, pathname: '/sign-in' })).toEqual({ kind: 'go', to: '/set-password' });
+  expect(decideRoute({ ...base, recovering: true, pathname: '/set-password' })).toEqual({ kind: 'stay' });
+});
+
+test('設定完密碼後從 /set-password 回到原本要去的地方', () => {
+  expect(decideRoute({ ...base, pathname: '/set-password' })).toEqual({ kind: 'returnTo' });
+});
