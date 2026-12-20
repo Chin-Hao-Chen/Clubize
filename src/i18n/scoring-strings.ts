@@ -116,6 +116,8 @@ export const scoringEn = {
     stats: "Stats",
   },
   games: {
+    noRosterTitle: "No roster",
+    noRosterHint: "This team has no roster in Clubize. Batters are shown as Batter 1, 2, 3… Choose how many bat.",
     create: "New game",
     live: "Live",
     upcoming: "Scheduled",
@@ -290,6 +292,8 @@ export const scoringFr = {
     stats: "Statistiques",
   },
   games: {
+    noRosterTitle: "Pas d'effectif",
+    noRosterHint: "Cette équipe n'a pas d'effectif dans Clubize. Les frappeurs s'affichent comme Frappeur 1, 2, 3… Choisissez combien frappent.",
     create: "Nouveau match",
     live: "En direct",
     upcoming: "Programmés",
@@ -464,6 +468,8 @@ export const scoringDe = {
     stats: "Statistik",
   },
   games: {
+    noRosterTitle: "Kein Kader",
+    noRosterHint: "Dieses Team hat keinen Kader in Clubize. Schlagleute erscheinen als Schlagmann 1, 2, 3… Wähle, wie viele schlagen.",
     create: "Neues Spiel",
     live: "Live",
     upcoming: "Geplant",
@@ -638,6 +644,8 @@ export const scoringZhHant = {
     stats: "數據",
   },
   games: {
+    noRosterTitle: "沒有名單",
+    noRosterHint: "這支球隊在 Clubize 沒有名單，打者會顯示為第 1、2、3… 棒。請選擇打序人數。",
     create: "建立比賽",
     live: "進行中",
     upcoming: "預定",
