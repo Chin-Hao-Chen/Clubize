@@ -414,3 +414,36 @@ const addStyles = StyleSheet.create({
   collapsed: { flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center', minHeight: 50, padding: 12, borderRadius: Radius.md, borderWidth: Line, borderStyle: 'dashed' },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
 });
+
+// 可複選的標籤（例如活動的球隊）
+export function MultiChips({
+  options,
+  value,
+  onChange,
+}: {
+  options: { value: string; label: string }[];
+  value: string[];
+  onChange: (v: string[]) => void;
+}) {
+  const theme = useTheme();
+  return (
+    <View style={styles.chips}>
+      {options.map((o) => {
+        const on = value.includes(o.value);
+        return (
+          <Pressable
+            key={o.value}
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: on }}
+            onPress={() => onChange(on ? value.filter((v) => v !== o.value) : [...value, o.value])}
+            style={[styles.chip, { flexDirection: 'row', gap: 6, alignItems: 'center', backgroundColor: on ? theme.brand : theme.backgroundElement, borderColor: on ? theme.brand : theme.border }]}>
+            {on ? <Ionicons name="checkmark" size={14} color={theme.textOnBrand} /> : null}
+            <ThemedText type="small" numberOfLines={1} style={{ fontWeight: on ? 800 : 600, color: on ? theme.textOnBrand : theme.text }}>
+              {o.label}
+            </ThemedText>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}

@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { Card, EmptyState, ErrorText, Screen, Section } from '@/components/ui';
 import { useI18n } from '@/i18n';
+import { attendanceRate } from '@/lib/calendar';
 import { avg, era, fmt2, fmt3, ip, obp, ops, slg, whip, type Batting, type Pitching } from '@/lib/scoring/stats';
 import { totalsFrom, type StatRow } from '@/lib/scoring/totals';
 import { supabase } from '@/lib/supabase';
@@ -17,8 +18,11 @@ export default function PlayerScreen() {
   const year = new Date().getFullYear();
   const { data, error } = useLoad(async () => {
     const player = await must<{ first_name: string; last_name: string }>(supabase.from('players').select('first_name, last_name').eq('id', id).single());
-    const rows = await must<StatRow[]>(supabase.from('player_season_stats').select('stat, total, year').eq('player_id', id));
-    return { name: fullName(player), season: totalsFrom(rows.filter((r) => r.year === year)), career: totalsFrom(rows) };
+    const [rows, att] = await Promise.all([
+      must<StatRow[]>(supabase.from('player_season_stats').select('stat, total, year').eq('player_id', id)),
+      must<{ expected: number; present: number }[]>(supabase.from('player_attendance').select('expected, present').eq('player_id', id).eq('year', year)),
+    ]);
+    return { name: fullName(player), season: totalsFrom(rows.filter((r) => r.year === year)), career: totalsFrom(rows), att: att[0] ?? null };
   }, [id]);
 
   const block = (title: string, x: { bat: Batting; pit: Pitching }) => (
@@ -84,6 +88,23 @@ export default function PlayerScreen() {
     <Screen>
       <Stack.Screen options={{ title: data?.name ?? '' }} />
       <ErrorText message={error} />
+      {data ? (
+        <Section title={t('event.rateTitle', { year })}>
+          {data.att && data.att.expected > 0 ? (
+            <Card>
+              <Cells
+                cells={[
+                  [t('event.rate'), `${attendanceRate(data.att.expected, data.att.present)}%`],
+                  [t('event.present'), data.att.present],
+                  [t('event.expected'), data.att.expected],
+                ]}
+              />
+            </Card>
+          ) : (
+            <EmptyState icon="checkbox-outline" text={t('event.noRate')} />
+          )}
+        </Section>
+      ) : null}
       {data ? block(`${t('playerStats.season')} ${year}`, data.season) : null}
       {data ? block(t('playerStats.career'), data.career) : null}
     </Screen>

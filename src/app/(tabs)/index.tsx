@@ -1,21 +1,83 @@
+import { router } from 'expo-router';
+
+import { AnnouncementCard } from '@/components/announcement-card';
+import { EventItem } from '@/components/event-item';
 import { ThemedText } from '@/components/themed-text';
-import { Card, Screen } from '@/components/ui';
+import { Button, Card, EmptyState, ErrorText, Screen, Section } from '@/components/ui';
 import { useI18n } from '@/i18n';
+import { isForMe, isUnread, loadAnnouncements, loadSeenAt } from '@/lib/announcements';
 import { useAuth } from '@/lib/auth';
 import { useClubs } from '@/lib/clubs';
-import { roleKey } from '@/lib/roles';
+import { loadAttendance, loadEvents, loadMyPlayers, playersInEvent } from '@/lib/events';
+import { canCoach, roleKey } from '@/lib/roles';
+import { useLoad } from '@/lib/use-load';
 
+const DAY = 864e5;
+
+// 首頁：還沒回覆的活動（14 天內）、接下來的活動、公告（未讀數、置頂與最新）
 export default function HomeScreen() {
-  const { t } = useI18n();
-  const { profile } = useAuth();
+  const { t, locale } = useI18n();
+  const { profile, session } = useAuth();
   const { current } = useClubs();
+  const clubId = current?.id ?? null;
+  const coach = canCoach(current?.role);
+  const userId = session?.user.id ?? '';
+
+  const { data, error } = useLoad(async () => {
+    if (!clubId || !userId) return null;
+    const now = Date.now();
+    const [events, mine, anns, seenAt] = await Promise.all([
+      loadEvents(clubId, new Date(now).toISOString(), new Date(now + 14 * DAY).toISOString()),
+      loadMyPlayers(userId),
+      loadAnnouncements(clubId, 50),
+      loadSeenAt(clubId, userId),
+    ]);
+    const active = events.filter((e) => !e.cancelled_at);
+    const att = await loadAttendance(active.map((e) => e.id), mine.map((p) => p.id));
+    const pending = active.filter((e) => playersInEvent(e, mine).some((p) => !att.find((a) => a.event_id === e.id && a.player_id === p.id)?.rsvp));
+    const forMe = anns.filter((a) => isForMe(a, mine, coach));
+    return {
+      mine,
+      att,
+      pending,
+      next: active.filter((e) => !pending.includes(e)).slice(0, 3),
+      anns: forMe.slice(0, 3),
+      unread: forMe.filter((a) => isUnread(a, seenAt, userId)).length,
+      seenAt,
+    };
+  }, [clubId, userId, coach]);
+
   return (
     <Screen title={current?.name ?? t('common.appName')} tab>
+      <ErrorText message={error} />
       <Card>
         <ThemedText type="subtitle">{t('home.hello', { name: profile?.display_name ?? '' })}</ThemedText>
         {current ? <ThemedText themeColor="textSecondary">{t('home.yourRole', { role: t(roleKey(current.role)) })}</ThemedText> : null}
-        <ThemedText themeColor="textSecondary">{t('home.nextSteps')}</ThemedText>
       </Card>
+
+      {data?.pending.length ? (
+        <Section title={t('home.toReply', { n: data.pending.length })}>
+          {data.pending.map((e) => (
+            <EventItem key={e.id} e={e} mine={data.mine} att={data.att} locale={locale} />
+          ))}
+        </Section>
+      ) : null}
+
+      {data?.next.length ? (
+        <Section title={t('home.next')}>
+          {data.next.map((e) => (
+            <EventItem key={e.id} e={e} mine={data.mine} att={data.att} locale={locale} />
+          ))}
+        </Section>
+      ) : null}
+
+      <Section
+        title={data?.unread ? t('home.announcementsUnread', { n: data.unread }) : t('announce.title')}
+        action={<Button compact variant="ghost" label={t('home.all')} onPress={() => router.push('/announcements')} />}>
+        {data && !data.anns.length ? <EmptyState icon="megaphone-outline" text={t('announce.none')} /> : null}
+        {data?.anns.map((a) => <AnnouncementCard key={a.id} a={a} seenAt={data.seenAt} userId={userId} coach={false} />)}
+        {coach ? <Button variant="secondary" icon="add" label={t('announce.new')} onPress={() => router.push('/announcement/edit')} /> : null}
+      </Section>
     </Screen>
   );
 }

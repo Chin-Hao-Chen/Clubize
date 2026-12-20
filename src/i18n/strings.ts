@@ -1,9 +1,11 @@
 import type { Lang } from '@/i18n/pick-language';
+import { calendarDe, calendarEn, calendarFr, calendarZhHant } from '@/i18n/calendar-strings';
 import { scoringDe, scoringEn, scoringFr, scoringZhHant } from '@/i18n/scoring-strings';
 
 // 介面文字：英文為基準，法文、德文必須有完全相同的 key（型別會檢查）
 export const en = {
   ...scoringEn,
+  ...calendarEn,
   common: {
     appName: 'Clubize',
     save: 'Save',
@@ -88,7 +90,10 @@ export const en = {
   home: {
     hello: 'Hi {name}',
     yourRole: 'You are {role} in this club.',
-    nextSteps: 'Calendar, check-in and game scoring are coming next.',
+    toReply: 'Please reply ({n})',
+    next: 'Coming up',
+    announcementsUnread: 'Announcements · {n} new',
+    all: 'See all',
   },
   club: {
     members: 'Members',
@@ -145,6 +150,7 @@ type DeepStrings<T> = { [K in keyof T]: T[K] extends string ? string : DeepStrin
 
 export const fr: DeepStrings<Strings> = {
   ...scoringFr,
+  ...calendarFr,
   common: {
     appName: 'Clubize',
     save: 'Enregistrer',
@@ -229,7 +235,10 @@ export const fr: DeepStrings<Strings> = {
   home: {
     hello: 'Bonjour {name}',
     yourRole: 'Vous êtes {role} dans ce club.',
-    nextSteps: 'Le calendrier, les présences et la feuille de match arrivent bientôt.',
+    toReply: 'À répondre ({n})',
+    next: 'À venir',
+    announcementsUnread: 'Annonces · {n} nouvelles',
+    all: 'Tout voir',
   },
   club: {
     members: 'Membres',
@@ -283,6 +292,7 @@ export const fr: DeepStrings<Strings> = {
 
 export const de: DeepStrings<Strings> = {
   ...scoringDe,
+  ...calendarDe,
   common: {
     appName: 'Clubize',
     save: 'Speichern',
@@ -367,7 +377,10 @@ export const de: DeepStrings<Strings> = {
   home: {
     hello: 'Hallo {name}',
     yourRole: 'Du bist {role} in diesem Verein.',
-    nextSteps: 'Kalender, An- und Abmeldung und Spielerfassung folgen als Nächstes.',
+    toReply: 'Bitte antworten ({n})',
+    next: 'Als Nächstes',
+    announcementsUnread: 'Mitteilungen · {n} neu',
+    all: 'Alle anzeigen',
   },
   club: {
     members: 'Mitglieder',
@@ -421,6 +434,7 @@ export const de: DeepStrings<Strings> = {
 
 export const zhHant: DeepStrings<Strings> = {
   ...scoringZhHant,
+  ...calendarZhHant,
   common: {
     appName: 'Clubize',
     save: '儲存',
@@ -505,7 +519,10 @@ export const zhHant: DeepStrings<Strings> = {
   home: {
     hello: '{name}，你好',
     yourRole: '你在這個俱樂部的身分是{role}。',
-    nextSteps: '行事曆、點名和比賽記分即將推出。',
+    toReply: '待回覆（{n}）',
+    next: '接下來',
+    announcementsUnread: '公告・{n} 則未讀',
+    all: '全部',
   },
   club: {
     members: '成員',
