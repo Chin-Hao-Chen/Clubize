@@ -46,6 +46,8 @@ export const en = {
     signingIn: 'Signing you in…',
     linkFailed: 'This sign-in link did not work. Please request a new code.',
     backToSignIn: 'Back to sign in',
+    google: 'Continue with Google',
+    or: 'or',
   },
   profileName: {
     title: 'Your name',
@@ -185,6 +187,8 @@ export const fr: DeepStrings<Strings> = {
     signingIn: 'Connexion en cours…',
     linkFailed: 'Ce lien de connexion n’a pas fonctionné. Demandez un nouveau code.',
     backToSignIn: 'Retour à la connexion',
+    google: 'Continuer avec Google',
+    or: 'ou',
   },
   profileName: {
     title: 'Votre nom',
@@ -321,6 +325,8 @@ export const de: DeepStrings<Strings> = {
     signingIn: 'Du wirst angemeldet…',
     linkFailed: 'Dieser Anmeldelink hat nicht funktioniert. Bitte fordere einen neuen Code an.',
     backToSignIn: 'Zurück zur Anmeldung',
+    google: 'Mit Google fortfahren',
+    or: 'oder',
   },
   profileName: {
     title: 'Dein Name',
@@ -457,6 +463,8 @@ export const zhHant: DeepStrings<Strings> = {
     signingIn: '登入中…',
     linkFailed: '這個登入連結無法使用，請重新索取驗證碼。',
     backToSignIn: '回到登入',
+    google: '使用 Google 繼續',
+    or: '或',
   },
   profileName: {
     title: '你的名字',
