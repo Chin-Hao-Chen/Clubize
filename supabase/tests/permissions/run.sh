@@ -7,12 +7,17 @@ DB=${TEST_DB:-perm_test}
 psql -q -c "drop database if exists $DB" -c "create database $DB"
 P="psql -d $DB -q -v ON_ERROR_STOP=1"
 $P -f stub.sql
-for f in ../../migrations/*.sql; do sed 's/^create extension if not exists pg_net.*$//' "$f" | $P; done
-$P -c "grant select, insert, update, delete on all tables in schema public to anon, authenticated;"
+# 跟 Supabase 一樣：新建的資料表預設開放給登入者，遷移裡的 revoke 才有效果
+$P -c "alter default privileges in schema public grant select, insert, update, delete on tables to anon, authenticated;"
+# 種子資料是舊版身分（球員／家長）：先套用到種子寫成時的遷移，種完再套用之後的遷移，順便測試資料搬遷
+SEEDED_AT=20261220000006
+apply() { sed 's/^create extension if not exists pg_net.*$//' "$1" | $P; }
+for f in ../../migrations/*.sql; do [[ $(basename "$f" | cut -d_ -f1) > $SEEDED_AT ]] || apply "$f"; done
 $P -f seed.sql
 $P -f seed_shared.sql
 
 $P -f seed_games.sql
+for f in ../../migrations/*.sql; do [[ $(basename "$f" | cut -d_ -f1) > $SEEDED_AT ]] && apply "$f"; done
 # 種子資料觸發的通知不算在測試裡
 $P -c "delete from public.notifications"
 TEST_DB=$DB bash checks_people.sh
@@ -21,3 +26,4 @@ TEST_DB=$DB bash checks.sh
 TEST_DB=$DB bash checks_scoring.sh
 TEST_DB=$DB bash checks_calendar.sh
 TEST_DB=$DB bash checks_notifications.sh
+TEST_DB=$DB bash checks_guardians.sh

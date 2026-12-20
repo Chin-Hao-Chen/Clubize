@@ -29,7 +29,7 @@ export type AttendanceRow = {
 };
 
 // 我自己的球員資料或家長綁定的小孩，以及他們目前所在的球隊
-export type MyPlayer = { id: string; name: string; teamIds: string[] };
+export type MyPlayer = { id: string; name: string; teamIds: string[]; self: boolean };
 
 export const EVENT_SELECT =
   'id, club_id, kind, title, starts_at, ends_at, cancelled_at, notes, series_id, roll_taken_at, venue:venues(id, name), event_teams(team_id, teams(name))';
@@ -50,14 +50,14 @@ export async function loadMyPlayers(userId: string): Promise<MyPlayer[]> {
   const guarded = await must<{ player_id: string }[]>(supabase.from('player_guardians').select('player_id').eq('user_id', userId));
   const ids = guarded.map((g) => g.player_id);
   const filter = ids.length ? `user_id.eq.${userId},id.in.(${ids.join(',')})` : `user_id.eq.${userId}`;
-  const players = await must<{ id: string; first_name: string; last_name: string }[]>(
-    supabase.from('players').select('id, first_name, last_name').or(filter),
+  const players = await must<{ id: string; first_name: string; last_name: string; user_id: string | null }[]>(
+    supabase.from('players').select('id, first_name, last_name, user_id').or(filter),
   );
   if (!players.length) return [];
   const rosters = await must<{ player_id: string; team_id: string }[]>(
     supabase.from('effective_rosters').select('player_id, team_id').in('player_id', players.map((p) => p.id)),
   );
-  return players.map((p) => ({ id: p.id, name: fullName(p), teamIds: rosters.filter((r) => r.player_id === p.id).map((r) => r.team_id) }));
+  return players.map((p) => ({ id: p.id, name: fullName(p), self: p.user_id === userId, teamIds: rosters.filter((r) => r.player_id === p.id).map((r) => r.team_id) }));
 }
 
 export async function loadAttendance(eventIds: string[], playerIds?: string[]): Promise<AttendanceRow[]> {

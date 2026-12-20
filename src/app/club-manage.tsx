@@ -23,7 +23,7 @@ export default function ClubManageScreen() {
   const admin = canManage(current?.role);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
-  const [inviteRole, setInviteRole] = useState<Role>('player');
+  const [inviteRole, setInviteRole] = useState<Role>('member');
   const [name, setName] = useState<string | null>(null);
 
   const { data, error: loadError, reload } = useLoad(async () => {

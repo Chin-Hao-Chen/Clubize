@@ -1,6 +1,7 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
+import { PlayerLinks } from '@/components/player-links';
 import { ThemedText } from '@/components/themed-text';
 import { Card, EmptyState, ErrorText, Screen, Section } from '@/components/ui';
 import { useI18n } from '@/i18n';
@@ -107,6 +108,7 @@ export default function PlayerScreen() {
       ) : null}
       {data ? block(`${t('playerStats.season')} ${year}`, data.season) : null}
       {data ? block(t('playerStats.career'), data.career) : null}
+      {id ? <PlayerLinks playerId={id} /> : null}
     </Screen>
   );
 }

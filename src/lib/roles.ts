@@ -1,5 +1,6 @@
-export type Role = 'admin' | 'staff' | 'player' | 'parent';
-export const ROLES: Role[] = ['admin', 'staff', 'player', 'parent'];
+// 俱樂部身分只代表權限；球員本人與家長由綁定關係判斷（見 relations.ts）
+export type Role = 'admin' | 'staff' | 'member';
+export const ROLES: Role[] = ['admin', 'staff', 'member'];
 
 export function roleKey(role: Role): string {
   return `roles.${role}`;

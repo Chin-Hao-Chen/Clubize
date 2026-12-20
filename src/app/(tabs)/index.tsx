@@ -5,7 +5,7 @@ import { ClubLogo } from '@/components/club-logo';
 import { EventItem } from '@/components/event-item';
 import { NotificationBell } from '@/components/notification-bell';
 import { ThemedText } from '@/components/themed-text';
-import { Button, Card, EmptyState, ErrorText, Screen, Section } from '@/components/ui';
+import { Button, Card, EmptyState, ErrorText, ListItem, Screen, Section } from '@/components/ui';
 import { useI18n } from '@/i18n';
 import { signImages } from '@/lib/announcement-image';
 import { isForMe, isUnread, loadAnnouncements, loadSeenAt } from '@/lib/announcements';
@@ -59,6 +59,14 @@ export default function HomeScreen() {
         <ThemedText type="subtitle">{t('home.hello', { name: profile?.display_name ?? '' })}</ThemedText>
         {current ? <ThemedText themeColor="textSecondary">{t('home.yourRole', { role: t(roleKey(current.role)) })}</ThemedText> : null}
       </Card>
+
+      {data?.mine.length ? (
+        <Section title={t('home.myPlayers')}>
+          {data.mine.map((p) => (
+            <ListItem key={p.id} title={p.name} subtitle={p.self ? t('home.me') : undefined} href={{ pathname: '/player/[id]', params: { id: p.id } }} />
+          ))}
+        </Section>
+      ) : null}
 
       {data?.pending.length ? (
         <Section title={t('home.toReply', { n: data.pending.length })}>
