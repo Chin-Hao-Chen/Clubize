@@ -1,11 +1,13 @@
 import type { Lang } from '@/i18n/pick-language';
 import { calendarDe, calendarEn, calendarFr, calendarZhHant } from '@/i18n/calendar-strings';
+import { notifyDe, notifyEn, notifyFr, notifyZhHant } from '@/i18n/notification-strings';
 import { scoringDe, scoringEn, scoringFr, scoringZhHant } from '@/i18n/scoring-strings';
 
 // 介面文字：英文為基準，法文、德文必須有完全相同的 key（型別會檢查）
 export const en = {
   ...scoringEn,
   ...calendarEn,
+  ...notifyEn,
   common: {
     appName: 'Clubize',
     save: 'Save',
@@ -158,6 +160,7 @@ type DeepStrings<T> = { [K in keyof T]: T[K] extends string ? string : DeepStrin
 export const fr: DeepStrings<Strings> = {
   ...scoringFr,
   ...calendarFr,
+  ...notifyFr,
   common: {
     appName: 'Clubize',
     save: 'Enregistrer',
@@ -307,6 +310,7 @@ export const fr: DeepStrings<Strings> = {
 export const de: DeepStrings<Strings> = {
   ...scoringDe,
   ...calendarDe,
+  ...notifyDe,
   common: {
     appName: 'Clubize',
     save: 'Speichern',
@@ -456,6 +460,7 @@ export const de: DeepStrings<Strings> = {
 export const zhHant: DeepStrings<Strings> = {
   ...scoringZhHant,
   ...calendarZhHant,
+  ...notifyZhHant,
   common: {
     appName: 'Clubize',
     save: '儲存',

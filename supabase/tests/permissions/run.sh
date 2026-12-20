@@ -13,8 +13,11 @@ $P -f seed.sql
 $P -f seed_shared.sql
 
 $P -f seed_games.sql
+# 種子資料觸發的通知不算在測試裡
+$P -c "delete from public.notifications"
 TEST_DB=$DB bash checks_people.sh
 TEST_DB=$DB bash checks_games.sh
 TEST_DB=$DB bash checks.sh
 TEST_DB=$DB bash checks_scoring.sh
 TEST_DB=$DB bash checks_calendar.sh
+TEST_DB=$DB bash checks_notifications.sh
