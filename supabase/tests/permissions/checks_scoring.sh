@@ -25,4 +25,14 @@ t g3 fail "select undo_events('$RF',1)"
 t s3 fail "select undo_events('$RF2',1)"
 t s3 fail "select undo_events('$RF',0)"
 
+# 名單：教練可改背號與守位、讓球員離隊
+T3=40000000-0000-0000-0000-000000000003
+t s3 "12|SS" "select update_roster_entry('$T3','$PK',12,'SS'); select jersey_number||'|'||position from roster_memberships where team_id='$T3' and player_id='$PK' and end_date is null"
+t s3 fail "select update_roster_entry('$T3','$PK',1000,'SS')"
+t g3 fail "select update_roster_entry('$T3','$PK',12,'SS')"
+t a2 fail "select update_roster_entry('$T3','$PK',12,'SS')"
+t s3 fail "select update_roster_entry('$T3','$PB',12,'SS')"
+t a3 0 "select end_roster_entry('$T3','$PK'); select count(*) from effective_rosters where team_id='$T3' and player_id='$PK'"
+t a2 fail "select end_roster_entry('$T3','$PK')"
+
 echo "scoring: $pass passed, $fail failed"; [[ $fail == 0 ]]

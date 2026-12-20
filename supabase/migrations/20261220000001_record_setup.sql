@@ -52,3 +52,25 @@ begin
   end if;
 end;
 $$;
+
+-- 名單：改背號與守位
+create or replace function public.update_roster_entry(p_team_id uuid, p_player_id uuid, p_jersey int, p_position text) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if not private.can_coach((select club_id from public.teams where id = p_team_id)) then raise exception 'not coach'; end if;
+  update public.roster_memberships set jersey_number = p_jersey, position = nullif(btrim(p_position), '')
+    where team_id = p_team_id and player_id = p_player_id and end_date is null;
+  if not found then raise exception 'not on roster'; end if;
+end;
+$$;
+
+-- 名單：球員離隊（保留歷史）
+create or replace function public.end_roster_entry(p_team_id uuid, p_player_id uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if not private.can_coach((select club_id from public.teams where id = p_team_id)) then raise exception 'not coach'; end if;
+  update public.roster_memberships set end_date = current_date
+    where team_id = p_team_id and player_id = p_player_id and end_date is null;
+  if not found then raise exception 'not on roster'; end if;
+end;
+$$;
