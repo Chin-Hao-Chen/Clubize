@@ -55,4 +55,10 @@ t s3 none "select link_player_user('$PK','$G3'); $(as g3); select unlink_me('$PK
 t s3 ok "select add_guardian('$PM','$G3'); $(as g3); select set_rsvp('$E3','$PM','yes',null)"
 t g3 fail "select unlink_me('$PK'); select set_rsvp('$E3','$PK','yes',null)"
 
+# 名單上的關係：同俱樂部成員看得到，外人看不到
+t g3 "$G3|$PK|guardian" "select user_id||'|'||player_id||'|'||kind from club_member_links('$C3')"
+t s3 2 "select link_player_user('$PM','$A3'); select count(*) from club_member_links('$C3')"
+t x  0 "select count(*) from club_member_links('$C3')"
+t a2 0 "select count(*) from club_member_links('$C3')"
+
 echo "guardians: pass=$pass fail=$fail"; [[ $fail == 0 ]]

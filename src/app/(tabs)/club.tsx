@@ -9,12 +9,14 @@ import { useI18n } from '@/i18n';
 import { languageNames, type Lang } from '@/i18n/strings';
 import { useAuth } from '@/lib/auth';
 import { useClubs } from '@/lib/clubs';
+import { loadMemberLinks } from '@/lib/links';
+import { memberRelations, memberSubtitle, type Relations } from '@/lib/relations';
 import { canCoach, canManage, ROLES, roleKey, type Role } from '@/lib/roles';
 import { supabase } from '@/lib/supabase';
 import { loadTeams, type Team } from '@/lib/teams';
 import { must, useLoad } from '@/lib/use-load';
 
-type Member = { user_id: string; role: Role; title: string | null; name: string };
+type Member = { user_id: string; role: Role; title: string | null; name: string; rel: Relations };
 
 export default function ClubScreen() {
   const { t, lang, setLang } = useI18n();
@@ -37,8 +39,9 @@ export default function ClubScreen() {
       supabase.from('profiles').select('user_id, display_name').in('user_id', rows.map((r) => r.user_id)),
     );
     const names = new Map(profiles.map((p) => [p.user_id, p.display_name]));
+    const { players, guardians } = await loadMemberLinks(clubId);
     const members = rows
-      .map((r) => ({ ...r, name: names.get(r.user_id) ?? '—' }))
+      .map((r) => ({ ...r, name: names.get(r.user_id) ?? '—', rel: memberRelations(r.user_id, players, guardians) }))
       .sort((a, b) => ROLES.indexOf(a.role) - ROLES.indexOf(b.role) || a.name.localeCompare(b.name));
     return { members, teams: await loadTeams(clubId) };
   }, [clubId]);
@@ -103,7 +106,7 @@ export default function ClubScreen() {
           <Card key={m.user_id}>
             <ListItem
               title={m.user_id === me ? `${m.name} (${t('club.you')})` : m.name}
-              subtitle={m.role === 'staff' && m.title ? `${t(roleKey(m.role))} · ${m.title}` : t(roleKey(m.role))}
+              subtitle={memberSubtitle(t, t(roleKey(m.role)), m.role === 'staff' ? m.title : null, m.rel)}
               onPress={admin ? () => setOpen(open === m.user_id ? null : m.user_id) : undefined}
             />
             {admin && open === m.user_id ? (

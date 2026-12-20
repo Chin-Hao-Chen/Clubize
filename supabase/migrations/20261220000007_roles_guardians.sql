@@ -106,6 +106,21 @@ begin
 end;
 $$;
 
+-- 名單上要顯示的關係：這個俱樂部成員是哪些（屬於本俱樂部的）球員的本人或家長。只有成員能查
+create or replace function public.club_member_links(p_club_id uuid)
+returns table (user_id uuid, player_id uuid, kind text)
+language sql stable security definer set search_path = '' as $$
+  select p.user_id, p.id, 'self'
+  from public.players p join public.club_members m on m.user_id = p.user_id and m.club_id = p_club_id
+  where private.is_member(p_club_id) and p.merged_into is null
+    and exists (select 1 from private.player_clubs(p.id) c where private.managing_club(c) = p_club_id)
+  union all
+  select g.user_id, g.player_id, 'guardian'
+  from public.player_guardians g join public.club_members m on m.user_id = g.user_id and m.club_id = p_club_id
+  where private.is_member(p_club_id)
+    and exists (select 1 from private.player_clubs(g.player_id) c where private.managing_club(c) = p_club_id);
+$$;
+
 -- 家長表不再開放直接寫入
 drop policy guardians_insert on public.player_guardians;
 drop policy guardians_delete on public.player_guardians;
@@ -118,6 +133,8 @@ revoke all on function public.link_player_user(uuid, uuid) from public, anon;
 revoke all on function public.add_guardian(uuid, uuid) from public, anon;
 revoke all on function public.remove_guardian(uuid, uuid) from public, anon;
 revoke all on function public.unlink_me(uuid) from public, anon;
+revoke all on function public.club_member_links(uuid) from public, anon;
+grant execute on function public.club_member_links(uuid) to authenticated;
 grant execute on function public.link_player_user(uuid, uuid) to authenticated;
 grant execute on function public.add_guardian(uuid, uuid) to authenticated;
 grant execute on function public.remove_guardian(uuid, uuid) to authenticated;
