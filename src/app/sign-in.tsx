@@ -4,22 +4,32 @@ import { Linking, Platform } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { Button, Card, ErrorText, Field, IconTile, Screen } from '@/components/ui';
 import { useI18n } from '@/i18n';
-import { authRedirectUrl, signInWithPastedLink } from '@/lib/auth-link';
 import { friendlyError } from '@/lib/errors';
 import { signInWithGoogle } from '@/lib/oauth';
-import { supabase } from '@/lib/supabase';
+import {
+  confirmSignUp,
+  passwordProblem,
+  resendSignUpCode,
+  resetPassword,
+  sendResetCode,
+  signInWithPassword,
+  signUp,
+} from '@/lib/password-auth';
 
 const RESEND_SECONDS = 60;
 const CODE_LENGTH = 6;
 
+// signIn：email + 密碼；signUp：註冊；code：輸入註冊驗證碼；forgot：寄重設密碼驗證碼；reset：驗證碼 + 新密碼
+type Mode = 'signIn' | 'signUp' | 'code' | 'forgot' | 'reset';
+
 // 登入成功後由 _layout 帶回原本要去的頁面（例如邀請連結）。
-// 登入：輸入 Email → 收 6 位數驗證碼並輸入（或點信裡的連結）。第一次使用會自動建立帳號。
 export default function SignInScreen() {
   const { t } = useI18n();
+  const [mode, setMode] = useState<Mode>('signIn');
   const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirm, setConfirm] = useState('');
   const [code, setCode] = useState('');
-  const [pasted, setPasted] = useState('');
-  const [sentTo, setSentTo] = useState<string | null>(null);
   const [wait, setWait] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -30,144 +40,242 @@ export default function SignInScreen() {
     return () => clearTimeout(timer);
   }, [wait]);
 
-  async function sendCode() {
-    const address = email.trim().toLowerCase();
-    setBusy(true);
+  function go(next: Mode) {
+    setMode(next);
     setError(null);
-    const { error: e } = await supabase.auth.signInWithOtp({
-      email: address,
-      options: { shouldCreateUser: true, emailRedirectTo: authRedirectUrl },
-    });
-    setBusy(false);
-    if (e) return setError(friendlyError(e));
-    setSentTo(address);
     setCode('');
+    setConfirm('');
+    if (next !== 'signIn') setPassword('');
+  }
+
+  async function run(task: () => Promise<void>) {
+    if (busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await task();
+    } catch (e) {
+      setError(friendlyError(e as Error));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const toCode = () => {
+    go('code');
     setWait(RESEND_SECONDS);
-  }
+  };
 
-  async function verify(token: string) {
-    if (!sentTo || busy) return;
-    setBusy(true);
-    setError(null);
-    const { error: e } = await supabase.auth.verifyOtp({ email: sentTo, token, type: 'email' });
-    setBusy(false);
-    if (e) setError(friendlyError(e));
-  }
+  const doSignIn = () =>
+    run(async () => {
+      if ((await signInWithPassword(email, password)) === 'needsCode') toCode();
+    });
 
-  // 信裡沒有驗證碼、連結又無法跳回 App 時，可以把連結貼進來登入
-  async function usePastedLink() {
-    if (busy) return;
-    setBusy(true);
-    setError(null);
-    try {
-      if (!(await signInWithPastedLink(pasted))) setError(t('signIn.notALink'));
-    } catch (e) {
-      setError(friendlyError(e as Error));
-    } finally {
-      setBusy(false);
-    }
-  }
+  const doSignUp = () => {
+    const problem = passwordProblem(password, confirm);
+    if (problem) return setError(problem);
+    run(async () => {
+      if ((await signUp(email, password)) === 'needsCode') toCode();
+    });
+  };
 
-  async function google() {
-    if (busy) return;
-    setBusy(true);
-    setError(null);
-    try {
+  const doConfirm = (token: string) => run(() => confirmSignUp(email, token));
+
+  const doResendSignUp = () =>
+    run(async () => {
+      await resendSignUpCode(email);
+      setWait(RESEND_SECONDS);
+    });
+
+  const doSendReset = () =>
+    run(async () => {
+      await sendResetCode(email);
+      go('reset');
+      setWait(RESEND_SECONDS);
+    });
+
+  const doResendReset = () =>
+    run(async () => {
+      await sendResetCode(email);
+      setWait(RESEND_SECONDS);
+    });
+
+  const doReset = () => {
+    const problem = passwordProblem(password, confirm);
+    if (problem) return setError(problem);
+    run(() => resetPassword(email, code, password));
+  };
+
+  const google = () =>
+    run(async () => {
       await signInWithGoogle();
-    } catch (e) {
-      setError(friendlyError(e as Error));
-    } finally {
-      setBusy(false);
-    }
-  }
+    });
 
-  function onCodeChange(value: string) {
-    const digits = value.replace(/\D/g, '').slice(0, CODE_LENGTH);
-    setCode(digits);
-    if (digits.length === CODE_LENGTH) verify(digits);
-  }
+  const validEmail = /\S+@\S+\.\S+/.test(email);
+  const onlyDigits = (v: string) => v.replace(/\D/g, '').slice(0, CODE_LENGTH);
 
-  if (sentTo) {
+  const emailField = (
+    <Field
+      label={t('signIn.email')}
+      value={email}
+      onChangeText={setEmail}
+      autoCapitalize="none"
+      autoCorrect={false}
+      keyboardType="email-address"
+      autoComplete="email"
+      textContentType="username"
+      placeholder={t('signIn.emailPlaceholder')}
+    />
+  );
+  const codeField = (onChange: (v: string) => void) => (
+    <Field
+      label={t('signIn.code')}
+      value={code}
+      onChangeText={onChange}
+      keyboardType="number-pad"
+      autoComplete="one-time-code"
+      textContentType="oneTimeCode"
+      maxLength={CODE_LENGTH}
+      placeholder={'0'.repeat(CODE_LENGTH)}
+      style={{ fontSize: 28, letterSpacing: 10, textAlign: 'center', fontVariant: ['tabular-nums'] }}
+      autoFocus
+    />
+  );
+  const newPasswordFields = (label: string) => (
+    <>
+      <Field
+        label={label}
+        value={password}
+        onChangeText={setPassword}
+        secureTextEntry
+        autoCapitalize="none"
+        autoComplete="new-password"
+        textContentType="newPassword"
+        placeholder={t('signIn.passwordPlaceholder')}
+      />
+      <Field
+        label={t('signIn.confirmPassword')}
+        value={confirm}
+        onChangeText={setConfirm}
+        secureTextEntry
+        autoCapitalize="none"
+        autoComplete="new-password"
+        textContentType="newPassword"
+      />
+    </>
+  );
+  const openMail =
+    Platform.OS === 'ios' ? (
+      <Button icon="mail" label={t('signIn.openMail')} variant="secondary" onPress={() => Linking.openURL('message://').catch(() => {})} />
+    ) : null;
+  const resendButton = (onPress: () => void) => (
+    <Button
+      icon="refresh"
+      label={wait > 0 ? t('signIn.resendIn', { n: wait }) : t('signIn.resend')}
+      variant="ghost"
+      disabled={wait > 0 || busy}
+      onPress={onPress}
+    />
+  );
+  const backButton = <Button label={t('signIn.backToSignIn')} variant="ghost" onPress={() => go('signIn')} />;
+
+  if (mode === 'code') {
     return (
       <Screen standalone>
         <Card>
           <IconTile name="mail-open" tone="success" />
-          <ThemedText type="subtitle">{t('signIn.title')}</ThemedText>
-          <ThemedText themeColor="textSecondary">{t('signIn.sentTo', { email: sentTo })}</ThemedText>
-          <Field
-            label={t('signIn.code')}
-            value={code}
-            onChangeText={onCodeChange}
-            keyboardType="number-pad"
-            autoComplete="one-time-code"
-            textContentType="oneTimeCode"
-            maxLength={CODE_LENGTH}
-            placeholder={'0'.repeat(CODE_LENGTH)}
-            style={{ fontSize: 28, letterSpacing: 10, textAlign: 'center', fontVariant: ['tabular-nums'] }}
-            autoFocus
-          />
+          <ThemedText type="subtitle">{t('signIn.signUpTitle')}</ThemedText>
+          <ThemedText themeColor="textSecondary">{t('signIn.sentTo', { email: email.trim().toLowerCase() })}</ThemedText>
+          {codeField((v) => {
+            const digits = onlyDigits(v);
+            setCode(digits);
+            if (digits.length === CODE_LENGTH) doConfirm(digits);
+          })}
           <ErrorText message={error} />
-          <Button icon="log-in-outline" label={t('signIn.verify')} onPress={() => verify(code)} busy={busy} disabled={code.length !== CODE_LENGTH} />
-          {Platform.OS === 'ios' ? (
-            <Button icon="mail" label={t('signIn.openMail')} variant="secondary" onPress={() => Linking.openURL('message://').catch(() => {})} />
-          ) : null}
+          <Button icon="checkmark" label={t('signIn.verify')} onPress={() => doConfirm(code)} busy={busy} disabled={code.length !== CODE_LENGTH} />
+          {openMail}
           <ThemedText type="small" themeColor="textSecondary">
-            {t('signIn.linkHint')}
+            {t('signIn.codeHint')}
           </ThemedText>
-          <Field
-            label={t('signIn.pasteLink')}
-            value={pasted}
-            onChangeText={setPasted}
-            autoCapitalize="none"
-            autoCorrect={false}
-            keyboardType="url"
-            placeholder="https://…"
-          />
-          <Button icon="link" label={t('signIn.useLink')} variant="secondary" onPress={usePastedLink} busy={busy} disabled={!pasted.trim()} />
-          <Button
-            icon="refresh"
-            label={wait > 0 ? t('signIn.resendIn', { n: wait }) : t('signIn.resend')}
-            variant="ghost"
-            disabled={wait > 0 || busy}
-            onPress={sendCode}
-          />
-          <Button
-            label={t('signIn.otherEmail')}
-            variant="ghost"
-            onPress={() => {
-              setSentTo(null);
-              setCode('');
-              setError(null);
-            }}
-          />
+          {resendButton(doResendSignUp)}
+          <Button label={t('signIn.forgot')} variant="ghost" onPress={() => go('forgot')} />
+          {backButton}
         </Card>
       </Screen>
     );
   }
 
-  const validEmail = /\S+@\S+\.\S+/.test(email);
+  if (mode === 'forgot' || mode === 'reset') {
+    return (
+      <Screen standalone>
+        <Card>
+          <IconTile name="key" />
+          <ThemedText type="subtitle">{t('signIn.resetTitle')}</ThemedText>
+          {mode === 'forgot' ? (
+            <>
+              <ThemedText themeColor="textSecondary">{t('signIn.resetIntro')}</ThemedText>
+              {emailField}
+              <ErrorText message={error} />
+              <Button icon="paper-plane" label={t('signIn.sendCode')} onPress={doSendReset} busy={busy} disabled={!validEmail} />
+            </>
+          ) : (
+            <>
+              <ThemedText themeColor="textSecondary">{t('signIn.sentTo', { email: email.trim().toLowerCase() })}</ThemedText>
+              {codeField((v) => setCode(onlyDigits(v)))}
+              {newPasswordFields(t('signIn.newPassword'))}
+              <ErrorText message={error} />
+              <Button
+                icon="log-in-outline"
+                label={t('signIn.resetBtn')}
+                onPress={doReset}
+                busy={busy}
+                disabled={code.length !== CODE_LENGTH || !password || !confirm}
+              />
+              {openMail}
+              {resendButton(doResendReset)}
+            </>
+          )}
+          {backButton}
+        </Card>
+      </Screen>
+    );
+  }
+
+  const signingUp = mode === 'signUp';
   return (
     <Screen standalone>
       <Card>
         <IconTile name="baseball" />
-        <ThemedText type="subtitle">{t('signIn.title')}</ThemedText>
-        <ThemedText themeColor="textSecondary">{t('signIn.intro')}</ThemedText>
-        <Field
-          label={t('signIn.email')}
-          value={email}
-          onChangeText={setEmail}
-          autoCapitalize="none"
-          autoCorrect={false}
-          keyboardType="email-address"
-          autoComplete="email"
-          textContentType="emailAddress"
-          returnKeyType="send"
-          onSubmitEditing={() => validEmail && sendCode()}
-          placeholder={t('signIn.emailPlaceholder')}
-          autoFocus
-        />
+        <ThemedText type="subtitle">{signingUp ? t('signIn.signUpTitle') : t('signIn.title')}</ThemedText>
+        <ThemedText themeColor="textSecondary">{signingUp ? t('signIn.signUpIntro') : t('signIn.intro')}</ThemedText>
+        {emailField}
+        {signingUp ? (
+          newPasswordFields(t('signIn.password'))
+        ) : (
+          <Field
+            label={t('signIn.password')}
+            value={password}
+            onChangeText={setPassword}
+            secureTextEntry
+            autoCapitalize="none"
+            autoComplete="current-password"
+            textContentType="password"
+            returnKeyType="go"
+            onSubmitEditing={() => validEmail && password && doSignIn()}
+          />
+        )}
         <ErrorText message={error} />
-        <Button icon="paper-plane" label={t('signIn.sendCode')} onPress={sendCode} busy={busy} disabled={!validEmail} />
+        {signingUp ? (
+          <Button icon="person-add" label={t('signIn.signUpBtn')} onPress={doSignUp} busy={busy} disabled={!validEmail || !password || !confirm} />
+        ) : (
+          <Button icon="log-in-outline" label={t('signIn.signInBtn')} onPress={doSignIn} busy={busy} disabled={!validEmail || !password} />
+        )}
+        <Button
+          label={signingUp ? t('signIn.haveAccount') : t('signIn.noAccount')}
+          variant="ghost"
+          onPress={() => go(signingUp ? 'signIn' : 'signUp')}
+        />
+        {signingUp ? null : <Button label={t('signIn.forgot')} variant="ghost" onPress={() => go('forgot')} />}
         <ThemedText type="small" themeColor="textSecondary" style={{ textAlign: 'center' }}>
           {t('signIn.or')}
         </ThemedText>

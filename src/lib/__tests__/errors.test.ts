@@ -29,7 +29,7 @@ test('linking errors', () => {
 });
 
 test('新登入錯誤四種語言都有', () => {
-  for (const lang of ['en', 'fr', 'de', 'zh-TW'] as const) {
+  for (const lang of ['en', 'fr', 'de', 'zh-Hant'] as const) {
     for (const k of ['badLogin', 'passwordShort', 'passwordMismatch', 'alreadyRegistered', 'samePassword']) {
       expect(lookup(lang, `errors.${k}`)).not.toBe(`errors.${k}`);
     }
