@@ -3,13 +3,14 @@ import { useState } from 'react';
 
 import { ConfirmButton } from '@/components/confirm-button';
 import { ThemedText } from '@/components/themed-text';
-import { Button, Card, EmptyState, ErrorText, Field, ListItem, Screen, Section, Segmented } from '@/components/ui';
+import { AddPanel, Button, Card, EmptyState, ErrorText, Field, ListItem, Screen, Section, Segmented } from '@/components/ui';
 import { useI18n } from '@/i18n';
 import { languageNames, type Lang } from '@/i18n/strings';
 import { useAuth } from '@/lib/auth';
 import { useClubs } from '@/lib/clubs';
-import { canManage, ROLES, roleKey, type Role } from '@/lib/roles';
+import { canCoach, canManage, ROLES, roleKey, type Role } from '@/lib/roles';
 import { supabase } from '@/lib/supabase';
+import { loadTeams, type Team } from '@/lib/teams';
 import { must, useLoad } from '@/lib/use-load';
 
 type Member = { user_id: string; role: Role; title: string | null; name: string };
@@ -22,6 +23,8 @@ export default function ClubScreen() {
   const me = session?.user.id;
   const clubId = current?.id ?? null;
   const admin = canManage(current?.role);
+  const coach = canCoach(current?.role);
+  const [teamName, setTeamName] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [open, setOpen] = useState<string | null>(null);
@@ -30,7 +33,7 @@ export default function ClubScreen() {
   const [title, setTitle] = useState<Record<string, string>>({});
 
   const { data, error: loadError, reload } = useLoad(async () => {
-    if (!clubId) return { members: [] as Member[], invites: [] as Invite[] };
+    if (!clubId) return { members: [] as Member[], invites: [] as Invite[], teams: [] as Team[] };
     const rows = await must<{ user_id: string; role: Role; title: string | null }[]>(supabase.from('club_members').select('user_id, role, title').eq('club_id', clubId));
     const profiles = await must<{ user_id: string; display_name: string }[]>(
       supabase.from('profiles').select('user_id, display_name').in('user_id', rows.map((r) => r.user_id)),
@@ -50,7 +53,7 @@ export default function ClubScreen() {
             .order('created_at', { ascending: false }),
         )
       : [];
-    return { members, invites };
+    return { members, invites, teams: await loadTeams(clubId) };
   }, [clubId, admin]);
 
   // 呼叫資料庫函式；成功後重新整理，失敗顯示錯誤
@@ -79,6 +82,33 @@ export default function ClubScreen() {
   return (
     <Screen title={current.name} subtitle={t(roleKey(current.role))} tab>
       <ErrorText message={error ?? loadError} />
+
+      <Section title={t('teams.title')}>
+        {data && !data.teams.length ? <EmptyState icon="shirt-outline" text={t('teams.none')} /> : null}
+        {data?.teams.map((tm) => (
+          <ListItem key={tm.id} title={tm.name} href={{ pathname: '/team/[id]', params: { id: tm.id } }} />
+        ))}
+        {coach ? (
+          <AddPanel label={t('teams.create')}>
+            {(close) => (
+              <>
+                <Field label={t('teams.name')} value={teamName} onChangeText={setTeamName} maxLength={60} />
+                <Button
+                  label={t('teams.create')}
+                  disabled={!teamName.trim()}
+                  busy={busy === 'team'}
+                  onPress={() =>
+                    run('team', () => supabase.rpc('create_team', { p_club_id: clubId, p_name: teamName, p_short_name: null, p_color: null }), async () => {
+                      setTeamName('');
+                      close();
+                    })
+                  }
+                />
+              </>
+            )}
+          </AddPanel>
+        ) : null}
+      </Section>
 
       {admin ? (
         <Section title={t('club.invite')}>

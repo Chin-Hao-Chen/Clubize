@@ -75,6 +75,10 @@ function AppStack() {
         <Stack.Screen name="join" options={{ title: t('join.title') }} />
         <Stack.Screen name="scan" options={{ title: t('scan.title'), presentation: 'modal' }} />
         <Stack.Screen name="invite/[code]" options={{ title: t('invite.title') }} />
+        <Stack.Screen name="team/[id]" options={{ title: '' }} />
+        <Stack.Screen name="player/[id]" options={{ title: '' }} />
+        <Stack.Screen name="game/new" options={{ title: t('games.create') }} />
+        <Stack.Screen name="game/[id]" options={{ title: '' }} />
       </Stack>
       {loading ? (
         // 讀取登入狀態或個人資料時蓋一層，不卸下頁面（卸下會讓登入流程中的轉頁失效）

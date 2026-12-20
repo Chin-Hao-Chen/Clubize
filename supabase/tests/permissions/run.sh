@@ -16,3 +16,4 @@ $P -f seed_games.sql
 TEST_DB=$DB bash checks_people.sh
 TEST_DB=$DB bash checks_games.sh
 TEST_DB=$DB bash checks.sh
+TEST_DB=$DB bash checks_scoring.sh
