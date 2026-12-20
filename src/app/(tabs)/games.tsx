@@ -48,7 +48,7 @@ export default function GamesScreen() {
   return (
     <Screen title={t('tabs.games')} tab>
       <ErrorText message={error} />
-      {coach && data?.hasTeams ? <Button icon="add" label={t('games.create')} onPress={() => router.push('/game/new')} /> : null}
+      {coach && data?.hasTeams ? <Button icon="add" label={t('games.create')} onPress={() => router.push({ pathname: '/event/edit', params: { kind: 'game' } })} /> : null}
       {data && !data.hasTeams ? <EmptyState icon="shirt-outline" text={t('games.needTeam')} /> : null}
       {data?.hasTeams && !data.games.length ? <EmptyState icon="baseball-outline" text={t('games.none')} /> : null}
       {groups.map(({ s, list }) =>
@@ -58,7 +58,7 @@ export default function GamesScreen() {
               <ListItem
                 key={g.id}
                 title={t('games.vs', { away: g.away?.name ?? '?', home: g.home?.name ?? '?' })}
-                subtitle={formatDateTime(g.starts_at, locale)}
+                subtitle={[g.kind === 'official' ? t('games.official') : null, g.competition, formatDateTime(g.starts_at, locale)].filter(Boolean).join(' · ')}
                 href={{ pathname: '/game/[id]', params: { id: g.id } }}
                 trailing={s === 'live' ? <Pill label={t('games.live')} tone="accent" dot /> : score(g) ? <Pill label={score(g)!} /> : undefined}
               />

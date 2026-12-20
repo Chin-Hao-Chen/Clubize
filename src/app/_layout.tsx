@@ -81,7 +81,6 @@ function AppStack() {
         <Stack.Screen name="invite/[code]" options={{ title: t('invite.title') }} />
         <Stack.Screen name="team/[id]" options={{ title: '' }} />
         <Stack.Screen name="player/[id]" options={{ title: '' }} />
-        <Stack.Screen name="game/new" options={{ title: t('games.create') }} />
         <Stack.Screen name="game/[id]" options={{ title: '' }} />
         <Stack.Screen name="event/[id]" options={{ title: '' }} />
         <Stack.Screen name="event/edit" options={{ title: '' }} />

@@ -63,7 +63,7 @@ export default function GameScreen() {
         <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
           <Pill label={t(`gameStatus.${status}`)} tone={status === 'live' ? 'accent' : 'neutral'} dot={status === 'live'} />
           <ThemedText type="small" themeColor="textSecondary">
-            {t('games.friendly')} · {formatDateTime(ctx.game.starts_at, locale)}
+            {[ctx.game.kind === 'official' ? t('games.official') : t('games.friendly'), ctx.game.competition, formatDateTime(ctx.game.starts_at, locale)].filter(Boolean).join(' · ')}
           </ThemedText>
         </View>
       ) : null}

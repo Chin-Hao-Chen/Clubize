@@ -51,6 +51,8 @@ t s3 ok "select $(NEWG home friendly null); select update_event($(EV),'game','Re
 t s3 cancelled "select $(NEWG home friendly null); select set_event_cancelled($(EV),true); select status from games where id=$(GAME)"
 t s3 scheduled "select $(NEWG home friendly null); select set_event_cancelled($(EV),true); select set_event_cancelled($(EV),false); select status from games where id=$(GAME)"
 t s3 live "select $(NEWG home friendly null); select start_record($(GAME),'$T3'); select set_event_cancelled($(EV),true); select status from games where id=$(GAME)"
+# 取消後還沒記分的比賽仍可修改對手與主客
+t s3 "$TG|$T3" "select $(NEWG home friendly null); select set_event_cancelled($(EV),true); select save_game_event($(EV),'$C3','$T3','$TG','away','friendly',null,'',$NOW,null,null,null); select home_team_id||'|'||away_team_id from games where id=$(GAME)"
 # 取消後同一天再建：建一場新的，不會連到已取消的那場
 t s3 2 "select $(NEWG home friendly null); select set_event_cancelled($(EV),true); select $(NEWG home friendly null); select count(distinct game_id) from events where title='vs TG'"
 

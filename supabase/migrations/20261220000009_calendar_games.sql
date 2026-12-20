@@ -129,7 +129,7 @@ begin
     update public.events set game_id = private.find_or_create_game(v_home, v_away, p_starts_at, p_kind, null, null)
       where id = v_id returning game_id into g.id;
     update public.games set competition = coalesce(v_comp, competition) where id = g.id and status = 'scheduled';
-  elsif g.status = 'scheduled' then
+  elsif g.status in ('scheduled', 'cancelled') and not exists (select 1 from public.game_records where game_id = g.id) then
     update public.games
       set home_team_id = v_home, away_team_id = v_away, kind = p_kind, competition = v_comp, starts_at = p_starts_at
       where id = g.id;
