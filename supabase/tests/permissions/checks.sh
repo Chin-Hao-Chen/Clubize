@@ -4,7 +4,7 @@ source "$(dirname "$0")/lib.sh"
 # 讀取範圍
 t x  2 "select count(*) from clubs where id in ('$C1','$C2')"   # 俱樂部名稱所有登入者都看得到
 t p1 0 "select count(*) from club_members where club_id='$C2'"
-t p1 2 "select count(*) from club_members"
+t p1 1 "select count(*) from club_members"
 t x  0 "select count(*) from club_members"
 t p1 2 "select count(*) from profiles"          # 自己＋同俱樂部的 a1
 t x  1 "select count(*) from profiles"          # 只有自己

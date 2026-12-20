@@ -57,7 +57,7 @@ t s3 fail "insert into announcements (club_id, author_id, title, body) values ('
 
 # 已讀時間：只更新自己那一列
 t g3 t "select mark_announcements_seen('$C3'); select announcements_seen_at is not null from club_members where club_id='$C3' and user_id='$G3'"
-t g3 f "select mark_announcements_seen('$C3'); select announcements_seen_at is not null from club_members where club_id='$C3' and user_id='$S3'"
+t g3 f "select mark_announcements_seen('$C3'); $(as s3); select announcements_seen_at is not null from club_members where club_id='$C3' and user_id='$S3'"
 
 # 公告圖片：路徑必須是自己俱樂部的；教練可上傳，成員可讀，外人不行
 t s3 "$C3/a.jpg" "select save_announcement(null,'$C3','Hi','B',false,array[]::uuid[],'$C3/a.jpg'); select image_path from announcements"

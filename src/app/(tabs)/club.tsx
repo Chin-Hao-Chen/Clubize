@@ -34,6 +34,8 @@ export default function ClubScreen() {
 
   const { data, error: loadError, reload } = useLoad(async () => {
     if (!clubId) return { members: [] as Member[], teams: [] as Team[] };
+    // 成員名單只給管理員與教練（資料庫也只讓他們讀得到）
+    if (!coach) return { members: [] as Member[], teams: await loadTeams(clubId) };
     const rows = await must<{ user_id: string; role: Role; title: string | null }[]>(supabase.from('club_members').select('user_id, role, title').eq('club_id', clubId));
     const profiles = await must<{ user_id: string; display_name: string }[]>(
       supabase.from('profiles').select('user_id, display_name').in('user_id', rows.map((r) => r.user_id)),
@@ -44,7 +46,7 @@ export default function ClubScreen() {
       .map((r) => ({ ...r, name: names.get(r.user_id) ?? '—', rel: memberRelations(r.user_id, players, guardians) }))
       .sort((a, b) => ROLES.indexOf(a.role) - ROLES.indexOf(b.role) || a.name.localeCompare(b.name));
     return { members, teams: await loadTeams(clubId) };
-  }, [clubId]);
+  }, [clubId, coach]);
 
   // 呼叫資料庫函式；成功後重新整理，失敗顯示錯誤
   async function run(key: string, fn: () => PromiseLike<{ error: { message: string } | null }>, after?: () => Promise<void>) {
@@ -101,58 +103,60 @@ export default function ClubScreen() {
         ) : null}
       </Section>
 
-      <Section title={data ? t('club.memberCount', { n: data.members.length }) : t('club.members')}>
-        {data?.members.map((m) => (
-          <Card key={m.user_id}>
-            <ListItem
-              title={m.user_id === me ? `${m.name} (${t('club.you')})` : m.name}
-              subtitle={memberSubtitle(t, t(roleKey(m.role)), m.role === 'staff' ? m.title : null, m.rel)}
-              onPress={admin ? () => setOpen(open === m.user_id ? null : m.user_id) : undefined}
-            />
-            {admin && open === m.user_id ? (
-              <>
-                <ThemedText type="small" themeColor="textSecondary">
-                  {t('club.changeRole')}
-                </ThemedText>
-                <Segmented
-                  options={ROLES.map((r) => ({ value: r, label: t(roleKey(r)) }))}
-                  value={m.role}
-                  onChange={(r) =>
-                    run('role', () => supabase.rpc('set_member_role', { p_club_id: clubId, p_user_id: m.user_id, p_role: r }), refresh)
-                  }
-                />
-                {m.role === 'staff' ? (
-                  <>
-                    <Field
-                      label={t('club.staffTitle')}
-                      placeholder={t('club.staffTitlePlaceholder')}
-                      maxLength={40}
-                      value={title[m.user_id] ?? m.title ?? ''}
-                      onChangeText={(v) => setTitle({ ...title, [m.user_id]: v })}
-                    />
-                    <Button
-                      label={t('common.save')}
-                      busy={busy === `title-${m.user_id}`}
-                      onPress={() =>
-                        run(`title-${m.user_id}`, () =>
-                          supabase.rpc('set_member_title', { p_club_id: clubId, p_user_id: m.user_id, p_title: (title[m.user_id] ?? m.title ?? '').trim() }),
-                        )
-                      }
-                    />
-                  </>
-                ) : null}
-                {m.user_id !== me ? (
-                  <ConfirmButton
-                    label={t('club.remove')}
-                    busy={busy === `rm-${m.user_id}`}
-                    onConfirm={() => run(`rm-${m.user_id}`, () => supabase.rpc('remove_member', { p_club_id: clubId, p_user_id: m.user_id }))}
+      {coach ? (
+        <Section title={data ? t('club.memberCount', { n: data.members.length }) : t('club.members')}>
+          {data?.members.map((m) => (
+            <Card key={m.user_id}>
+              <ListItem
+                title={m.user_id === me ? `${m.name} (${t('club.you')})` : m.name}
+                subtitle={memberSubtitle(t, t(roleKey(m.role)), m.role === 'staff' ? m.title : null, m.rel)}
+                onPress={admin ? () => setOpen(open === m.user_id ? null : m.user_id) : undefined}
+              />
+              {admin && open === m.user_id ? (
+                <>
+                  <ThemedText type="small" themeColor="textSecondary">
+                    {t('club.changeRole')}
+                  </ThemedText>
+                  <Segmented
+                    options={ROLES.map((r) => ({ value: r, label: t(roleKey(r)) }))}
+                    value={m.role}
+                    onChange={(r) =>
+                      run('role', () => supabase.rpc('set_member_role', { p_club_id: clubId, p_user_id: m.user_id, p_role: r }), refresh)
+                    }
                   />
-                ) : null}
-              </>
-            ) : null}
-          </Card>
-        )) ?? <EmptyState icon="people-outline" text={t('common.loading')} />}
-      </Section>
+                  {m.role === 'staff' ? (
+                    <>
+                      <Field
+                        label={t('club.staffTitle')}
+                        placeholder={t('club.staffTitlePlaceholder')}
+                        maxLength={40}
+                        value={title[m.user_id] ?? m.title ?? ''}
+                        onChangeText={(v) => setTitle({ ...title, [m.user_id]: v })}
+                      />
+                      <Button
+                        label={t('common.save')}
+                        busy={busy === `title-${m.user_id}`}
+                        onPress={() =>
+                          run(`title-${m.user_id}`, () =>
+                            supabase.rpc('set_member_title', { p_club_id: clubId, p_user_id: m.user_id, p_title: (title[m.user_id] ?? m.title ?? '').trim() }),
+                          )
+                        }
+                      />
+                    </>
+                  ) : null}
+                  {m.user_id !== me ? (
+                    <ConfirmButton
+                      label={t('club.remove')}
+                      busy={busy === `rm-${m.user_id}`}
+                      onConfirm={() => run(`rm-${m.user_id}`, () => supabase.rpc('remove_member', { p_club_id: clubId, p_user_id: m.user_id }))}
+                    />
+                  ) : null}
+                </>
+              ) : null}
+            </Card>
+          )) ?? <EmptyState icon="people-outline" text={t('common.loading')} />}
+        </Section>
+      ) : null}
 
       {clubs.length > 1 ? (
         <Section title={t('club.switchClub')}>
