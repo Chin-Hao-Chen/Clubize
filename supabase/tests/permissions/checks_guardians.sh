@@ -61,4 +61,13 @@ t s3 2 "select link_player_user('$PM','$A3'); select count(*) from club_member_l
 t x  0 "select count(*) from club_member_links('$C3')"
 t a2 0 "select count(*) from club_member_links('$C3')"
 
+# 成員名單只給管理員與教練；家長、球員只看得到自己那一筆
+t g3 1 "select count(*) from club_members where club_id='$C3'"
+t g3 "$G3" "select user_id from club_members where club_id='$C3'"
+t s3 3 "select count(*) from club_members where club_id='$C3'"
+t a3 3 "select count(*) from club_members where club_id='$C3'"
+t s3 2 "select add_guardian('$PM','$G3'); $(as g3); select count(*) from club_member_links('$C3')"
+t s3 0 "select link_player_user('$PM','$A3'); $(as g3); select count(*) from club_member_links('$C3') where user_id <> auth.uid()"
+t s3 1 "select link_player_user('$PM','$A3'); select count(*) from club_member_links('$C3') where kind='self'"
+
 echo "guardians: pass=$pass fail=$fail"; [[ $fail == 0 ]]
