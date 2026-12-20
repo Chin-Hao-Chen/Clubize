@@ -72,6 +72,7 @@ function AppStack() {
         <Stack.Screen name="profile-name" options={{ headerShown: false, gestureEnabled: false }} />
         <Stack.Screen name="welcome" options={{ headerShown: false, gestureEnabled: false }} />
         <Stack.Screen name="create-club" options={{ title: t('createClub.title') }} />
+        <Stack.Screen name="club-manage" options={{ title: t('club.manage') }} />
         <Stack.Screen name="join" options={{ title: t('join.title') }} />
         <Stack.Screen name="scan" options={{ title: t('scan.title'), presentation: 'modal' }} />
         <Stack.Screen name="invite/[code]" options={{ title: t('invite.title') }} />
