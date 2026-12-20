@@ -1,7 +1,9 @@
 import type { Lang } from '@/i18n/pick-language';
+import { scoringDe, scoringEn, scoringFr, scoringZhHant } from '@/i18n/scoring-strings';
 
 // 介面文字：英文為基準，法文、德文必須有完全相同的 key（型別會檢查）
 export const en = {
+  ...scoringEn,
   common: {
     appName: 'Clubize',
     save: 'Save',
@@ -140,6 +142,7 @@ type Strings = typeof en;
 type DeepStrings<T> = { [K in keyof T]: T[K] extends string ? string : DeepStrings<T[K]> };
 
 export const fr: DeepStrings<Strings> = {
+  ...scoringFr,
   common: {
     appName: 'Clubize',
     save: 'Enregistrer',
@@ -275,6 +278,7 @@ export const fr: DeepStrings<Strings> = {
 };
 
 export const de: DeepStrings<Strings> = {
+  ...scoringDe,
   common: {
     appName: 'Clubize',
     save: 'Speichern',
@@ -410,6 +414,7 @@ export const de: DeepStrings<Strings> = {
 };
 
 export const zhHant: DeepStrings<Strings> = {
+  ...scoringZhHant,
   common: {
     appName: 'Clubize',
     save: '儲存',
