@@ -5,6 +5,7 @@ import { Modal, Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { Button, Card, Pill } from '@/components/ui';
+import { Radius } from '@/constants/theme';
 import { useI18n } from '@/i18n';
 import { isUnread, type Announcement } from '@/lib/announcements';
 
@@ -32,7 +33,7 @@ export function AnnouncementCard({
   return (
     <Card>
       {imageUrl ? (
-        <Pressable accessibilityRole="imagebutton" onPress={() => setZoom(true)}>
+        <Pressable accessibilityRole="imagebutton" onPress={() => setZoom(true)} style={styles.coverBox}>
           <Image source={{ uri: imageUrl }} style={styles.cover} contentFit="cover" transition={150} />
         </Pressable>
       ) : null}
@@ -68,7 +69,8 @@ export function AnnouncementCard({
 }
 
 const styles = StyleSheet.create({
-  // 封面圖貼齊卡片上緣與兩側（卡片內距 16）
-  cover: { width: undefined, aspectRatio: 16 / 9, marginTop: -16, marginHorizontal: -16, borderTopLeftRadius: 13, borderTopRightRadius: 13 },
+  // 封面圖放在卡片內距裡、寬度填滿、圓角裁切，不會超出卡片邊框
+  coverBox: { width: '100%', borderRadius: Radius.md, overflow: 'hidden' },
+  cover: { width: '100%', aspectRatio: 16 / 9 },
   zoom: { flex: 1, backgroundColor: 'rgba(0,0,0,0.92)' },
 });
