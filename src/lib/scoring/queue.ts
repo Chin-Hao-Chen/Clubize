@@ -20,3 +20,13 @@ export function dropPendingInsert(ops: Op[], seq: number, firstInFlight: boolean
   if (i >= 0 && !(i === 0 && firstInFlight)) return ops.filter((_, k) => k !== i);
   return [...ops, { op: 'del', seq }];
 }
+
+// 伺服器回傳的 jsonb 鍵順序和送出時不同，比對內容時要先把鍵排好
+const canonical = (v: unknown): unknown =>
+  Array.isArray(v)
+    ? v.map(canonical)
+    : v && typeof v === 'object'
+      ? Object.fromEntries(Object.keys(v as object).sort().map((k) => [k, canonical((v as Record<string, unknown>)[k])]))
+      : v;
+
+export const sameEvent = (a: unknown, b: unknown) => JSON.stringify(canonical(a)) === JSON.stringify(canonical(b));

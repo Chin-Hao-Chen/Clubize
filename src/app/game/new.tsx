@@ -28,8 +28,8 @@ export default function NewGameScreen() {
   }, [clubId]);
 
   const our = ours ?? data?.teams[0]?.id ?? null;
+  // 隊內對戰目前不計入數據（資料庫不讓同一俱樂部的比賽成為正式記錄），所以只列外部對手
   const opponents = [
-    ...(data?.teams ?? []).filter((x) => x.id !== our).map((x) => ({ value: x.id, label: x.name })),
     ...(data?.guests ?? []).map((x) => ({ value: x.id, label: x.name })),
     { value: NEW, label: t('games.newOpponent') },
   ];

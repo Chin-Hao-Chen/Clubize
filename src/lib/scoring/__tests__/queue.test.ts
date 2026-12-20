@@ -26,3 +26,11 @@ test('上一步：已送出的事件排一筆 del', () => {
 test('上一步：第一筆正在上傳時改排 del', () => {
   expect(dropPendingInsert([ins(3)], 3, true)).toEqual([ins(3), { op: 'del', seq: 3 }]);
 });
+
+test('比對事件內容時不受 jsonb 鍵順序影響', () => {
+  const { sameEvent } = jest.requireActual('@/lib/scoring/queue') as typeof import('@/lib/scoring/queue');
+  expect(sameEvent({ k: 'ball', t: 'pitch' }, { t: 'pitch', k: 'ball' })).toBe(true);
+  expect(sameEvent({ t: 'play', k: 'h1', batter: 1, runners: [{ base: 1, dest: 2 }] }, { runners: [{ dest: 2, base: 1 }], batter: 1, k: 'h1', t: 'play' })).toBe(true);
+  expect(sameEvent({ t: 'pitch', k: 'ball' }, { t: 'pitch', k: 'strike' })).toBe(false);
+  expect(sameEvent(null, { t: 'pitch', k: 'ball' })).toBe(false);
+});

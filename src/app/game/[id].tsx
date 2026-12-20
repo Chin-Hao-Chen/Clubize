@@ -1,5 +1,5 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 
 import { ConfirmButton } from '@/components/confirm-button';
@@ -46,6 +46,13 @@ export default function GameScreen() {
 
   const isScorer = !!rec && rec.status === 'live' && rec.scorer_user_id === me;
   const scoring = isScorer && !!ctx?.lineups;
+  // 剛剛還在記分、現在記分權被別人接手：告訴原記錄員
+  const wasScorer = useRef(false);
+  const [takenOver, setTakenOver] = useState(false);
+  useEffect(() => {
+    if (isScorer) wasScorer.current = true;
+    else if (wasScorer.current && rec?.status === 'live') setTakenOver(true);
+  }, [isScorer, rec?.status]);
   const status = rec?.status === 'final' ? 'final' : (ctx?.game.status ?? 'scheduled');
 
   return (
@@ -59,6 +66,12 @@ export default function GameScreen() {
             {t('games.friendly')} · {formatDateTime(ctx.game.starts_at, locale)}
           </ThemedText>
         </View>
+      ) : null}
+
+      {takenOver && !isScorer ? (
+        <Card>
+          <ThemedText type="smallBold">{t('games.takenOver')}</ThemedText>
+        </Card>
       ) : null}
 
       {/* 還沒開始記分 */}

@@ -28,18 +28,19 @@ begin
 end;
 $$;
 
--- 上一步：刪掉序號 >= p_from_seq 的事件，回傳剩下的最大序號
+-- 上一步：只能刪掉目前最後一筆事件（避免舊的佇列刪到別人記的事件），回傳剩下的最大序號
 create or replace function public.undo_events(p_record_id uuid, p_from_seq int) returns int
 language plpgsql security definer set search_path = '' as $$
 declare
   r public.game_records;
 begin
-  select * into r from public.game_records where id = p_record_id;
+  select * into r from public.game_records where id = p_record_id for update;
   if r.id is null or not private.can_edit_record(p_record_id) then raise exception 'not coach'; end if;
   if r.scorer_user_id is distinct from auth.uid() then raise exception 'not scorer'; end if;
   if r.status <> 'live' then raise exception 'record final'; end if;
   if p_from_seq is null or p_from_seq < 1 then raise exception 'invalid seq'; end if;
-  delete from public.game_events where record_id = p_record_id and seq >= p_from_seq;
+  if p_from_seq <> (select max(seq) from public.game_events where record_id = p_record_id) then raise exception 'not last event'; end if;
+  delete from public.game_events where record_id = p_record_id and seq = p_from_seq;
   return (select coalesce(max(seq), 0) from public.game_events where record_id = p_record_id);
 end;
 $$;
@@ -74,3 +75,9 @@ begin
   if not found then raise exception 'not on roster'; end if;
 end;
 $$;
+
+-- 只開放給登入的使用者
+revoke all on function public.set_record_setup(uuid, jsonb, jsonb), public.undo_events(uuid, int),
+  public.update_roster_entry(uuid, uuid, int, text), public.end_roster_entry(uuid, uuid) from public, anon;
+grant execute on function public.set_record_setup(uuid, jsonb, jsonb), public.undo_events(uuid, int),
+  public.update_roster_entry(uuid, uuid, int, text), public.end_roster_entry(uuid, uuid) to authenticated;
