@@ -33,6 +33,7 @@ export function useRecovering(): boolean {
       return () => recoveryListeners.delete(l);
     },
     () => recovering,
+    () => false,
   );
 }
 
@@ -105,5 +106,6 @@ export function useAuthLinkStatus(): AuthLinkStatus {
       return () => listeners.delete(l);
     },
     () => status,
+    () => 'idle' as AuthLinkStatus,
   );
 }
