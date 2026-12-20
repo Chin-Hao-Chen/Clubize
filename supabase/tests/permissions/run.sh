@@ -17,3 +17,4 @@ TEST_DB=$DB bash checks_people.sh
 TEST_DB=$DB bash checks_games.sh
 TEST_DB=$DB bash checks.sh
 TEST_DB=$DB bash checks_scoring.sh
+TEST_DB=$DB bash checks_calendar.sh

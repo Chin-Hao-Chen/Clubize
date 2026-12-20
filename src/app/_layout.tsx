@@ -79,6 +79,10 @@ function AppStack() {
         <Stack.Screen name="player/[id]" options={{ title: '' }} />
         <Stack.Screen name="game/new" options={{ title: t('games.create') }} />
         <Stack.Screen name="game/[id]" options={{ title: '' }} />
+        <Stack.Screen name="event/[id]" options={{ title: '' }} />
+        <Stack.Screen name="event/edit" options={{ title: '' }} />
+        <Stack.Screen name="announcements" options={{ title: t('announce.title') }} />
+        <Stack.Screen name="announcement/edit" options={{ title: '' }} />
       </Stack>
       {loading ? (
         // 讀取登入狀態或個人資料時蓋一層，不卸下頁面（卸下會讓登入流程中的轉頁失效）
