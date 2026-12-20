@@ -18,6 +18,22 @@ export type EventRow = {
   roll_taken_at: string | null;
   venue: { id: string; name: string } | null;
   event_teams: { team_id: string; teams: { name: string } | null }[];
+  game_id: string | null;
+  game: EventGame | null;
+};
+
+// 比賽活動連結的記分用比賽
+export type EventGame = {
+  id: string;
+  status: 'scheduled' | 'live' | 'final' | 'cancelled';
+  kind: 'official' | 'friendly';
+  competition: string | null;
+  home_team_id: string;
+  away_team_id: string;
+  home_score: number | null;
+  away_score: number | null;
+  home: { name: string } | null;
+  away: { name: string } | null;
 };
 
 export type AttendanceRow = {
@@ -32,7 +48,7 @@ export type AttendanceRow = {
 export type MyPlayer = { id: string; name: string; teamIds: string[]; self: boolean };
 
 export const EVENT_SELECT =
-  'id, club_id, kind, title, starts_at, ends_at, cancelled_at, notes, series_id, roll_taken_at, venue:venues(id, name), event_teams(team_id, teams(name))';
+  'id, club_id, kind, title, starts_at, ends_at, cancelled_at, notes, series_id, roll_taken_at, venue:venues(id, name), event_teams(team_id, teams(name)), game_id, game:games(id, status, kind, competition, home_team_id, away_team_id, home_score, away_score, home:teams!games_home_team_id_fkey(name), away:teams!games_away_team_id_fkey(name))';
 
 export const KIND_ICON = { practice: 'fitness-outline', game: 'baseball-outline', other: 'calendar-outline' } as const;
 
@@ -92,4 +108,14 @@ export async function rpc(name: string, args: Record<string, unknown>) {
   const { data, error } = await supabase.rpc(name, args);
   if (error) throw new Error(error.message);
   return data as unknown;
+}
+
+// 從比賽找出我方球隊、對手和主客場（ourTeamIds＝這個俱樂部的球隊）
+export function gameSide(
+  g: Pick<EventGame, 'home_team_id' | 'away_team_id'>,
+  ourTeamIds: string[],
+): { teamId: string; opponentId: string; weAre: 'home' | 'away' } | null {
+  if (ourTeamIds.includes(g.home_team_id)) return { teamId: g.home_team_id, opponentId: g.away_team_id, weAre: 'home' };
+  if (ourTeamIds.includes(g.away_team_id)) return { teamId: g.away_team_id, opponentId: g.home_team_id, weAre: 'away' };
+  return null;
 }

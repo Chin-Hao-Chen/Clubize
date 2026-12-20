@@ -35,7 +35,9 @@ t o1 1 "with u as (update leagues set name='L' where id='$L1' returning 1) selec
 t a3 0 "with u as (update leagues set name='L' where id='$L1' returning 1) select count(*) from u"
 # 比賽：同一天同兩隊視為同一場；官方賽一定要有賽季
 t s3 $GM "select find_or_create_game('$T2','$T3','2026-12-01 18:00+01','official','$S1',null)"
-t s3 fail "select find_or_create_game('$T3','$T2','2026-12-05 14:00+01','official',null,null)"
+# 沒有賽季的正式賽＝俱樂部自行登記（不檢查報名）；指定了聯盟卻沒有賽季則不行
+t s3 ok "select find_or_create_game('$T3','$T2','2026-12-05 14:00+01','official',null,null)"
+t s3 fail "select find_or_create_game('$T3','$T2','2026-12-05 14:00+01','official',null,'$L1')"
 t a2 ok "select find_or_create_game('$T2','$T3','2026-12-06 14:00+01','friendly',null,null)"
 t x  fail "select find_or_create_game('$T2','$T3','2026-12-06 14:00+01','friendly',null,null)"
 t g3 fail "select find_or_create_game('$T3','$T2','2026-12-06 14:00+01','friendly',null,null)"

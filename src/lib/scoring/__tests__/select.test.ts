@@ -1,4 +1,6 @@
 jest.mock('@/lib/supabase', () => ({ supabase: {} }));
+// eslint-disable-next-line @typescript-eslint/no-require-imports -- 官方的 jest 替身
+jest.mock('@react-native-async-storage/async-storage', () => require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
 // eslint-disable-next-line import/first -- 要在 jest.mock 之後載入
 import { GAME_LIST_SELECT } from '@/lib/scoring/data';
 

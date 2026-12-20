@@ -97,6 +97,20 @@ export default function EventScreen() {
         {e.notes ? <ThemedText>{e.notes}</ThemedText> : null}
       </Card>
 
+      {e.game ? (
+        <Card>
+          <Row>
+            <Pill label={e.game.kind === 'official' ? t('games.official') : t('games.friendly')} tone={e.game.kind === 'official' ? 'brand' : 'neutral'} />
+            {e.game.competition ? <ThemedText type="small" themeColor="textSecondary">{e.game.competition}</ThemedText> : null}
+          </Row>
+          <ThemedText type="smallBold">
+            {t('games.vs', { away: e.game.away?.name ?? '?', home: e.game.home?.name ?? '?' })}
+            {e.game.home_score !== null && e.game.away_score !== null ? `  ${e.game.away_score}–${e.game.home_score}` : ''}
+          </ThemedText>
+          <Button compact icon="baseball-outline" label={t('games.openGame')} onPress={() => router.push({ pathname: '/game/[id]', params: { id: e.game!.id } })} />
+        </Card>
+      ) : null}
+
       {data.mine.length && !e.cancelled_at ? (
         <Section title={t('event.myReply')}>
           {data.mine.map((p) => (
