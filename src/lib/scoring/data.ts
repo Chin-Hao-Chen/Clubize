@@ -71,6 +71,9 @@ export type GameContext = {
 export const GAME_SELECT =
   "id, status, kind, starts_at, home_team_id, away_team_id, home_score, away_score, home:teams!games_home_team_id_fkey(name, club_id), away:teams!games_away_team_id_fkey(name, club_id)";
 
+// 比賽列表：附上每份記錄的狀態與比分。games 和 game_records 之間有兩條關聯，要指定用 game_id 這條
+export const GAME_LIST_SELECT = `${GAME_SELECT}, records:game_records!game_records_game_id_fkey(status, home_score, away_score)`;
+
 // 俱樂部比賽採用草野球規則：打序人數彈性，只有投手一定要排；換下的人不能再上場
 export const clubRules = (innings: number): GameRules => ({
   innings,
