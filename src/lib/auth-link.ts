@@ -1,7 +1,7 @@
 import * as Linking from 'expo-linking';
 import { useEffect, useSyncExternalStore } from 'react';
 
-import { parseAuthLink, type AuthLink } from '@/lib/auth-link-parse';
+import { isRecoveryLink, parseAuthLink, type AuthLink } from '@/lib/auth-link-parse';
 import { supabase } from '@/lib/supabase';
 
 // 登入信裡的連結會導回這個網址；它必須列在 Supabase「URL Configuration > Redirect URLs」中
@@ -12,6 +12,42 @@ export type AuthLinkStatus = 'idle' | 'working' | 'failed';
 let status: AuthLinkStatus = 'idle';
 const listeners = new Set<() => void>();
 const handled = new Set<string>();
+
+// 用重設密碼連結登入後為 true，直到設定好新密碼；路由守門員據此帶到 /set-password
+let recovering = false;
+const recoveryListeners = new Set<() => void>();
+
+function setRecovering(next: boolean) {
+  recovering = next;
+  recoveryListeners.forEach((l) => l());
+}
+
+export function finishRecovery() {
+  setRecovering(false);
+}
+
+export function useRecovering(): boolean {
+  return useSyncExternalStore(
+    (l) => {
+      recoveryListeners.add(l);
+      return () => recoveryListeners.delete(l);
+    },
+    () => recovering,
+    () => false,
+  );
+}
+
+// 先標記再登入：登入狀態一成立，守門員就會轉頁
+async function applyUrl(url: string, link: AuthLink): Promise<void> {
+  const recovery = isRecoveryLink(url);
+  if (recovery) setRecovering(true);
+  try {
+    await applyAuthLink(link);
+  } catch (e) {
+    if (recovery) setRecovering(false);
+    throw e;
+  }
+}
 
 function setStatus(next: AuthLinkStatus) {
   status = next;
@@ -25,7 +61,7 @@ export async function createSessionFromUrl(url: string): Promise<void> {
   handled.add(url);
   setStatus('working');
   try {
-    await applyAuthLink(link);
+    await applyUrl(url, link);
     setStatus('idle');
   } catch {
     setStatus('failed');
@@ -47,7 +83,7 @@ async function applyAuthLink(link: AuthLink): Promise<void> {
 export async function signInWithPastedLink(text: string): Promise<boolean> {
   const link = parseAuthLink(text);
   if (!link) return false;
-  await applyAuthLink(link);
+  await applyUrl(text, link);
   return true;
 }
 
@@ -70,5 +106,6 @@ export function useAuthLinkStatus(): AuthLinkStatus {
       return () => listeners.delete(l);
     },
     () => status,
+    () => 'idle' as AuthLinkStatus,
   );
 }

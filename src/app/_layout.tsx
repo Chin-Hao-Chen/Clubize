@@ -7,6 +7,7 @@ import { Colors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { I18nProvider, useI18n } from '@/i18n';
 import { AuthProvider, useAuth } from '@/lib/auth';
+import { useRecovering } from '@/lib/auth-link';
 import { ClubProvider, useClubs } from '@/lib/clubs';
 import { rememberReturnTo, takeReturnTo } from '@/lib/return-to';
 import { decideRoute } from '@/lib/route-guard';
@@ -30,6 +31,7 @@ function AppStack() {
   const colors = Colors[scheme === 'dark' ? 'dark' : 'light'];
   const { t } = useI18n();
   const { session, ready, profile } = useAuth();
+  const recovering = useRecovering();
   const clubs = useClubs();
   const pathname = usePathname();
   const params = useGlobalSearchParams();
@@ -43,7 +45,7 @@ function AppStack() {
   // 依登入狀態、個人名稱、是否已有俱樂部，把人帶到該去的頁面。所有登入後的轉頁都在這裡做。
   useEffect(() => {
     if (loading) return;
-    const d = decideRoute({ signedIn: !!session, hasProfile: !!profile, hasClubs: clubs.clubs.length > 0, pathname });
+    const d = decideRoute({ signedIn: !!session, hasProfile: !!profile, hasClubs: clubs.clubs.length > 0, pathname, recovering });
     if (d.kind === 'signIn') {
       const query = new URLSearchParams(
         Object.entries(params).flatMap(([k, v]) => (typeof v === 'string' ? [[k, v]] : [])),
@@ -54,7 +56,7 @@ function AppStack() {
     } else if (d.kind === 'returnTo') {
       takeReturnTo().then((path) => router.replace(path as never));
     }
-  }, [loading, session, profile, clubs.clubs.length, pathname, params]);
+  }, [loading, session, profile, clubs.clubs.length, pathname, params, recovering]);
 
   return (
     <ThemeProvider value={scheme === 'dark' ? DarkTheme : DefaultTheme}>
@@ -69,6 +71,7 @@ function AppStack() {
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="sign-in" options={{ headerShown: false }} />
         <Stack.Screen name="auth-callback" options={{ headerShown: false }} />
+        <Stack.Screen name="set-password" options={{ headerShown: false, gestureEnabled: false }} />
         <Stack.Screen name="profile-name" options={{ headerShown: false, gestureEnabled: false }} />
         <Stack.Screen name="welcome" options={{ headerShown: false, gestureEnabled: false }} />
         <Stack.Screen name="create-club" options={{ title: t('createClub.title') }} />
