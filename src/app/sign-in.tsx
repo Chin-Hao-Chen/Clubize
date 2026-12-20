@@ -89,7 +89,7 @@ export default function SignInScreen() {
 
   if (sentTo) {
     return (
-      <Screen>
+      <Screen standalone>
         <Card>
           <IconTile name="mail-open" tone="success" />
           <ThemedText type="subtitle">{t('signIn.title')}</ThemedText>
@@ -147,7 +147,7 @@ export default function SignInScreen() {
 
   const validEmail = /\S+@\S+\.\S+/.test(email);
   return (
-    <Screen>
+    <Screen standalone>
       <Card>
         <IconTile name="baseball" />
         <ThemedText type="subtitle">{t('signIn.title')}</ThemedText>

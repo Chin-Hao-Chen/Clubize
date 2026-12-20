@@ -25,7 +25,7 @@ export default function AuthCallbackScreen() {
   const failed = status === 'failed' || (timedOut && status !== 'working');
 
   return (
-    <Screen>
+    <Screen standalone>
       <Card style={{ alignItems: 'center' }}>
         {failed ? (
           <>

@@ -27,7 +27,7 @@ export default function ProfileNameScreen() {
   }
 
   return (
-    <Screen>
+    <Screen standalone>
       <Card>
         <IconTile name="person" />
         <ThemedText type="subtitle">{t('profileName.title')}</ThemedText>

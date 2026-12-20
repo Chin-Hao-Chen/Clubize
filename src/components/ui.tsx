@@ -25,8 +25,11 @@ export function Screen({
   hero,
   children,
   tab,
+  standalone,
   headerRight,
 }: {
+  // 沒有導覽列的頁面（登入等）：避開狀態列與瀏海，內容再往下一點
+  standalone?: boolean;
   headerRight?: ReactNode;
   title?: string;
   subtitle?: string;
@@ -37,7 +40,7 @@ export function Screen({
   const theme = useTheme();
   return (
     <View style={[styles.fill, { backgroundColor: theme.background }]}>
-      <SafeAreaView style={styles.fill} edges={tab ? ['top'] : []}>
+      <SafeAreaView style={styles.fill} edges={tab || standalone ? ['top'] : []}>
         {title ? (
           // 草野球式頁首：粗體大標題固定在最上方，頭像在右上角與標題同一行（放在捲動區外，手機上不會跑位）
           <View style={[styles.pageHeader, { paddingTop: tab && Platform.OS === 'web' ? 72 : Spacing.two }]}>
@@ -48,7 +51,7 @@ export function Screen({
           </View>
         ) : null}
         <ScrollView
-          contentContainerStyle={[styles.content, { paddingTop: title ? 0 : tab ? (Platform.OS === 'web' ? 80 : Spacing.two) : Spacing.two }]}>
+          contentContainerStyle={[styles.content, { paddingTop: title ? 0 : standalone ? Spacing.five : tab ? (Platform.OS === 'web' ? 80 : Spacing.two) : Spacing.two }]}>
           {title && subtitle ? (
             <ThemedText type="small" themeColor="textSecondary">
               {subtitle}
