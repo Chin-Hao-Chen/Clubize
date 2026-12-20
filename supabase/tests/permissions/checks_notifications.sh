@@ -4,7 +4,7 @@ NOW="now()+interval '1 day'"
 FIRE="set constraints all immediate"   # 延後的觸發器在測試裡提前執行（測試最後會回滾）
 N() { echo "select count(*) from notifications where kind='$1'"; }
 # x 加入 C3 當球員，但不在任何球隊名單上
-XIN="$(su_ "insert into club_members (club_id,user_id,role) values ('$C3','$X','player')")"
+XIN="$(su_ "insert into club_members (club_id,user_id,role) values ('$C3','$X','member')")"
 ANN_ALL="select save_announcement(null,'$C3','Hi','B',false,array[]::uuid[],null)"
 ANN_T3="select save_announcement(null,'$C3','Hi','B',false,array['$T3']::uuid[],null)"
 
@@ -30,7 +30,7 @@ t g3 0 "$(as s3); $ANN_ALL; $FIRE; $(as g3); select mark_announcements_seen('$C3
 # 只能讀自己的；不能直接寫入
 t a3 0 "$(as s3); $ANN_ALL; $FIRE; $(as a3); select count(*) from notifications where user_id='$G3'"
 t g3 fail "insert into notifications (user_id,club_id,kind) values ('$G3','$C3','announcement')"
-t g3 1 "$(as s3); $ANN_ALL; $FIRE; $(as g3); update notifications set user_id='$A3'; select count(*) from notifications"
+t g3 fail "$(as s3); $ANN_ALL; $FIRE; $(as g3); update notifications set user_id='$A3'; select count(*) from notifications"
 # 標已讀：自己的可以，別人的不行
 t g3 0 "$(as s3); $ANN_ALL; $FIRE; $(as g3); select mark_all_notifications_read('$C3'); select count(*) from notifications where read_at is null"
 t g3 0 "$(as s3); $ANN_ALL; $FIRE; $(as g3); select mark_notifications_read(array(select id from notifications)); select count(*) from notifications where read_at is null"
