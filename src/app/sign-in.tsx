@@ -6,6 +6,7 @@ import { Button, Card, ErrorText, Field, IconTile, Screen } from '@/components/u
 import { useI18n } from '@/i18n';
 import { authRedirectUrl, signInWithPastedLink } from '@/lib/auth-link';
 import { friendlyError } from '@/lib/errors';
+import { signInWithGoogle } from '@/lib/oauth';
 import { supabase } from '@/lib/supabase';
 
 const RESEND_SECONDS = 60;
@@ -60,6 +61,19 @@ export default function SignInScreen() {
     setError(null);
     try {
       if (!(await signInWithPastedLink(pasted))) setError(t('signIn.notALink'));
+    } catch (e) {
+      setError(friendlyError(e as Error));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function google() {
+    if (busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await signInWithGoogle();
     } catch (e) {
       setError(friendlyError(e as Error));
     } finally {
@@ -154,6 +168,10 @@ export default function SignInScreen() {
         />
         <ErrorText message={error} />
         <Button icon="paper-plane" label={t('signIn.sendCode')} onPress={sendCode} busy={busy} disabled={!validEmail} />
+        <ThemedText type="small" themeColor="textSecondary" style={{ textAlign: 'center' }}>
+          {t('signIn.or')}
+        </ThemedText>
+        <Button icon="logo-google" label={t('signIn.google')} variant="secondary" onPress={google} disabled={busy} />
       </Card>
     </Screen>
   );
