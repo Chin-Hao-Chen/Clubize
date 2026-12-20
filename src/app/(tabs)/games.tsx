@@ -4,7 +4,7 @@ import { Button, EmptyState, ErrorText, ListItem, Pill, Screen, Section } from '
 import { useI18n } from '@/i18n';
 import { useClubs } from '@/lib/clubs';
 import { canCoach } from '@/lib/roles';
-import { GAME_SELECT, type GameRow } from '@/lib/scoring/data';
+import { GAME_LIST_SELECT, type GameRow } from '@/lib/scoring/data';
 import { supabase } from '@/lib/supabase';
 import { loadTeams } from '@/lib/teams';
 import { formatDateTime, must, useLoad } from '@/lib/use-load';
@@ -26,7 +26,7 @@ export default function GamesScreen() {
     const games = await must<Row[]>(
       supabase
         .from('games')
-        .select(`${GAME_SELECT}, records:game_records(status, home_score, away_score)`)
+        .select(GAME_LIST_SELECT)
         .or(`home_team_id.in.(${ids}),away_team_id.in.(${ids})`)
         .neq('status', 'cancelled')
         .order('starts_at', { ascending: false })
