@@ -212,9 +212,13 @@ function CoachPanel({ event, teams, canCheckIn }: { event: ClubEvent; teams: Tea
 
 function TeamCheckIn({ event, team, showName, canCheckIn }: { event: ClubEvent; team: Team; showName: boolean; canCheckIn: boolean }) {
   const { t } = useLang();
+  const { colors } = useTheme();
   const attendance = useAttendance(event.id);
   const players = usePlayers(team.id);
   const checkIn = useSetCheckIn();
+  // 名字左邊的色點：出席綠、請假橘、不確定黃、未回覆灰
+  const dot = (s: RsvpStatus | null | undefined) =>
+    s === 'going' ? colors.okFg : s === 'absent' ? colors.orangeFg : s === 'maybe' ? colors.warnFg : colors.line;
 
 
   return (
@@ -230,6 +234,7 @@ function TeamCheckIn({ event, team, showName, canCheckIn }: { event: ClubEvent; 
             <Row
               title={`#${p.jerseyNumber ?? '–'} ${p.firstName} ${p.lastName}`.trim()}
               subtitle={[status, reason].filter(Boolean).join(' · ')}
+              left={<View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: dot(a?.status) }} />}
               right={
                 <Switch
                   value={!!a?.checkedIn}
