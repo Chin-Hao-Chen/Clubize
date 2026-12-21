@@ -6,6 +6,7 @@ import { View } from 'react-native';
 
 import { openPlayer } from '@/components/domain';
 import { TextField } from '@/components/form';
+import { ClubCircle } from '@/components/club-mark';
 import { Avatar, Button, Card, Chip, Divider, Row, Screen, Segmented, SectionHeader, T } from '@/components/ui';
 import { useChildRequests, useClubAction, useMe, usePlayer, useTeams } from '@/data/queries';
 import { LANGS, type ChildRequest, type Lang } from '@/data/types';
@@ -149,7 +150,7 @@ export default function MeScreen() {
           <View key={c.id}>
             {i > 0 ? <Divider /> : null}
             <Row
-              left={<Avatar url={c.logoUrl} text={logoInitial(c.name)} size={32} />}
+              left={<ClubCircle name={c.name} url={c.logoUrl} size={48} rowSize={32} />}
               title={c.name}
               subtitle={t2(roleKey(c.role))}
               onPress={() => select(c.id)}

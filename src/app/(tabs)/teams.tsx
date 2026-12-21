@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 
+import { ClubCircle } from '@/components/club-mark';
 import { openTeam } from '@/components/domain';
 import { TextField } from '@/components/form';
-import { Avatar, Badge, Button, Card, Chip, Divider, Empty, ErrorView, Loading, Row, Screen, SectionHeader, T } from '@/components/ui';
+import { Badge, Button, Card, Chip, Divider, Empty, ErrorView, Loading, Row, Screen, SectionHeader, T } from '@/components/ui';
 import { useClub, useClubAction, useMe, useTeams } from '@/data/queries';
 import { myPlayers } from '@/data/types';
 import { useLang } from '@/i18n/useLang';
@@ -29,7 +30,7 @@ export default function TeamsScreen() {
     <Screen onRefresh={() => { club.refetch(); teams.refetch(); }}>
       <Card>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <Avatar url={c.logoUrl} text={logoInitial(c.name)} size={56} />
+          <ClubCircle name={c.name} url={c.logoUrl} size={76} rowSize={56} />
           <View style={{ flex: 1, gap: 2 }}>
             <T variant="small">{t('club.overview')}</T>
             <T variant="title">{c.name}</T>
