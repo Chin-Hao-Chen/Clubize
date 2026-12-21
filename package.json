@@ -73,6 +73,7 @@
     "testPathIgnorePatterns": [
       "/node_modules/",
       "/src/legacy-port/"
-    ]
+    ],
+    "globalSetup": "<rootDir>/jest/global-setup.js"
   }
 }

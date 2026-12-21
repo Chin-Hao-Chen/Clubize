@@ -234,7 +234,7 @@ function TeamCheckIn({ event, team, showName, canCheckIn }: { event: ClubEvent; 
             <Row
               title={`#${p.jerseyNumber ?? '–'} ${p.firstName} ${p.lastName}`.trim()}
               subtitle={reason}
-              left={statusChip(a?.status)}
+              left={<View style={{ width: 88, alignItems: 'flex-start' }}>{statusChip(a?.status)}</View>}
               right={
                 <Switch
                   value={!!a?.checkedIn}

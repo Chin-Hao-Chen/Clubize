@@ -281,7 +281,7 @@
     "end": "Fin",
     "meet": "Rendez-vous",
     "meetPoint": "Lieu de rendez-vous",
-    "clubTime": "Heures de Taïwan (format 24 h).",
+    "clubTime": "Heures selon le fuseau horaire du téléphone (format 24 h).",
     "locationName": "Lieu",
     "address": "Adresse",
     "addressPlaceholder": "Rue, NPA, localité",

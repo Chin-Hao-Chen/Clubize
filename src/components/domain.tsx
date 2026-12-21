@@ -82,7 +82,7 @@ export function NotificationBell() {
       accessibilityLabel={label}
       hitSlop={8}
       style={styles.bell}>
-      <Ionicons name="notifications-outline" size={24} color={colors.onNavy} />
+      <Ionicons name="notifications-outline" size={24} color={colors.onHeader} />
       {unread > 0 ? (
         <View style={[styles.bellBadge, { backgroundColor: colors.badge }]}>
           <Text style={styles.bellBadgeText}>{unread > 9 ? '9+' : unread}</Text>

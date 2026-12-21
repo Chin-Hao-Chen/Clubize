@@ -1,7 +1,7 @@
 import type { Lang } from '../data/types';
 
-/** 俱樂部在台灣；行程時間一律以台灣時間顯示，不受手機時區影響。 */
-export const CLUB_TIME_ZONE = 'Asia/Taipei';
+/** 行程時間跟隨手機所在時區（與新版相同）；台灣的使用者看到的就是台灣時間。 */
+export const CLUB_TIME_ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Taipei';
 
 const LOCALES: Record<Lang, string> = { 'zh-Hant': 'zh-TW', en: 'en-GB', fr: 'fr-CH', de: 'de-CH' };
 export const localeFor = (lang: Lang) => LOCALES[lang];
@@ -50,7 +50,11 @@ const fmt = (lang: Lang, opts: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat(localeFor(lang), { timeZone: CLUB_TIME_ZONE, ...opts });
 
 export const formatDayMonth = (iso: string, lang: Lang) => fmt(lang, { day: 'numeric', month: 'short' }).format(new Date(iso));
-export const formatWeekday = (iso: string, lang: Lang) => fmt(lang, { weekday: 'short' }).format(new Date(iso));
+/** 週幾（短）。iPhone 的 Hermes 對 zh-TW 會給簡體的「周」，改成「週」。 */
+export const formatWeekday = (iso: string, lang: Lang) => {
+  const s = fmt(lang, { weekday: 'short' }).format(new Date(iso));
+  return lang === 'zh-Hant' ? s.replace('周', '週') : s;
+};
 export const formatTime = (iso: string, lang: Lang) => fmt(lang, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(iso));
 export const formatFullDate = (iso: string, lang: Lang) =>
   fmt(lang, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(iso));

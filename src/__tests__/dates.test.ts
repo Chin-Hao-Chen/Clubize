@@ -1,6 +1,19 @@
-import { addDays, formatDateInput, parseDateInput, upcomingRange, clubDateKey, clubWallTimeToIso, currentSeason, formatRelative, formatTime } from '@/lib/dates';
+import { CLUB_TIME_ZONE, addDays, formatWeekday, formatDateInput, parseDateInput, upcomingRange, clubDateKey, clubWallTimeToIso, currentSeason, formatRelative, formatTime } from '@/lib/dates';
 
 describe('club time zone', () => {
+  it("follows the phone's time zone (these tests run in Taipei)", () => {
+    expect(CLUB_TIME_ZONE).toBe('Asia/Taipei');
+    const spy = jest.spyOn(Intl.DateTimeFormat.prototype, 'resolvedOptions').mockReturnValue({ timeZone: 'Europe/Zurich' } as Intl.ResolvedDateTimeFormatOptions);
+    try {
+      jest.isolateModules(() => {
+        // eslint-disable-next-line @typescript-eslint/no-require-imports -- 要在換掉時區後重新載入模組
+        expect(require('@/lib/dates').CLUB_TIME_ZONE).toBe('Europe/Zurich');
+      });
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
   it('converts Taipei wall time to UTC (UTC+8, no daylight saving)', () => {
     expect(clubWallTimeToIso('2026-12-20', '08:00')).toBe('2026-12-20T00:00:00.000Z');
     expect(clubWallTimeToIso('2026-07-04', '08:00')).toBe('2026-07-04T00:00:00.000Z');
@@ -60,5 +73,21 @@ describe('date input', () => {
   });
   it('writes dates year-first', () => {
     expect(formatDateInput('2026-12-23')).toBe('2026/12/23');
+  });
+});
+
+describe('weekday names', () => {
+  it('writes 週 in Traditional Chinese, in lists as on the event page', () => {
+    expect(formatWeekday('2026-12-23T02:00:00Z', 'zh-Hant')).toBe('週三');
+  });
+  it('fixes the simplified 周 that the iPhone engine (Hermes) returns for zh-TW', () => {
+    // format 是 getter：讓它回傳一個總是給「周三」的函式
+    const proto = Intl.DateTimeFormat.prototype as unknown as { format: string };
+    const spy = jest.spyOn(proto, 'format', 'get').mockReturnValue((() => '周三') as unknown as string);
+    try {
+      expect(formatWeekday('2026-12-23T02:00:00Z', 'zh-Hant')).toBe('週三');
+    } finally {
+      spy.mockRestore();
+    }
   });
 });

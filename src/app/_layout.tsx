@@ -38,7 +38,7 @@ export default function RootLayout() {
 }
 
 function AppStack() {
-  const { colors, scheme } = useTheme();
+  const { colors } = useTheme();
   const { t, t2 } = useLang();
   const { session, ready, profile } = useAuth();
   const recovering = useRecovering();
@@ -69,11 +69,11 @@ function AppStack() {
   const bare = { headerShown: false, gestureEnabled: false } as const;
   return (
     <>
-      <StatusBar style={scheme === 'dark' ? 'dark' : 'light'} />
+      <StatusBar style="light" />
       <Stack
         screenOptions={{
-          headerStyle: { backgroundColor: colors.navy },
-          headerTintColor: colors.onNavy,
+          headerStyle: { backgroundColor: colors.header },
+          headerTintColor: colors.onHeader,
           headerTitleStyle: { fontWeight: '700' },
           headerBackButtonDisplayMode: 'minimal',
           contentStyle: { backgroundColor: colors.bg },

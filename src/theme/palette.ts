@@ -24,12 +24,17 @@ export type Palette = {
   purpleFg: string;
   badge: string;
   lamp: string;
+  /** 頂欄：淺色模式是黑底白字，深色模式用深灰底淺字（不跟著主色變成淺灰）。 */
+  header: string;
+  onHeader: string;
 };
 
 type Scheme = (typeof Colors)['light' | 'dark'];
 
 /** 舊版欄位名稱沿用，數值一律取自新版色票（src/constants/theme.ts）。 */
-const fromColors = (c: Scheme): Palette => ({
+const fromColors = (c: Scheme, dark: boolean): Palette => ({
+  header: dark ? c.backgroundElement : c.brand,
+  onHeader: dark ? c.text : c.textOnBrand,
   bg: c.background,
   card: c.backgroundElement,
   ink: c.text,
@@ -54,8 +59,8 @@ const fromColors = (c: Scheme): Palette => ({
   lamp: c.lamp,
 });
 
-export const lightPalette: Palette = fromColors(Colors.light);
-export const darkPalette: Palette = fromColors(Colors.dark);
+export const lightPalette: Palette = fromColors(Colors.light, false);
+export const darkPalette: Palette = fromColors(Colors.dark, true);
 
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24 } as const;
 export const radius = { sm: 8, md: 12, lg: 16, pill: 999 } as const;

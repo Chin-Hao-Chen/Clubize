@@ -275,7 +275,7 @@
     "end": "Ends",
     "meet": "Meet at",
     "meetPoint": "Meeting point",
-    "clubTime": "Times are Taiwan time (24-hour clock).",
+    "clubTime": "Times use your phone's time zone (24-hour clock).",
     "locationName": "Place",
     "address": "Address",
     "addressPlaceholder": "Street, postcode, town",

@@ -39,7 +39,7 @@ function NotificationsScreen() {
           headerRight: () =>
             hasUnread ? (
               <Pressable onPress={() => mark.mutate('all', { onError })} accessibilityRole="button" hitSlop={8}>
-                <T variant="smallStrong" color={colors.onNavy}>{t2('notify.markAll')}</T>
+                <T variant="smallStrong" color={colors.onHeader}>{t2('notify.markAll')}</T>
               </Pressable>
             ) : null,
         }}

@@ -31,11 +31,11 @@ function ClubTitle() {
       {current?.logoUrl ? (
         <Image source={{ uri: current.logoUrl }} style={{ width: 30, height: 30, borderRadius: 6, backgroundColor: colors.card }} contentFit="contain" />
       ) : (
-        <View style={{ width: 30, height: 30, borderRadius: 6, backgroundColor: colors.onNavy, alignItems: 'center', justifyContent: 'center' }}>
-          <Text style={{ color: colors.navy, fontWeight: '800' }}>{logoInitial(name)}</Text>
+        <View style={{ width: 30, height: 30, borderRadius: 6, backgroundColor: colors.onHeader, alignItems: 'center', justifyContent: 'center' }}>
+          <Text style={{ color: colors.header, fontWeight: '800' }}>{logoInitial(name)}</Text>
         </View>
       )}
-      <Text style={{ color: colors.onNavy, fontWeight: '700', fontSize: 17 }} numberOfLines={1}>
+      <Text style={{ color: colors.onHeader, fontWeight: '700', fontSize: 17 }} numberOfLines={1}>
         {name}
       </Text>
     </View>
@@ -57,8 +57,8 @@ export default function TabLayout() {
   return (
     <Tabs
       screenOptions={{
-        headerStyle: { backgroundColor: colors.navy },
-        headerTintColor: colors.onNavy,
+        headerStyle: { backgroundColor: colors.header },
+        headerTintColor: colors.onHeader,
         headerTitleStyle: { fontWeight: '700' },
         headerTitleAlign: 'center',
         headerRight: () => <NotificationBell />,

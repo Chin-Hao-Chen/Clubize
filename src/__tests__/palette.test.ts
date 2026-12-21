@@ -1,7 +1,7 @@
 import { Colors } from '@/constants/theme';
 import { darkPalette, lightPalette, type Palette } from '@/theme/palette';
 
-const MAP: Record<keyof Palette, keyof typeof Colors.light> = {
+const MAP: Record<Exclude<keyof Palette, 'header' | 'onHeader'>, keyof typeof Colors.light> = {
   bg: 'background',
   card: 'backgroundElement',
   ink: 'text',
@@ -28,10 +28,15 @@ const MAP: Record<keyof Palette, keyof typeof Colors.light> = {
 
 describe('palette', () => {
   it('maps every palette value from Colors', () => {
-    for (const [field, token] of Object.entries(MAP) as [keyof Palette, keyof typeof Colors.light][]) {
+    for (const [field, token] of Object.entries(MAP) as [Exclude<keyof Palette, 'header' | 'onHeader'>, keyof typeof Colors.light][]) {
       expect([field, lightPalette[field]]).toEqual([field, Colors.light[token]]);
       expect([field, darkPalette[field]]).toEqual([field, Colors.dark[token]]);
     }
+  });
+
+  it('keeps the header bar dark in both modes, with light text on it', () => {
+    expect([lightPalette.header, lightPalette.onHeader]).toEqual([Colors.light.brand, Colors.light.textOnBrand]);
+    expect([darkPalette.header, darkPalette.onHeader]).toEqual([Colors.dark.backgroundElement, Colors.dark.text]);
   });
 
   it('has no legacy blue', () => {

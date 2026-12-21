@@ -84,7 +84,7 @@
     "noStats": "還沒有成績紀錄。",
     "statsNote": "比賽記分後，成績會自動出現在這裡。",
     "privacy": "公開資料只顯示背號、守備位置，以及家長同意公開的照片。生日和聯絡方式只有該隊教練和家長看得到。",
-    "batsThrows": "{{bats}} 打 / {{throws}} 投"
+    "batsThrows": "{{bats}}打／{{throws}}投"
   },
   "positions": {
     "P": "投手",
@@ -269,7 +269,7 @@
     "end": "結束",
     "meet": "集合時間",
     "meetPoint": "集合地點",
-    "clubTime": "時間為台灣時間，24 小時制。",
+    "clubTime": "時間依手機所在時區，24 小時制。",
     "locationName": "地點",
     "address": "地址",
     "addressPlaceholder": "街道、郵遞區號、城市",
