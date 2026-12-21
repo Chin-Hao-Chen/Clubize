@@ -96,7 +96,6 @@ function MemberScreen() {
 
       {isAdmin && target.role !== 'member' ? (
         <Card>
-          <SectionHeader title={t('members.jobTitle')} />
           <TextField label={t('members.jobTitle')} value={title ?? target.title ?? ''} onChangeText={setTitle} placeholder={t('members.jobTitleHint')} maxLength={40} />
           <Button
             label={t('members.saveTitle')}
