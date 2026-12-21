@@ -328,7 +328,7 @@
     "pickCoaches": "指定負責教練",
     "noAccess": "只有管理員與教練職員能看這一頁。",
     "notFound": "找不到這位成員。",
-    "manageHint": "角色、職稱、球員與家長綁定",
+    "manageHint": "角色、職稱、球員與家長綁定、邀請成員",
     "count_one": "{{count}} 位成員",
     "count_other": "{{count}} 位成員"
   },

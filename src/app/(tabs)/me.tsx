@@ -159,8 +159,6 @@ export default function MeScreen() {
             left={<Ionicons name="settings-outline" size={20} color={colors.accentText} />}
           />
         ) : null}
-        <Row title={t2('club.joinAnother')} onPress={() => router.push('/join')} left={<Ionicons name="enter-outline" size={20} color={colors.accentText} />} />
-        <Row title={t2('club.createAnother')} onPress={() => router.push('/create-club')} left={<Ionicons name="add-circle-outline" size={20} color={colors.accentText} />} />
       </Card>
 
       <Card>
@@ -178,21 +176,15 @@ export default function MeScreen() {
 
       <Card>
         <SectionHeader title={t('me.language')} />
-        {LANGS.map((l: Lang, i) => (
-          <View key={l}>
-            {i > 0 ? <Divider /> : null}
-            <Row
-              title={LANGUAGE_NAMES[l]}
-              onPress={() => setLanguage(l)}
-              chevron={false}
-              right={l === lang ? <Ionicons name="checkmark" size={22} color={colors.accentText} accessibilityLabel={t('common.selected')} /> : undefined}
-            />
-          </View>
-        ))}
+        <Segmented<Lang> options={LANGS.map((l) => ({ key: l, label: LANGUAGE_NAMES[l] }))} value={lang} onChange={setLanguage} />
       </Card>
 
       <Card>
         <SectionHeader title={t2('me.account')} />
+        <Row title={t2('club.joinAnother')} onPress={() => router.push('/join')} left={<Ionicons name="enter-outline" size={20} color={colors.accentText} />} />
+        <Divider />
+        <Row title={t2('club.createAnother')} onPress={() => router.push('/create-club')} left={<Ionicons name="add-circle-outline" size={20} color={colors.accentText} />} />
+        <Divider />
         {canChangePassword(methods) ? (
           <>
             <Row title={t2('me.changePassword')} onPress={() => router.push('/change-password')} left={<Ionicons name="key-outline" size={20} color={colors.accentText} />} />

@@ -340,7 +340,7 @@
     "pickCoaches": "Désigner les entraîneurs",
     "noAccess": "Seuls les administrateurs et le staff voient cette page.",
     "notFound": "Membre introuvable.",
-    "manageHint": "Accès, fonctions, liens joueurs et parents",
+    "manageHint": "Accès, fonctions, liens et invitations",
     "count_one": "{{count}} membre",
     "count_other": "{{count}} membres"
   },
