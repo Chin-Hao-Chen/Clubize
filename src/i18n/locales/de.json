@@ -314,7 +314,6 @@
   },
   "members": {
     "title": "Mitglieder",
-    "count": "{{count}} Mitglieder",
     "role": "Berechtigung",
     "jobTitle": "Funktion",
     "jobTitleHint": "z. B. Cheftrainer",
@@ -335,7 +334,9 @@
     "pickCoaches": "Trainer zuteilen",
     "noAccess": "Nur Admins und Staff sehen diese Seite.",
     "notFound": "Mitglied nicht gefunden.",
-    "manageHint": "Rollen, Funktionen, Spieler- und Elternverknüpfung"
+    "manageHint": "Rollen, Funktionen, Spieler- und Elternverknüpfung",
+    "count_one": "{{count}} Mitglied",
+    "count_other": "{{count}} Mitglieder"
   },
   "roster": {
     "edit": "Kader bearbeiten",
@@ -359,7 +360,10 @@
     "approve": "Annehmen",
     "decline": "Ablehnen",
     "jerseyOptional": "Nummer (optional)",
-    "pending_one": "{{count}} Anfrage offen"
+    "pending_one": "{{count}} Anfrage offen",
+    "teamArchived": "Dieses Team ist archiviert, die Anfrage kann nicht angenommen werden.",
+    "requesterLeft": "Der Elternteil hat den Club verlassen.",
+    "alreadyDecided": "Diese Anfrage wurde schon bearbeitet."
   },
   "addChild": {
     "title": "Mein Kind hinzufügen",
@@ -374,6 +378,8 @@
     "nameRequired": "Bitte einen Vornamen eingeben.",
     "unlink": "Verknüpfung lösen",
     "unlinkTitle": "Verknüpfung mit {{name}} lösen?",
-    "unlinkBody": "Du bekommst keine Termine und Mitteilungen mehr für diesen Spieler."
+    "unlinkBody": "Du bekommst keine Termine und Mitteilungen mehr für diesen Spieler.",
+    "alreadyLinked": "Du bist bereits mit diesem Spieler verknüpft.",
+    "notOnTeam": "Dieser Spieler ist nicht mehr im Team."
   }
 }

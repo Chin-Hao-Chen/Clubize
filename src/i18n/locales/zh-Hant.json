@@ -308,7 +308,6 @@
   },
   "members": {
     "title": "成員",
-    "count": "{{count}} 位成員",
     "role": "權限",
     "jobTitle": "職稱",
     "jobTitleHint": "例如：總教練、投手教練",
@@ -329,7 +328,9 @@
     "pickCoaches": "指定負責教練",
     "noAccess": "只有管理員與教練職員能看這一頁。",
     "notFound": "找不到這位成員。",
-    "manageHint": "角色、職稱、球員與家長綁定"
+    "manageHint": "角色、職稱、球員與家長綁定",
+    "count_one": "{{count}} 位成員",
+    "count_other": "{{count}} 位成員"
   },
   "roster": {
     "edit": "編輯名單",
@@ -353,7 +354,10 @@
     "approve": "核准",
     "decline": "拒絕",
     "jerseyOptional": "背號（可不填）",
-    "pending_one": "{{count}} 筆新增小孩待核准"
+    "pending_one": "{{count}} 筆新增小孩待核准",
+    "teamArchived": "這支球隊已經封存，無法核准。",
+    "requesterLeft": "送出請求的家長已經離開俱樂部。",
+    "alreadyDecided": "這筆請求已經處理過了。"
   },
   "addChild": {
     "title": "新增小孩",
@@ -368,6 +372,8 @@
     "nameRequired": "請輸入名字。",
     "unlink": "解除綁定",
     "unlinkTitle": "要解除和 {{name}} 的綁定嗎？",
-    "unlinkBody": "你會收不到這位球員的活動與通知。之後可以再送出請求。"
+    "unlinkBody": "你會收不到這位球員的活動與通知。之後可以再送出請求。",
+    "alreadyLinked": "你已經和這位球員綁定了。",
+    "notOnTeam": "這位球員已經不在這支球隊的名單上。"
   }
 }

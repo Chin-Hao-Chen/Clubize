@@ -1,5 +1,5 @@
 import zhHant from '@/i18n/locales/zh-Hant.json';
-import { accountErrorKey, childRequestInput } from '@/lib/children';
+import { accountErrorKey, childErrorKey, childRequestInput } from '@/lib/children';
 
 describe('childRequestInput', () => {
   const base = { teamId: 't1', mode: 'pick' as const, playerId: null, firstName: '', lastName: '' };
@@ -30,5 +30,20 @@ describe('accountErrorKey', () => {
   });
   it('leaves other errors alone', () => {
     expect(accountErrorKey('network down')).toBeNull();
+  });
+});
+
+describe('childErrorKey', () => {
+  it.each([
+    ['team archived', 'requests.teamArchived'],
+    ['requester left', 'requests.requesterLeft'],
+    ['already decided', 'requests.alreadyDecided'],
+    ['already linked', 'addChild.alreadyLinked'],
+    ['not on team', 'addChild.notOnTeam'],
+  ])('translates %s', (msg, key) => {
+    expect(childErrorKey(msg)).toBe(key);
+  });
+  it('leaves other errors alone', () => {
+    expect(childErrorKey('boom')).toBeNull();
   });
 });

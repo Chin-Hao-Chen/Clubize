@@ -19,10 +19,10 @@ export function memberActions(
   target: Member,
   me: { userId: string; role: Member['role'] },
   adminCount: number,
-): { canChangeRole: boolean; canRemove: boolean; canLink: boolean } {
+): { canChangeRole: boolean; canRemove: boolean; canLink: boolean; lastAdmin: boolean } {
   const admin = me.role === 'admin';
   const lastAdmin = target.role === 'admin' && adminCount <= 1;
-  return { canChangeRole: admin && !lastAdmin, canRemove: admin && !lastAdmin, canLink: admin || me.role === 'staff' };
+  return { canChangeRole: admin && !lastAdmin, canRemove: admin && !lastAdmin, canLink: admin || me.role === 'staff', lastAdmin };
 }
 
 /** 背號欄位：空白代表沒有背號；只接受 0 到 99 的整數。 */

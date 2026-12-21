@@ -8,7 +8,7 @@ import { RequireRepo } from '@/data/DataProvider';
 import { useClubAction, usePlayers, useTeams } from '@/data/queries';
 import type { ChildPick } from '@/data/types';
 import { useLang } from '@/i18n/useLang';
-import { childRequestInput, type ChildForm } from '@/lib/children';
+import { childErrorKey, childRequestInput, type ChildForm } from '@/lib/children';
 import { showError } from '@/lib/confirm';
 import { rosterChoices } from '@/lib/members';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -31,7 +31,9 @@ function AddChildScreen() {
       await send.mutateAsync(input.value);
       router.back();
     } catch (e) {
-      showError(t('common.error'), e instanceof Error ? e.message : String(e));
+      const msg = e instanceof Error ? e.message : String(e);
+      const key = childErrorKey(msg);
+      showError(t('common.error'), key ? t(key) : msg);
     }
   };
 

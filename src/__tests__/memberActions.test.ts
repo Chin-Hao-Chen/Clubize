@@ -5,7 +5,7 @@ const m = (userId: string, role: Member['role']): Member => ({ userId, name: use
 
 describe('memberActions', () => {
   it('lets an admin change roles, remove and link members', () => {
-    expect(memberActions(m('u2', 'member'), { userId: 'u1', role: 'admin' }, 1)).toEqual({ canChangeRole: true, canRemove: true, canLink: true });
+    expect(memberActions(m('u2', 'member'), { userId: 'u1', role: 'admin' }, 1)).toMatchObject({ canChangeRole: true, canRemove: true, canLink: true });
   });
 
   it('keeps the last admin: no demotion and no removal', () => {
@@ -14,10 +14,18 @@ describe('memberActions', () => {
   });
 
   it('lets staff link players and parents but not change roles or remove', () => {
-    expect(memberActions(m('u2', 'member'), { userId: 'u1', role: 'staff' }, 1)).toEqual({ canChangeRole: false, canRemove: false, canLink: true });
+    expect(memberActions(m('u2', 'member'), { userId: 'u1', role: 'staff' }, 1)).toMatchObject({ canChangeRole: false, canRemove: false, canLink: true });
   });
 
   it('gives a plain member nothing', () => {
-    expect(memberActions(m('u2', 'member'), { userId: 'u1', role: 'member' }, 1)).toEqual({ canChangeRole: false, canRemove: false, canLink: false });
+    expect(memberActions(m('u2', 'member'), { userId: 'u1', role: 'member' }, 1)).toMatchObject({ canChangeRole: false, canRemove: false, canLink: false });
+  });
+});
+
+describe('memberActions lastAdmin', () => {
+  const admin = { userId: 'a', name: 'A', role: 'admin' as const, title: null, playerIds: [], childIds: [] };
+  it('flags the last admin so the screen can explain why the role is locked', () => {
+    expect(memberActions(admin, { userId: 'a', role: 'admin' }, 1).lastAdmin).toBe(true);
+    expect(memberActions(admin, { userId: 'a', role: 'admin' }, 2).lastAdmin).toBe(false);
   });
 });

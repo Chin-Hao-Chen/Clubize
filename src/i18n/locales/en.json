@@ -314,7 +314,6 @@
   },
   "members": {
     "title": "Members",
-    "count": "{{count}} members",
     "role": "Access",
     "jobTitle": "Title",
     "jobTitleHint": "e.g. Head coach, Pitching coach",
@@ -335,7 +334,9 @@
     "pickCoaches": "Assign coaches",
     "noAccess": "Only admins and staff can see this page.",
     "notFound": "Member not found.",
-    "manageHint": "Access, titles, player and parent links"
+    "manageHint": "Access, titles, player and parent links",
+    "count_one": "{{count}} member",
+    "count_other": "{{count}} members"
   },
   "roster": {
     "edit": "Edit roster",
@@ -359,7 +360,10 @@
     "approve": "Approve",
     "decline": "Decline",
     "jerseyOptional": "Number (optional)",
-    "pending_one": "{{count}} child request to review"
+    "pending_one": "{{count}} child request to review",
+    "teamArchived": "This team is archived, so the request cannot be approved.",
+    "requesterLeft": "The parent who sent this has left the club.",
+    "alreadyDecided": "This request was already handled."
   },
   "addChild": {
     "title": "Add my child",
@@ -374,6 +378,8 @@
     "nameRequired": "Please type a first name.",
     "unlink": "Unlink",
     "unlinkTitle": "Unlink {{name}}?",
-    "unlinkBody": "You will stop getting this player's events and notifications. You can ask again later."
+    "unlinkBody": "You will stop getting this player's events and notifications. You can ask again later.",
+    "alreadyLinked": "You are already linked to this player.",
+    "notOnTeam": "This player is no longer on this team."
   }
 }

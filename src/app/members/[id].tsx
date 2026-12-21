@@ -87,6 +87,13 @@ function MemberScreen() {
         </Card>
       ) : null}
 
+      {isAdmin && can.lastAdmin ? (
+        <Card>
+          <SectionHeader title={t('members.role')} />
+          <T variant="small">{t('members.lastAdmin')}</T>
+        </Card>
+      ) : null}
+
       {isAdmin && target.role !== 'member' ? (
         <Card>
           <SectionHeader title={t('members.jobTitle')} />

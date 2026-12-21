@@ -8,6 +8,7 @@ import { RequireRepo } from '@/data/DataProvider';
 import { useChildRequests, useClubAction, useMe, usePlayer, useTeams } from '@/data/queries';
 import type { ChildRequest } from '@/data/types';
 import { useLang } from '@/i18n/useLang';
+import { childErrorKey } from '@/lib/children';
 import { showError } from '@/lib/confirm';
 import { parseJersey } from '@/lib/members';
 import { canCoach } from '@/lib/roles';
@@ -28,7 +29,9 @@ function RequestCard({ req, teamName }: { req: ChildRequest; teamName: string })
     try {
       await decide.mutateAsync({ approve, jersey: approve && parsed.ok ? parsed.value : null });
     } catch (e) {
-      showError(t('common.error'), e instanceof Error ? e.message : String(e));
+      const msg = e instanceof Error ? e.message : String(e);
+      const key = childErrorKey(msg);
+      showError(t('common.error'), key ? t(key) : msg);
     }
   };
 

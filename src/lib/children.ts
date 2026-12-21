@@ -26,3 +26,17 @@ export function childRequestInput(
 export function accountErrorKey(message: string): string | null {
   return /last admin/.test(message) ? 'me.deleteLastAdmin' : null;
 }
+
+const CHILD_ERRORS: Record<string, string> = {
+  'team archived': 'requests.teamArchived',
+  'requester left': 'requests.requesterLeft',
+  'already decided': 'requests.alreadyDecided',
+  'already linked': 'addChild.alreadyLinked',
+  'not on team': 'addChild.notOnTeam',
+};
+
+/** 新增小孩與核准時資料庫錯誤的翻譯鍵；不認得的回傳 null。 */
+export function childErrorKey(message: string): string | null {
+  const hit = Object.keys(CHILD_ERRORS).find((k) => message.includes(k));
+  return hit ? CHILD_ERRORS[hit] : null;
+}
