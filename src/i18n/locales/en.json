@@ -250,9 +250,9 @@
     "yourClub": "Your club"
   },
   "form": {
-    "datePlaceholder": "DD.MM.YYYY",
-    "dateHint": "Day.month.year, e.g. 20.12.2026",
-    "badDate": "Enter a date like 20.12.2026.",
+    "datePlaceholder": "YYYY/MM/DD",
+    "dateHint": "Year/month/day, e.g. 2026/12/20",
+    "badDate": "Enter a date like 2026/12/20.",
     "badTime": "Enter a time like 18:30."
   },
   "editor": {
@@ -275,7 +275,7 @@
     "end": "Ends",
     "meet": "Meet at",
     "meetPoint": "Meeting point",
-    "clubTime": "Times are Swiss time (Europe/Zurich), 24-hour.",
+    "clubTime": "Times are Taiwan time (24-hour clock).",
     "locationName": "Place",
     "address": "Address",
     "addressPlaceholder": "Street, postcode, town",
@@ -305,6 +305,9 @@
     "endBeforeStart": "Must be after the start.",
     "meetAfterStart": "Must be before the start.",
     "fixErrors": "Please fix the fields marked in red.",
-    "notAllowed": "Only club admins and the team's coaches can do this."
+    "notAllowed": "Only club admins and the team's coaches can do this.",
+    "venue": "Venue",
+    "noVenue": "None",
+    "teamsHint": "Pick one or more teams; none means the whole club."
   }
 }

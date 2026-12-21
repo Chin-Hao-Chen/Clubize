@@ -107,6 +107,47 @@ export function ChoiceChips<K extends string>({
   return <Field label={label} hint={hint}>{chips}</Field>;
 }
 
+/** 可多選的標籤列（例如活動的球隊）。 */
+export function MultiChips<K extends string>({
+  label,
+  options,
+  value,
+  onChange,
+  hint,
+}: {
+  label?: string;
+  options: { key: K; label: string }[];
+  value: K[];
+  onChange: (v: K[]) => void;
+  hint?: string;
+}) {
+  const { colors } = useTheme();
+  const chips = (
+    <View style={styles.chips}>
+      {options.map((o) => {
+        const on = value.includes(o.key);
+        return (
+          <Pressable
+            key={o.key}
+            onPress={() => onChange(on ? value.filter((k) => k !== o.key) : [...value, o.key])}
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: on }}
+            style={({ pressed }) => [
+              styles.chip,
+              { borderColor: on ? colors.navy : colors.line, backgroundColor: on ? colors.navy : colors.card },
+              pressed && { opacity: 0.6 },
+            ]}>
+            {on ? <Ionicons name="checkmark" size={14} color={colors.onNavy} /> : null}
+            <Text style={{ color: on ? colors.onNavy : colors.ink, fontSize: fontSize.sm, fontWeight: on ? '700' : '500' }}>{o.label}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+  if (!label) return chips;
+  return <Field label={label} hint={hint}>{chips}</Field>;
+}
+
 export function SwitchRow({ label, hint, value, onChange }: { label: string; hint?: string; value: boolean; onChange: (v: boolean) => void }) {
   const { colors } = useTheme();
   return (

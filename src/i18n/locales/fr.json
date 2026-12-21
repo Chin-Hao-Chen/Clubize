@@ -256,9 +256,9 @@
     "yourClub": "Votre club"
   },
   "form": {
-    "datePlaceholder": "JJ.MM.AAAA",
-    "dateHint": "Jour.mois.année, p. ex. 20.12.2026",
-    "badDate": "Saisissez une date comme 20.12.2026.",
+    "datePlaceholder": "AAAA/MM/JJ",
+    "dateHint": "Année/mois/jour, p. ex. 2026/12/20",
+    "badDate": "Saisissez une date comme 2026/12/20.",
     "badTime": "Saisissez une heure comme 18:30."
   },
   "editor": {
@@ -281,7 +281,7 @@
     "end": "Fin",
     "meet": "Rendez-vous",
     "meetPoint": "Lieu de rendez-vous",
-    "clubTime": "Heures en heure suisse (Europe/Zurich), sur 24 heures.",
+    "clubTime": "Heures de Taïwan (format 24 h).",
     "locationName": "Lieu",
     "address": "Adresse",
     "addressPlaceholder": "Rue, NPA, localité",
@@ -311,6 +311,9 @@
     "endBeforeStart": "Doit être après le début.",
     "meetAfterStart": "Doit être avant le début.",
     "fixErrors": "Corrigez les champs en rouge.",
-    "notAllowed": "Seuls les admins du club et les entraîneurs de l'équipe peuvent faire cela."
+    "notAllowed": "Seuls les admins du club et les entraîneurs de l'équipe peuvent faire cela.",
+    "venue": "Terrain",
+    "noVenue": "Aucun",
+    "teamsHint": "Une ou plusieurs équipes ; aucune = tout le club."
   }
 }

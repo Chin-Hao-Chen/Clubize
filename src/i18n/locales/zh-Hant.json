@@ -244,9 +244,9 @@
     "yourClub": "你的俱樂部"
   },
   "form": {
-    "datePlaceholder": "DD.MM.YYYY",
-    "dateHint": "日.月.年，例如 20.12.2026",
-    "badDate": "請輸入像 20.12.2026 的日期。",
+    "datePlaceholder": "YYYY/MM/DD",
+    "dateHint": "年/月/日，例如 2026/12/20",
+    "badDate": "請輸入像 2026/12/20 的日期。",
     "badTime": "請輸入像 18:30 的時間。"
   },
   "editor": {
@@ -269,7 +269,7 @@
     "end": "結束",
     "meet": "集合時間",
     "meetPoint": "集合地點",
-    "clubTime": "時間為瑞士時間（Europe/Zurich），24 小時制。",
+    "clubTime": "時間為台灣時間，24 小時制。",
     "locationName": "地點",
     "address": "地址",
     "addressPlaceholder": "街道、郵遞區號、城市",
@@ -299,6 +299,9 @@
     "endBeforeStart": "必須晚於開始時間。",
     "meetAfterStart": "必須早於開始時間。",
     "fixErrors": "請修正標示紅色的欄位。",
-    "notAllowed": "只有俱樂部管理員和該隊教練可以這樣做。"
+    "notAllowed": "只有俱樂部管理員和該隊教練可以這樣做。",
+    "venue": "球場",
+    "noVenue": "不指定",
+    "teamsHint": "可選多隊；都不選代表全俱樂部。"
   }
 }

@@ -3,83 +3,68 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Linking, Platform, Pressable, StyleSheet, Switch, View } from 'react-native';
 
-import { eventTone } from '@/components/domain';
+import { eventKindKey, eventTone } from '@/components/domain';
 import { Button, Card, Chip, Divider, ErrorView, Loading, Row, Screen, SectionHeader, T, type IconName } from '@/components/ui';
-import {
-  useAttendance,
-  useAttendanceSummary,
-  useEvent,
-  useMe,
-  usePermissions,
-  usePlayers,
-  useSetCheckIn,
-  useSetRsvp,
-  useTeams,
-} from '@/data/queries';
-import { myPlayers, type AbsenceReason, type ClubEvent, type Player, type RsvpStatus } from '@/data/types';
+import { useAttendance, useAttendanceSummary, useEvent, useMe, usePlayers, useSetCheckIn, useSetRsvp, useTeams } from '@/data/queries';
+import { myPlayers, type AbsenceReason, type ClubEvent, type Player, type RsvpStatus, type Team } from '@/data/types';
 import { useLang } from '@/i18n/useLang';
+import { mapUrl } from '@/lib/club-info';
 import { showError } from '@/lib/confirm';
 import { formatFullDate, formatTime, formatTimeRange } from '@/lib/dates';
+import { eventActions } from '@/lib/event-actions';
+import { canCoach, type Role } from '@/lib/roles';
 import { radius, space } from '@/theme/palette';
 import { useTheme } from '@/theme/ThemeProvider';
 
 const REASONS: AbsenceReason[] = ['sick', 'family', 'school', 'other'];
 
-function mapsUrl(query: string) {
-  const q = encodeURIComponent(query);
-  if (Platform.OS === 'ios') return `http://maps.apple.com/?q=${q}`;
-  if (Platform.OS === 'android') return `geo:0,0?q=${q}`;
-  return `https://www.google.com/maps/search/?api=1&query=${q}`;
-}
-
+/** 活動頁：時間、集合、地點；家長與球員回覆出席；教練看統計並點名。 */
 export default function EventScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { t, L, lang } = useLang();
+  const { t, lang } = useLang();
   const event = useEvent(id);
   const me = useMe();
   const teams = useTeams();
-  const perms = usePermissions();
 
   if (event.isLoading || me.isLoading) return <Loading />;
   if (event.error) return <ErrorView error={event.error} onRetry={event.refetch} />;
+  if (me.error) return <ErrorView error={me.error} onRetry={me.refetch} />;
   const e = event.data!;
-  const team = teams.data?.find((x) => x.id === e.teamId);
-  const isStaff = !!e.teamId && (me.data?.staffTeamIds.includes(e.teamId) || me.data?.isClubAdmin);
-  const mine = (me.data ? myPlayers(me.data) : []).filter((c) => !e.teamId || c.teamId === e.teamId);
-  const where = [e.locationName, e.locationAddress].filter(Boolean).join(', ');
+  const actions = eventActions(e, me.data!, new Date());
+  const eventTeams = (teams.data ?? []).filter((x) => e.teamIds.includes(x.id));
+  const mine = myPlayers(me.data!).filter((p) => e.teamIds.includes(p.teamId));
+  const venue = e.venue;
 
   return (
     <Screen>
       <Card>
         <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap' }}>
-          <Chip label={t(`eventType.${e.type}`)} tone={eventTone[e.type]} />
-          <Chip label={team ? L(team.name) : t('event.clubWide')} />
-          {e.status === 'cancelled' ? <Chip label={t('event.cancelled')} tone="warn" /> : null}
+          <Chip label={t(eventKindKey(e.kind))} tone={eventTone[e.kind]} />
+          {e.teamIds.length === 0 ? <Chip label={t('event.clubWide')} /> : eventTeams.map((x) => <Chip key={x.id} label={x.name} />)}
+          {e.cancelled ? <Chip label={t('event.cancelled')} tone="warn" /> : null}
         </View>
-        <T variant="title">{L(e.title)}</T>
-        {e.status === 'final' && e.teamScore !== null ? (
-          <T variant="heading">{`${t('event.final')}: ${e.teamScore}–${e.opponentScore}`}</T>
-        ) : null}
+        <T variant="title">{e.title}</T>
         <Detail icon="time-outline" label={t('event.when')} value={`${formatFullDate(e.startsAt, lang)}\n${formatTimeRange(e.startsAt, e.endsAt, lang)}`} />
-        {e.meetAt ? (
-          <Detail icon="flag-outline" label={t('event.meet')} value={`${formatTime(e.meetAt, lang)}${e.meetPoint ? ` · ${L(e.meetPoint)}` : ''}`} />
+        {e.meetAt || e.meetPoint ? (
+          <Detail
+            icon="flag-outline"
+            label={t('event.meet')}
+            value={[e.meetAt ? formatTime(e.meetAt, lang) : null, e.meetPoint].filter(Boolean).join(' · ')}
+          />
         ) : null}
-        {where ? (
+        {venue ? (
           <Detail
             icon="location-outline"
             label={t('event.where')}
-            value={`${where}${e.isHome === null ? '' : ` · ${e.isHome ? t('event.home') : t('event.away')}`}`}
-            action={{ label: t('event.openMaps'), onPress: () => Linking.openURL(mapsUrl(where)) }}
+            value={[venue.name, venue.address].filter(Boolean).join('\n')}
+            action={{ label: t('event.openMaps'), onPress: () => Linking.openURL(mapUrl({ name: venue.name, address: venue.address ?? null }, Platform.OS)) }}
           />
         ) : null}
-        {e.kit ? <Detail icon="shirt-outline" label={t('event.kit')} value={L(e.kit)} /> : null}
       </Card>
 
-      {e.status === 'scheduled'
-        ? mine.map((p) => <RsvpCard key={p.id} event={e} player={p} />)
-        : null}
+      {mine.map((p) => <RsvpCard key={p.id} event={e} player={p} enabled={actions.canReply} />)}
 
-      {perms.canEditTeam(e.teamId) ? (
+      {actions.canEdit ? (
         <Button
           label={t('editor.editEvent')}
           icon="create-outline"
@@ -88,10 +73,12 @@ export default function EventScreen() {
         />
       ) : null}
 
-      {isStaff ? <CoachPanel event={e} /> : null}
+      {canSeeCoachPanel(me.data!.role) ? <CoachPanel event={e} teams={eventTeams} canCheckIn={actions.canCheckIn} /> : null}
     </Screen>
   );
 }
+
+const canSeeCoachPanel = (role: Role) => canCoach(role);
 
 function Detail({ icon, label, value, action }: {
   icon: IconName;
@@ -116,7 +103,7 @@ function Detail({ icon, label, value, action }: {
   );
 }
 
-function RsvpCard({ event, player }: { event: ClubEvent; player: Player }) {
+function RsvpCard({ event, player, enabled }: { event: ClubEvent; player: Player; enabled: boolean }) {
   const { colors } = useTheme();
   const { t } = useLang();
   const attendance = useAttendance(event.id);
@@ -159,13 +146,16 @@ function RsvpCard({ event, player }: { event: ClubEvent; player: Player }) {
               label={o.label}
               variant="secondary"
               selected={status === o.key}
-              disabled={setRsvp.isPending}
+              disabled={!enabled || setRsvp.isPending}
               onPress={() => (o.key === 'absent' ? setPendingAbsent(true) : send(o.key))}
             />
           </View>
         ))}
       </View>
-      {pendingAbsent ? (
+      {current?.status === 'absent' && current.reason && !pendingAbsent ? (
+        <T variant="small">{`${t('event.reason')}：${t(`event.reasons.${current.reason}`, { defaultValue: current.reason })}`}</T>
+      ) : null}
+      {pendingAbsent && enabled ? (
         <View style={{ gap: space.sm }}>
           <T variant="small">{t('event.reason')}</T>
           <View style={[styles.buttons, { flexWrap: 'wrap' }]}>
@@ -187,20 +177,11 @@ function RsvpCard({ event, player }: { event: ClubEvent; player: Player }) {
   );
 }
 
-function CoachPanel({ event }: { event: ClubEvent }) {
+function CoachPanel({ event, teams, canCheckIn }: { event: ClubEvent; teams: Team[]; canCheckIn: boolean }) {
   const { colors } = useTheme();
   const { t } = useLang();
   const summary = useAttendanceSummary(event.id, true);
-  const attendance = useAttendance(event.id);
-  const players = usePlayers(event.teamId);
-  const checkIn = useSetCheckIn();
   const s = summary.data;
-
-  const statusChip = (status: RsvpStatus | null | undefined) =>
-    status === 'going' ? <Chip label={t('event.going')} tone="ok" />
-      : status === 'absent' ? <Chip label={t('event.absent')} tone="orange" />
-        : status === 'maybe' ? <Chip label={t('event.maybe')} tone="warn" />
-          : <Chip label={t('event.noReply')} />;
 
   return (
     <Card>
@@ -221,17 +202,42 @@ function CoachPanel({ event }: { event: ClubEvent }) {
         </View>
       ) : null}
       <T variant="smallStrong">{t('event.checkIn')}</T>
+      {teams.map((team) => (
+        <TeamCheckIn key={team.id} event={event} team={team} showName={teams.length > 1} canCheckIn={canCheckIn} />
+      ))}
+    </Card>
+  );
+}
+
+function TeamCheckIn({ event, team, showName, canCheckIn }: { event: ClubEvent; team: Team; showName: boolean; canCheckIn: boolean }) {
+  const { t } = useLang();
+  const attendance = useAttendance(event.id);
+  const players = usePlayers(team.id);
+  const checkIn = useSetCheckIn();
+
+  const statusChip = (status: RsvpStatus | null | undefined) =>
+    status === 'going' ? <Chip label={t('event.going')} tone="ok" />
+      : status === 'absent' ? <Chip label={t('event.absent')} tone="orange" />
+        : status === 'maybe' ? <Chip label={t('event.maybe')} tone="warn" />
+          : <Chip label={t('event.noReply')} />;
+
+  return (
+    <View>
+      {showName ? <T variant="caption">{team.name}</T> : null}
       {players.data?.map((p, i) => {
         const a = attendance.data?.find((x) => x.playerId === p.id);
+        const reason = a?.status === 'absent' && a.reason ? t(`event.reasons.${a.reason}`, { defaultValue: a.reason }) : undefined;
         return (
           <View key={p.id}>
             {i > 0 ? <Divider /> : null}
             <Row
-              title={`#${p.jerseyNumber ?? '–'} ${p.firstName} ${p.lastName}`}
+              title={`#${p.jerseyNumber ?? '–'} ${p.firstName} ${p.lastName}`.trim()}
+              subtitle={reason}
               left={statusChip(a?.status)}
               right={
                 <Switch
                   value={!!a?.checkedIn}
+                  disabled={!canCheckIn}
                   onValueChange={(present) =>
                     checkIn.mutate({ eventId: event.id, playerId: p.id, present }, { onError: (err) => showError(t('common.error'), err.message) })
                   }
@@ -242,7 +248,7 @@ function CoachPanel({ event }: { event: ClubEvent }) {
           </View>
         );
       })}
-    </Card>
+    </View>
   );
 }
 

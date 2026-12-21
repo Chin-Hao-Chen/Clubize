@@ -1,5 +1,4 @@
 import { router } from 'expo-router';
-import { useMemo } from 'react';
 import { View } from 'react-native';
 
 import { EventRow, openEvent, PostRow } from '@/components/domain';
@@ -7,7 +6,7 @@ import { Button, Card, Chip, Divider, Empty, ErrorView, Loading, Screen, Section
 import { useAttendance, useAttendanceSummary, useEvents, useMe, usePosts, useTeams } from '@/data/queries';
 import type { ClubEvent, Player } from '@/data/types';
 import { useLang } from '@/i18n/useLang';
-import { addDays, clubDateKey, formatTime } from '@/lib/dates';
+import { formatTime, upcomingRange } from '@/lib/dates';
 import { homeCards } from '@/lib/home-cards';
 import { useTheme } from '@/theme/ThemeProvider';
 
@@ -16,7 +15,7 @@ export default function HomeScreen() {
   const { t } = useLang();
   const me = useMe();
   const teams = useTeams();
-  const range = useUpcomingRange();
+  const range = upcomingRange(new Date(), 60);
   const events = useEvents({ kind: 'mine' }, range);
   const posts = usePosts('all', { limit: 3 });
 
@@ -69,13 +68,6 @@ export default function HomeScreen() {
   );
 }
 
-/** 從這個整點起算 60 天；以整點為準，讓查詢鍵在重繪之間不變。 */
-function useUpcomingRange() {
-  const d = new Date();
-  d.setMinutes(0, 0, 0);
-  const from = d.toISOString();
-  return useMemo(() => ({ from, to: new Date(`${addDays(clubDateKey(new Date(from)), 60)}T00:00:00Z`).toISOString() }), [from]);
-}
 
 function ChildCard({ child, event }: { child: Player; event: ClubEvent | null }) {
   const { t, lang } = useLang();

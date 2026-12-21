@@ -138,3 +138,23 @@ export function ageOn(birthKey: string, dayKey: string): number {
   const [y, m, d] = dayKey.split('-').map(Number);
   return y - by - (m < bm || (m === bm && d < bd) ? 1 : 0);
 }
+
+/** 查詢「接下來 N 天」的範圍：從目前整點起，到 N 天後的俱樂部午夜。以整點為準，讓查詢鍵在重繪之間不變。 */
+export function upcomingRange(now: Date, days: number): { from: string; to: string } {
+  const from = new Date(now);
+  from.setUTCMinutes(0, 0, 0);
+  return { from: from.toISOString(), to: clubWallTimeToIso(addDays(clubDateKey(now), days), '00:00') };
+}
+
+/** 讀使用者輸入的日期：台灣習慣的 2026/12/23（或 2026-12-23），也接受舊的 23.12.2026。回傳 YYYY-MM-DD 或 null。 */
+export function parseDateInput(text: string): string | null {
+  const m = text.trim().match(/^(\d{4})[\/.-](\d{1,2})[\/.-](\d{1,2})$/);
+  if (!m) return parseSwissDate(text);
+  const [year, month, day] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  const dt = new Date(Date.UTC(year, month - 1, day));
+  if (dt.getUTCFullYear() !== year || dt.getUTCMonth() !== month - 1 || dt.getUTCDate() !== day) return null;
+  return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+
+/** YYYY-MM-DD → 2026/12/23。 */
+export const formatDateInput = (dateKey: string) => dateKey.replaceAll('-', '/');

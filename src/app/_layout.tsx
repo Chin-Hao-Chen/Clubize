@@ -88,6 +88,7 @@ function AppStack() {
         <Stack.Screen name="join" options={{ title: t2('join.title') }} />
         <Stack.Screen name="scan" options={{ title: t2('scan.title'), presentation: 'modal' }} />
         <Stack.Screen name="invite/[code]" options={{ title: t2('invite.title') }} />
+        <Stack.Screen name="club-manage" options={{ title: t2('club.manage') }} />
         <Stack.Screen name="change-password" options={{ title: t2('me.changePassword') }} />
         <Stack.Screen name="team/[id]" options={{ title: '' }} />
         <Stack.Screen name="player/[id]" options={{ title: t('player.title') }} />

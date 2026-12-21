@@ -1,0 +1,41 @@
+import type { ClubEvent, MyContext, Player } from '@/data/types';
+import { eventActions } from '@/lib/event-actions';
+
+const kid: Player = { id: 'kid', teamId: 't12', firstName: 'Luca', lastName: 'M', jerseyNumber: '7', position: null, bats: null, throws: null, userId: null };
+const me = (over: Partial<MyContext> = {}): MyContext => ({ userId: 'u1', displayName: 'P', role: 'member', children: [], ownPlayers: [], ...over });
+const ev = (over: Partial<ClubEvent> = {}): ClubEvent => ({
+  id: 'e1', clubId: 'c1', teamIds: ['t12'], kind: 'practice', title: 'Practice',
+  startsAt: '2026-12-23T10:00:00Z', endsAt: '2026-12-23T12:00:00Z',
+  meetAt: null, meetPoint: null, venue: null, gameId: null, cancelled: false, ...over,
+});
+const now = new Date('2026-12-21T10:00:00Z');
+const none = { canReply: false, canCheckIn: false, canEdit: false };
+
+describe('eventActions', () => {
+  it('allows nothing on a cancelled event, even for staff', () => {
+    expect(eventActions(ev({ cancelled: true }), me({ role: 'staff', children: [kid] }), now)).toEqual(none);
+  });
+
+  it("lets a parent reply for a child on the event's team, but not check in or edit", () => {
+    expect(eventActions(ev(), me({ children: [kid] }), now)).toEqual({ canReply: true, canCheckIn: false, canEdit: false });
+  });
+
+  it('lets a player reply for themself', () => {
+    expect(eventActions(ev({ teamIds: ['t15', 't12'] }), me({ ownPlayers: [kid] }), now).canReply).toBe(true);
+  });
+
+  it('lets staff and admins check in and edit', () => {
+    expect(eventActions(ev(), me({ role: 'staff' }), now)).toEqual({ canReply: false, canCheckIn: true, canEdit: true });
+    expect(eventActions(ev(), me({ role: 'admin' }), now)).toMatchObject({ canCheckIn: true, canEdit: true });
+  });
+
+  it("gives no reply to a member whose child isn't on any of the event's teams", () => {
+    expect(eventActions(ev({ teamIds: ['t15'] }), me({ children: [kid] }), now).canReply).toBe(false);
+    expect(eventActions(ev({ teamIds: [] }), me({ children: [kid] }), now).canReply).toBe(false);
+  });
+
+  it('closes replies once the event is over', () => {
+    expect(eventActions(ev(), me({ children: [kid] }), new Date('2026-12-23T12:30:00Z')).canReply).toBe(false);
+    expect(eventActions(ev({ endsAt: null }), me({ children: [kid] }), new Date('2026-12-23T10:30:00Z')).canReply).toBe(false);
+  });
+});
