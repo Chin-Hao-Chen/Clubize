@@ -1,4 +1,4 @@
-# 選單的球場資訊與官方連結：只有管理員能改，成員只能看
+# 選單的球場資訊與官方連結：只有管理員能改，成員只能看；教練可以新增球場
 source "$(dirname "$0")/lib.sh"
 V1="insert into venues (club_id,name,address,notes) values ('$C1','天母','台北市','停車在後門')"
 V3="insert into venues (club_id,name) values ('$C3','新生')"
@@ -9,9 +9,13 @@ t a1 '停車在後門' "$V1; select notes from venues where name='天母'"
 t a1 'B' "$V1; update venues set notes='B' where name='天母'; select notes from venues where name='天母'"
 t a1 0 "$V1; delete from venues where name='天母'; select count(*) from venues where name='天母'"
 t a1 fail "insert into venues (club_id,name,notes) values ('$C1','X',repeat('a',301))"
-# 一般成員、教練、別隊管理員不能新增或修改
+# 一般成員、別隊管理員不能新增；教練不能改管理員建的
 t p1 fail "$V1"
-t s3 fail "$V3"
+# 教練可以新增（建活動時去客場或新球場），但修改、刪除只限管理員
+t s3 '新生' "$V3; select name from venues where name='新生'"
+t s3 0 "$V3; update venues set notes='x' where name='新生'; select count(*) from venues where notes='x'"
+t s3 1 "$V3; delete from venues where name='新生'; select count(*) from venues where name='新生'"
+t s3 fail "insert into venues (club_id,name) values ('$C1','X')"
 t s3 0 "$(as a3); $V3; $(as s3); update venues set name='Y' where name='新生'; select count(*) from venues where name='Y'"
 t s3 1 "$(as a3); $V3; $(as s3); delete from venues where name='新生'; select count(*) from venues where name='新生'"
 t a3 ok "$V3"
