@@ -20,6 +20,8 @@ export type EventRow = {
   event_teams: { team_id: string; teams: { name: string } | null }[];
   game_id: string | null;
   game: EventGame | null;
+  meet_at?: string | null;
+  meet_point?: string | null;
 };
 
 // 比賽活動連結的記分用比賽
@@ -48,7 +50,7 @@ export type AttendanceRow = {
 export type MyPlayer = { id: string; name: string; teamIds: string[]; self: boolean };
 
 export const EVENT_SELECT =
-  'id, club_id, kind, title, starts_at, ends_at, cancelled_at, notes, series_id, roll_taken_at, venue:venues(id, name), event_teams(team_id, teams(name)), game_id, game:games(id, status, kind, competition, home_team_id, away_team_id, home_score, away_score, home:teams!games_home_team_id_fkey(name), away:teams!games_away_team_id_fkey(name))';
+  'id, club_id, kind, title, starts_at, ends_at, meet_at, meet_point, cancelled_at, notes, series_id, roll_taken_at, venue:venues(id, name), event_teams(team_id, teams(name)), game_id, game:games(id, status, kind, competition, home_team_id, away_team_id, home_score, away_score, home:teams!games_home_team_id_fkey(name), away:teams!games_away_team_id_fkey(name))';
 
 export const KIND_ICON = { practice: 'fitness-outline', game: 'baseball-outline', other: 'calendar-outline' } as const;
 
@@ -78,9 +80,15 @@ export async function loadMyPlayers(userId: string): Promise<MyPlayer[]> {
 
 export async function loadAttendance(eventIds: string[], playerIds?: string[]): Promise<AttendanceRow[]> {
   if (!eventIds.length || (playerIds && !playerIds.length)) return [];
-  let q = supabase.from('attendance').select('event_id, player_id, rsvp, reason, checked_in').in('event_id', eventIds);
-  if (playerIds) q = q.in('player_id', playerIds);
-  return must<AttendanceRow[]>(q);
+  // 經由 event_attendance：成員看得到出席狀態，請假原因只有本人、家長與教練看得到
+  const perEvent = await Promise.all(
+    eventIds.map(async (id) => {
+      const rows = await must<Omit<AttendanceRow, 'event_id'>[]>(supabase.rpc('event_attendance', { p_event_id: id }));
+      return rows.map((r) => ({ ...r, event_id: id }));
+    }),
+  );
+  const all = perEvent.flat();
+  return playerIds ? all.filter((r) => playerIds.includes(r.player_id)) : all;
 }
 
 // 這個活動跟我有關的球員（活動球隊裡有我或我的小孩）

@@ -3,10 +3,10 @@ import { useState } from 'react';
 import { Share, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 
-import { ConfirmButton } from '@/components/confirm-button';
-import { ThemedText } from '@/components/themed-text';
-import { Button, Card, EmptyState, ErrorText, Screen } from '@/components/ui';
-import { useI18n } from '@/i18n';
+import { ConfirmButton } from '@/components/v2/confirm-button';
+import { ThemedText } from '@/components/v2/themed-text';
+import { Button, Card, EmptyState, ErrorText, Screen } from '@/components/v2/ui';
+import { useI18n } from '@/i18n/v2';
 import { useClubs } from '@/lib/clubs';
 import { inviteStatus, joinUrl } from '@/lib/invite-code';
 import { canManage, roleKey, type Role } from '@/lib/roles';

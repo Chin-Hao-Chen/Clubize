@@ -1,9 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
-import { ThemedText } from '@/components/themed-text';
-import { Line, Radius } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
-import { useI18n } from '@/i18n';
+import { SBText, useSB } from '@/components/scoring/board';
+import { useI18n } from '@/i18n/v2';
 import { playerLabel, type RosterPlayer } from '@/lib/scoring/data';
 import type { LogEntry } from '@/lib/scoring/engine';
 
@@ -23,26 +21,23 @@ export function useLogText(players: Record<string, RosterPlayer>) {
   };
 }
 
-// 比賽紀錄：新的在最上面
+// 比賽紀錄：新的在最上面（計分板配色）
 export function PlayLog({ log, players, limit = 60 }: { log: LogEntry[]; players: Record<string, RosterPlayer>; limit?: number }) {
-  const theme = useTheme();
   const { t } = useI18n();
   const text = useLogText(players);
+  const p = useSB();
+  const shown = log.slice(0, limit);
   return (
-    <View style={[styles.box, { borderColor: theme.border, backgroundColor: theme.backgroundElement }]}>
-      {log.length === 0 ? (
-        <ThemedText type="small" themeColor="textSecondary" style={styles.item}>
+    <View>
+      {shown.length === 0 ? (
+        <SBText dim style={styles.item}>
           {t('score.noLog')}
-        </ThemedText>
+        </SBText>
       ) : (
-        log.slice(0, limit).map((e, i) => (
-          <ThemedText
-            key={`${e.seq}-${i}`}
-            type="small"
-            themeColor={e.kind === 'play' ? 'text' : 'textSecondary'}
-            style={[styles.item, i < Math.min(log.length, limit) - 1 && { borderBottomWidth: 1, borderBottomColor: theme.border }]}>
+        shown.map((e, i) => (
+          <SBText key={`${e.seq}-${i}`} dim={e.kind !== 'play'} style={[styles.item, i > 0 && { borderTopWidth: 1, borderTopColor: p.line }]}>
             {text(e)}
-          </ThemedText>
+          </SBText>
         ))
       )}
     </View>
@@ -50,6 +45,5 @@ export function PlayLog({ log, players, limit = 60 }: { log: LogEntry[]; players
 }
 
 const styles = StyleSheet.create({
-  box: { borderWidth: Line, borderRadius: Radius.lg, paddingHorizontal: 12 },
   item: { paddingVertical: 8 },
 });

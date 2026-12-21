@@ -2,9 +2,9 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator } from 'react-native';
 
-import { ThemedText } from '@/components/themed-text';
-import { Button, Card, ErrorText, Screen } from '@/components/ui';
-import { useI18n } from '@/i18n';
+import { ThemedText } from '@/components/v2/themed-text';
+import { Button, Card, ErrorText, Screen } from '@/components/v2/ui';
+import { useI18n } from '@/i18n/v2';
 import { useAuthLinkStatus } from '@/lib/auth-link';
 
 // 等太久還沒登入就讓使用者回登入頁

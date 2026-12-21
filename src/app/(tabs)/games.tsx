@@ -1,69 +1,66 @@
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback } from 'react';
+import { View } from 'react-native';
 
-import { Button, EmptyState, ErrorText, ListItem, Pill, Screen, Section } from '@/components/ui';
-import { useI18n } from '@/i18n';
-import { useClubs } from '@/lib/clubs';
+import { Button, Card, Chip, Divider, Empty, ErrorView, Loading, Row, Screen, SectionHeader } from '@/components/ui';
+import { useGames, useMe, useTeams } from '@/data/queries';
+import type { GameListItem } from '@/data/types';
+import { useLang } from '@/i18n/useLang';
+import { formatDayMonth, formatTime } from '@/lib/dates';
+import { groupGames } from '@/lib/games-list';
 import { canCoach } from '@/lib/roles';
-import { GAME_LIST_SELECT, type GameRow } from '@/lib/scoring/data';
-import { supabase } from '@/lib/supabase';
-import { loadTeams } from '@/lib/teams';
-import { formatDateTime, must, useLoad } from '@/lib/use-load';
 
-type Row = GameRow & { records: { status: string; home_score: number | null; away_score: number | null }[] };
-
-// 比賽列表：進行中、預定、已結束
+/** 比賽分頁：進行中、即將開始、已結束；教練可以新增比賽（從行程建立）。 */
 export default function GamesScreen() {
-  const { t, locale } = useI18n();
-  const { current } = useClubs();
-  const clubId = current?.id ?? null;
-  const coach = canCoach(current?.role);
+  const { t2, lang } = useLang();
+  const games = useGames();
+  const teams = useTeams();
+  const me = useMe();
+  // 從比賽頁回來時重新讀取（比賽可能剛開始或剛結束）
+  const { refetch } = games;
+  useFocusEffect(useCallback(() => void refetch(), [refetch]));
 
-  const { data, error } = useLoad(async () => {
-    if (!clubId) return { games: [] as Row[], hasTeams: false };
-    const teams = await loadTeams(clubId);
-    if (!teams.length) return { games: [] as Row[], hasTeams: false };
-    const ids = teams.map((x) => x.id).join(',');
-    const games = await must<Row[]>(
-      supabase
-        .from('games')
-        .select(GAME_LIST_SELECT)
-        .or(`home_team_id.in.(${ids}),away_team_id.in.(${ids})`)
-        .neq('status', 'cancelled')
-        .order('starts_at', { ascending: false })
-        .limit(100),
-    );
-    return { games, hasTeams: true };
-  }, [clubId]);
+  if (games.isLoading || teams.isLoading) return <Loading />;
+  if (games.error) return <ErrorView error={games.error} onRetry={games.refetch} />;
 
-  // 比分：正式結果優先，其次是已完成的記錄
-  const score = (g: Row) => {
-    if (g.home_score !== null && g.away_score !== null) return `${g.away_score}–${g.home_score}`;
-    const r = g.records.find((x) => x.status === 'final');
-    return r ? `${r.away_score}–${r.home_score}` : null;
-  };
-  const statusOf = (g: Row) => (g.status === 'final' || g.records.some((r) => r.status === 'final') ? 'final' : g.status);
-  const groups = (['live', 'scheduled', 'final'] as const).map((s) => ({ s, list: (data?.games ?? []).filter((g) => statusOf(g) === s) }));
-  const titles = { live: t('games.live'), scheduled: t('games.upcoming'), final: t('games.finished') };
+  const hasTeams = (teams.data ?? []).some((x) => !x.archived);
+  const groups = groupGames(games.data ?? []);
+  const titles = { live: t2('games.live'), scheduled: t2('games.upcoming'), final: t2('games.finished') };
+
+  const row = (g: GameListItem) => (
+    <Row
+      title={t2('games.vs', { away: g.awayName, home: g.homeName })}
+      subtitle={[g.kind === 'official' ? t2('games.official') : t2('games.friendly'), g.competition, `${formatDayMonth(g.startsAt, lang)} ${formatTime(g.startsAt, lang)}`].filter(Boolean).join(' · ')}
+      right={g.status === 'live' ? <Chip label={t2('games.live')} tone="orange" /> : g.score ? <Chip label={`${g.score[0]} : ${g.score[1]}`} /> : undefined}
+      onPress={() => router.push({ pathname: '/game/[id]', params: { id: g.id } })}
+    />
+  );
 
   return (
-    <Screen title={t('tabs.games')} tab>
-      <ErrorText message={error} />
-      {coach && data?.hasTeams ? <Button icon="add" label={t('games.create')} onPress={() => router.push({ pathname: '/event/edit', params: { kind: 'game' } })} /> : null}
-      {data && !data.hasTeams ? <EmptyState icon="shirt-outline" text={t('games.needTeam')} /> : null}
-      {data?.hasTeams && !data.games.length ? <EmptyState icon="baseball-outline" text={t('games.none')} /> : null}
-      {groups.map(({ s, list }) =>
-        list.length ? (
-          <Section key={s} title={titles[s]}>
-            {list.map((g) => (
-              <ListItem
-                key={g.id}
-                title={t('games.vs', { away: g.away?.name ?? '?', home: g.home?.name ?? '?' })}
-                subtitle={[g.kind === 'official' ? t('games.official') : null, g.competition, formatDateTime(g.starts_at, locale)].filter(Boolean).join(' · ')}
-                href={{ pathname: '/game/[id]', params: { id: g.id } }}
-                trailing={s === 'live' ? <Pill label={t('games.live')} tone="accent" dot /> : score(g) ? <Pill label={score(g)!} /> : undefined}
-              />
+    <Screen onRefresh={() => games.refetch()}>
+      {canCoach(me.data?.role) && hasTeams ? (
+        <Button label={t2('games.create')} icon="add" onPress={() => router.push({ pathname: '/event/edit', params: { kind: 'game' } })} />
+      ) : null}
+      {!hasTeams ? (
+        <Card>
+          <Empty text={t2('games.needTeam')} />
+        </Card>
+      ) : !games.data?.length ? (
+        <Card>
+          <Empty text={t2('games.none')} />
+        </Card>
+      ) : null}
+      {(['live', 'scheduled', 'final'] as const).map((s) =>
+        groups[s].length ? (
+          <Card key={s}>
+            <SectionHeader title={titles[s]} />
+            {groups[s].map((g, i) => (
+              <View key={g.id}>
+                {i > 0 ? <Divider /> : null}
+                {row(g)}
+              </View>
             ))}
-          </Section>
+          </Card>
         ) : null,
       )}
     </Screen>

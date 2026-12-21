@@ -76,4 +76,27 @@ t s3 1 "$(su_ "insert into storage.objects (bucket_id, name) values ('announceme
 t s3 "$C3/a.jpg" "with a as (select save_announcement(null,'$C3','Hi','B',false,array[]::uuid[],'$C3/a.jpg') id) select save_announcement((select id from a),'$C3','X','B',false,array[]::uuid[]); select image_path from announcements"
 t g3 fail "select save_announcement(null,'$C3','Hi','B',false,array[]::uuid[])"
 
+# 集合時間與地點：教練與管理員可以設定，必須早於開始；成員看得到
+MEET="'2026-12-20 17:30+01'"
+t s3 '17:30|一壘側' "select set_event_meet('$E3',$MEET,'一壘側'); select to_char(meet_at at time zone 'Europe/Zurich','HH24:MI')||'|'||meet_point from events where id='$E3'"
+t a3 ok "select set_event_meet('$E3',$MEET,null)"
+t g3 fail "select set_event_meet('$E3',$MEET,'x')"
+t x fail "select set_event_meet('$E3',$MEET,'x')"
+t s3 fail "select set_event_meet('$E3','2026-12-20 18:30+01','x')"
+t s3 fail "select set_event_meet('$E3',$MEET,repeat('x',101))"
+t s3 t "select set_event_meet('$E3',null,null); select meet_at is null and meet_point is null from events where id='$E3'"
+t g3 '一壘側' "$(as s3); select set_event_meet('$E3',$MEET,'一壘側'); $(as g3); select meet_point from events where id='$E3'"
+
+# 請假原因：只有本人、家長、教練與管理員看得到；一般成員透過 event_attendance 只看到出席狀態
+SICK="$(as g3); select set_rsvp('$E3','$PK','no','sick')"
+MEMBER="$(su_ "insert into public.club_members (club_id, user_id, role) values ('$C3','$O1','member')")"
+t g3 'no|sick' "$SICK; select rsvp||'|'||reason from attendance where event_id='$E3' and player_id='$PK'"
+t s3 'sick' "$SICK; $(as s3); select reason from attendance where event_id='$E3' and player_id='$PK'"
+t o1 0 "$MEMBER; $SICK; $(as o1); select count(*) from attendance where event_id='$E3'"
+t o1 'no|' "$MEMBER; $SICK; $(as o1); select rsvp||'|'||coalesce(reason,'') from event_attendance('$E3') where player_id='$PK'"
+t s3 'no|sick' "$SICK; $(as s3); select rsvp||'|'||reason from event_attendance('$E3') where player_id='$PK'"
+t a3 'sick' "$SICK; $(as a3); select reason from event_attendance('$E3') where player_id='$PK'"
+t g3 'sick' "$SICK; select reason from event_attendance('$E3') where player_id='$PK'"
+t x 0 "$SICK; $(as x); select count(*) from event_attendance('$E3')"
+
 echo "calendar: $pass passed, $fail failed"; [[ $fail == 0 ]]

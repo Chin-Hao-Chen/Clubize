@@ -1,8 +1,8 @@
 import { useState } from 'react';
 
-import { ThemedText } from '@/components/themed-text';
-import { Button, Card, ErrorText, Field, IconTile, Screen } from '@/components/ui';
-import { useI18n } from '@/i18n';
+import { ThemedText } from '@/components/v2/themed-text';
+import { Button, Card, ErrorText, Field, IconTile, Screen } from '@/components/v2/ui';
+import { useI18n } from '@/i18n/v2';
 import { useAuth } from '@/lib/auth';
 
 // 第一次登入：輸入其他成員會看到的名稱

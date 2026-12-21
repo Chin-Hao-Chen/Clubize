@@ -1,131 +1,69 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
-import { PlayerLinks } from '@/components/player-links';
-import { ThemedText } from '@/components/themed-text';
-import { Card, EmptyState, ErrorText, Screen, Section } from '@/components/ui';
-import { useI18n } from '@/i18n';
+import { Avatar, Card, ErrorView, Loading, Screen, T } from '@/components/ui';
+import { RequireRepo } from '@/data/DataProvider';
+import { BaseballPlayerStats } from '@/components/player-stats';
+import { useAttendanceRate, usePlayer, useTeams } from '@/data/queries';
+import { useLang } from '@/i18n/useLang';
 import { attendanceRate } from '@/lib/calendar';
-import { avg, era, fmt2, fmt3, ip, obp, ops, slg, whip, type Batting, type Pitching } from '@/lib/scoring/stats';
-import { totalsFrom, type StatRow } from '@/lib/scoring/totals';
-import { supabase } from '@/lib/supabase';
-import { fullName } from '@/lib/teams';
-import { must, useLoad } from '@/lib/use-load';
+import { logoInitial } from '@/lib/club-logo-initial';
 
-// 球員頁：本季（日曆年度）與生涯的打擊、投球數據（只算每場的正式記錄）
-export default function PlayerScreen() {
+/** 球員頁：背號、姓名、球隊、守備位置、打擊／投球習慣、今年練習出席率。成績在比賽記分接上後顯示。 */
+function PlayerScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { t } = useI18n();
+  const { t } = useLang();
+  const player = usePlayer(id);
+  const teams = useTeams();
   const year = new Date().getFullYear();
-  const { data, error } = useLoad(async () => {
-    const player = await must<{ first_name: string; last_name: string }>(supabase.from('players').select('first_name, last_name').eq('id', id).single());
-    const [rows, att] = await Promise.all([
-      must<StatRow[]>(supabase.from('player_season_stats').select('stat, total, year').eq('player_id', id)),
-      must<{ expected: number; present: number }[]>(supabase.from('player_attendance').select('expected, present').eq('player_id', id).eq('year', year)),
-    ]);
-    return { name: fullName(player), season: totalsFrom(rows.filter((r) => r.year === year)), career: totalsFrom(rows), att: att[0] ?? null };
-  }, [id]);
+  const att = useAttendanceRate(id, year);
 
-  const block = (title: string, x: { bat: Batting; pit: Pitching }) => (
-    <Section title={title}>
-      {x.bat.g === 0 && x.pit.g === 0 ? (
-        <EmptyState icon="stats-chart-outline" text={t('playerStats.none')} />
-      ) : (
-        <>
-          {x.bat.g > 0 ? (
-            <Card>
-              <ThemedText type="smallBold">
-                {t('playerStats.batting')} · {t('playerStats.games', { n: x.bat.g })}
-              </ThemedText>
-              <Cells
-                cells={[
-                  [t('playerStats.avg'), fmt3(avg(x.bat))],
-                  [t('playerStats.obp'), fmt3(obp(x.bat))],
-                  [t('playerStats.slg'), fmt3(slg(x.bat))],
-                  [t('playerStats.ops'), fmt3(ops(x.bat))],
-                ]}
-              />
-              <Cells
-                cells={[
-                  [t('playerStats.ab'), x.bat.ab],
-                  [t('playerStats.h'), x.bat.h],
-                  [t('playerStats.hr'), x.bat.hr],
-                  [t('playerStats.rbi'), x.bat.rbi],
-                  [t('playerStats.r'), x.bat.r],
-                  [t('playerStats.sb'), x.bat.sb],
-                ]}
-              />
-            </Card>
-          ) : null}
-          {x.pit.g > 0 ? (
-            <Card>
-              <ThemedText type="smallBold">
-                {t('playerStats.pitching')} · {t('playerStats.games', { n: x.pit.g })}
-              </ThemedText>
-              <Cells
-                cells={[
-                  [t('playerStats.era'), fmt2(era(x.pit))],
-                  [t('playerStats.whip'), fmt2(whip(x.pit))],
-                  [t('playerStats.ip'), ip(x.pit.o)],
-                ]}
-              />
-              <Cells
-                cells={[
-                  [t('playerStats.w'), x.pit.w],
-                  [t('playerStats.l'), x.pit.l],
-                  [t('playerStats.sv'), x.pit.sv],
-                  [t('playerStats.k'), x.pit.k],
-                  [t('playerStats.bb'), x.pit.bb],
-                ]}
-              />
-            </Card>
-          ) : null}
-        </>
-      )}
-    </Section>
-  );
+  if (player.isLoading) return <Loading />;
+  if (player.error) return <ErrorView error={player.error} onRetry={player.refetch} />;
+  const p = player.data!;
+  const name = `${p.firstName} ${p.lastName}`.trim();
 
   return (
     <Screen>
-      <Stack.Screen options={{ title: data?.name ?? '' }} />
-      <ErrorText message={error} />
-      {data ? (
-        <Section title={t('event.rateTitle', { year })}>
-          {data.att && data.att.expected > 0 ? (
-            <Card>
-              <Cells
-                cells={[
-                  [t('event.rate'), `${attendanceRate(data.att.expected, data.att.present)}%`],
-                  [t('event.present'), data.att.present],
-                  [t('event.expected'), data.att.expected],
-                ]}
-              />
-            </Card>
-          ) : (
-            <EmptyState icon="checkbox-outline" text={t('event.noRate')} />
-          )}
-        </Section>
-      ) : null}
-      {data ? block(`${t('playerStats.season')} ${year}`, data.season) : null}
-      {data ? block(t('playerStats.career'), data.career) : null}
-      {id ? <PlayerLinks playerId={id} /> : null}
+      <Stack.Screen options={{ title: name }} />
+      <Card>
+        <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
+          <Avatar url={null} text={p.jerseyNumber ? `#${p.jerseyNumber}` : logoInitial(p.firstName)} size={72} />
+          <View style={{ flex: 1, gap: 2 }}>
+            <T variant="title">{name}</T>
+            <T variant="small">
+              {[(teams.data ?? []).filter((x) => p.teamIds.includes(x.id)).map((x) => x.name).join('、') || null, p.position ? t(`positions.${p.position}`, { defaultValue: p.position }) : null].filter(Boolean).join(' · ')}
+            </T>
+            {p.bats && p.throws ? (
+              <T variant="small">{t('player.batsThrows', { bats: t(`hand.${p.bats}`), throws: t(`hand.${p.throws}`) })}</T>
+            ) : null}
+          </View>
+        </View>
+      </Card>
+
+      <Card>
+        <T variant="smallStrong">{t('player.attendance')}</T>
+        {att.data && att.data.expected > 0 ? (
+          <T variant="title">
+            {t('player.attendanceValue', { rate: attendanceRate(att.data.expected, att.data.present) ?? 0, present: att.data.present, expected: att.data.expected })}
+          </T>
+        ) : (
+          <T variant="small">{t('player.attendanceNone')}</T>
+        )}
+      </Card>
+
+      <BaseballPlayerStats playerId={id} />
+
+      <T variant="caption">{t('player.privacy')}</T>
     </Screen>
   );
 }
 
-function Cells({ cells }: { cells: [string, string | number][] }) {
+/** 還沒載入俱樂部時（冷啟動直接開這頁）先顯示載入中。 */
+export default function PlayerScreenRoute() {
   return (
-    <View style={styles.cells}>
-      {cells.map(([l, v]) => (
-        <View key={l} style={{ flex: 1, alignItems: 'center' }}>
-          <ThemedText style={{ fontSize: 20, lineHeight: 24, fontWeight: 900 }}>{v}</ThemedText>
-          <ThemedText type="small" themeColor="textSecondary" style={{ fontSize: 11, lineHeight: 14 }} numberOfLines={1}>
-            {l}
-          </ThemedText>
-        </View>
-      ))}
-    </View>
+    <RequireRepo fallback={<Loading />}>
+      <PlayerScreen />
+    </RequireRepo>
   );
 }
-
-const styles = StyleSheet.create({ cells: { flexDirection: 'row', paddingVertical: 6 } });

@@ -1,85 +1,94 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, Stack } from 'expo-router';
-import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { ThemedText } from '@/components/themed-text';
-import { Button, EmptyState, ErrorText, IconTile, Screen } from '@/components/ui';
-import { Line, Radius, Spacing } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
-import { useI18n } from '@/i18n';
-import { useClubs } from '@/lib/clubs';
+import { Card, Divider, Empty, ErrorView, Loading, Screen, T } from '@/components/ui';
+import { RequireRepo } from '@/data/DataProvider';
+import { useMarkNotificationsRead, useNotifications } from '@/data/queries';
+import { useLang } from '@/i18n/useLang';
+import { showError } from '@/lib/confirm';
+import { localeFor } from '@/lib/dates';
 import { describeNotification, relativeTime, type AppNotification } from '@/lib/notification-text';
-import { loadNotifications, markAllRead, markRead } from '@/lib/notifications';
-import { useLoad } from '@/lib/use-load';
+import { radius, space } from '@/theme/palette';
+import { useTheme } from '@/theme/ThemeProvider';
 
-// 通知頁：新的在上面；點一則標成已讀並打開對應頁面；右上角「全部已讀」
-export default function NotificationsScreen() {
-  const { t } = useI18n();
-  const { current } = useClubs();
-  const clubId = current?.id ?? '';
-  const { data, error, reload } = useLoad(async () => (clubId ? loadNotifications(clubId) : []), [clubId]);
-  const [actionError, setActionError] = useState<string | null>(null);
-  const hasUnread = !!data?.some((n) => !n.read_at);
+/** 通知：新的在上面；點一則標成已讀並打開對應頁面；右上角「全部已讀」。 */
+function NotificationsScreen() {
+  const { colors } = useTheme();
+  const { t2, lang } = useLang();
+  const list = useNotifications();
+  const mark = useMarkNotificationsRead();
+  const locale = localeFor(lang);
 
-  const open = (n: AppNotification, href: ReturnType<typeof describeNotification>['href']) => {
-    if (!n.read_at) markRead([n.id]).catch((e: Error) => setActionError(e.message));
-    if (href) router.push(href);
-  };
-  const readAll = async () => {
-    try {
-      await markAllRead(clubId);
-      await reload();
-    } catch (e) {
-      setActionError(e instanceof Error ? e.message : String(e));
-    }
+  if (list.isLoading) return <Loading />;
+  if (list.error) return <ErrorView error={list.error} onRetry={list.refetch} />;
+  const hasUnread = list.data?.some((n) => !n.read_at);
+  const onError = (e: Error) => showError(t2('common.retry'), e.message);
+
+  const open = (n: AppNotification) => {
+    const d = describeNotification(n, t2, locale);
+    if (!n.read_at) mark.mutate(n.id, { onError });
+    if (d.href) router.push(d.href);
   };
 
   return (
-    <Screen>
+    <Screen onRefresh={() => list.refetch()}>
       <Stack.Screen
         options={{
-          title: t('notify.title'),
-          headerRight: () => (hasUnread ? <Button compact variant="ghost" label={t('notify.markAll')} onPress={readAll} /> : null),
+          title: t2('notify.title'),
+          headerRight: () =>
+            hasUnread ? (
+              <Pressable onPress={() => mark.mutate('all', { onError })} accessibilityRole="button" hitSlop={8}>
+                <T variant="smallStrong" color={colors.onHeader}>{t2('notify.markAll')}</T>
+              </Pressable>
+            ) : null,
         }}
       />
-      <ErrorText message={error ?? actionError} />
-      {data && !data.length ? <EmptyState icon="notifications-outline" text={t('notify.none')} /> : null}
-      {data?.map((n) => (
-        <NotificationRow key={n.id} n={n} onOpen={open} />
-      ))}
+      <Card>
+        {list.data?.length ? (
+          list.data.map((n, i) => {
+            const d = describeNotification(n, t2, locale);
+            const unread = !n.read_at;
+            return (
+              <View key={n.id}>
+                {i > 0 ? <Divider /> : null}
+                <Pressable
+                  onPress={() => open(n)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${unread ? `${t2('notify.unread')}, ` : ''}${d.title}, ${d.body}`}
+                  style={({ pressed }) => [styles.item, pressed && { opacity: 0.6 }]}>
+                  <View style={[styles.icon, { backgroundColor: unread ? colors.orangeBg : colors.line2 }]}>
+                    <Ionicons name={d.icon} size={20} color={unread ? colors.orangeFg : colors.muted} />
+                  </View>
+                  <View style={{ flex: 1, gap: 2 }}>
+                    <T variant={unread ? 'bodyStrong' : 'body'}>{d.title}</T>
+                    {d.body ? <T variant="small" numberOfLines={2}>{d.body}</T> : null}
+                    <T variant="caption">{relativeTime(n.created_at, new Date(), t2, locale)}</T>
+                  </View>
+                  {unread ? <View style={[styles.dot, { backgroundColor: colors.badge }]} /> : null}
+                </Pressable>
+              </View>
+            );
+          })
+        ) : (
+          <Empty text={t2('notify.none')} />
+        )}
+      </Card>
     </Screen>
   );
 }
 
-function NotificationRow({ n, onOpen }: { n: AppNotification; onOpen: (n: AppNotification, href: ReturnType<typeof describeNotification>['href']) => void }) {
-  const theme = useTheme();
-  const { t, locale } = useI18n();
-  const d = describeNotification(n, t, locale);
-  const unread = !n.read_at;
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`${unread ? `${t('notify.unread')}, ` : ''}${d.title}, ${d.body}`}
-      onPress={() => onOpen(n, d.href)}
-      style={({ pressed }) => [styles.row, { backgroundColor: theme.backgroundElement, borderColor: theme.border, opacity: pressed ? 0.6 : 1 }]}>
-      <IconTile name={d.icon} tone={unread ? 'accent' : 'brand'} />
-      <View style={{ flex: 1, gap: 2 }}>
-        <ThemedText type={unread ? 'smallBold' : 'small'}>{d.title}</ThemedText>
-        {d.body ? (
-          <ThemedText type="small" themeColor="textSecondary" numberOfLines={2}>
-            {d.body}
-          </ThemedText>
-        ) : null}
-        <ThemedText type="small" themeColor="textSecondary" style={{ fontSize: 12 }}>
-          {relativeTime(n.created_at, new Date(), t, locale)}
-        </ThemedText>
-      </View>
-      {unread ? <View style={[styles.dot, { backgroundColor: theme.accent }]} /> : null}
-    </Pressable>
-  );
-}
-
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', gap: Spacing.three, alignItems: 'flex-start', padding: Spacing.three, borderRadius: Radius.md, borderWidth: Line },
+  item: { flexDirection: 'row', gap: space.md, paddingVertical: space.md, alignItems: 'flex-start' },
+  icon: { width: 40, height: 40, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
   dot: { width: 10, height: 10, borderRadius: 5, marginTop: 6 },
 });
+
+/** 還沒載入俱樂部時（冷啟動直接開這頁）先顯示載入中。 */
+export default function NotificationsScreenRoute() {
+  return (
+    <RequireRepo fallback={<Loading />}>
+      <NotificationsScreen />
+    </RequireRepo>
+  );
+}

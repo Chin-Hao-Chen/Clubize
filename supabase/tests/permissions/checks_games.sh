@@ -67,6 +67,9 @@ t s3 5 "select finalize_record('$R3',5,3,$(ST 2)); $(as o1); select choose_offic
 t s3 fail "select finalize_record('$R3',5,3,$(ST 2)); select choose_official_record('$GM','$R3')"
 t a2 fail "$(as s3); select finalize_record('$R3',5,3,$(ST 2)); $(as a2); select choose_official_record('$GM','$R3')"
 t s3 1 "select finalize_record('$R3',5,3,$(ST 2)); $(as o1); select choose_official_record('$GM','$R3'); select games from player_season_stats where player_id='$PK' and stat='batting.h' and season_id='$S1'"
+# 個人失誤存在 fielding，採用後出現在生涯成績（第 3 批：失誤記下守備員）
+t s3 1 "select finalize_record('$R3',5,3,'[{\"player_id\":\"$PK\",\"batting\":{\"ab\":3},\"fielding\":{\"e\":1}}]'); $(as o1); select choose_official_record('$GM','$R3'); select total from player_career_stats where player_id='$PK' and stat='fielding.e'"
+t s3 fail "select finalize_record('$R3',5,3,'[{\"player_id\":\"$PK\",\"fielding\":{\"e\":-1}}]')"
 # 友誼賽：只有一個俱樂部在管（對手是自己代管的訪客隊）就直接採用；兩個俱樂部要都選同一份
 t a3 $RF "select finalize_record('$RF',1,0,'[]'); select choose_official_record('$GF','$RF'); select official_record_id from games where id='$GF'"
 t a3 none "select choose_official_record('$GF2','$RF2'); select coalesce(official_record_id::text,'none') from games where id='$GF2'"

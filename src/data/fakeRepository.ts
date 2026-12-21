@@ -1,0 +1,296 @@
+import type { AppNotification } from '@/lib/notification-text';
+import type { Role } from '@/lib/roles';
+
+import { summarize } from './mappers';
+import type { ClubRepository, EventScope, PostFilter } from './repository';
+import { myPlayers, type Attendance, type ChildPick, type ChildRequest, type Member, type NewPlayerInput, type Club, type ClubEvent, type EventInput, type MyContext, type Player, type Post, type PostInput, type RsvpStatus, type Team, type Venue } from './types';
+
+export type FakeData = {
+  club: Club;
+  me: MyContext;
+  teams: Team[];
+  players: Player[];
+  events: ClubEvent[];
+  attendance: Attendance[];
+  posts: Post[];
+  venues: Venue[];
+  notifications: AppNotification[];
+  members?: Member[];
+  teamStaff?: { teamId: string; userId: string }[];
+  childRequests?: ChildRequest[];
+};
+
+const notFound = (what: string) => new Error(`${what} not found`);
+
+/** 記憶體版的資料存取，只給測試用。 */
+export class FakeRepository implements ClubRepository {
+  private seq = 0;
+  constructor(private data: FakeData) {}
+  get scope() {
+    return `${this.data.me.userId}:${this.clubId}`;
+  }
+
+  get clubId() {
+    return this.data.club.id;
+  }
+
+  async getClub() {
+    return this.data.club;
+  }
+  async getMe() {
+    return this.data.me;
+  }
+  async listTeams() {
+    return this.data.teams.filter((t) => !t.archived);
+  }
+  async getTeam(id: string) {
+    const t = this.data.teams.find((x) => x.id === id);
+    if (!t) throw notFound('team');
+    return t;
+  }
+  async listPlayers(teamId: string) {
+    return this.data.players.filter((p) => p.teamIds.includes(teamId)).map((p) => ({ ...p, teamId }));
+  }
+  async getPlayer(id: string) {
+    const p = this.data.players.find((x) => x.id === id);
+    if (!p) throw notFound('player');
+    return p;
+  }
+
+  async listEvents(scope: EventScope, opts: { from: string; to: string }) {
+    const mine = new Set(myPlayers(this.data.me).flatMap((p) => p.teamIds));
+    return this.data.events
+      .filter((e) => e.startsAt >= opts.from && e.startsAt < opts.to)
+      .filter((e) => {
+        if (scope.kind === 'team') return e.teamIds.includes(scope.teamId);
+        if (scope.kind === 'mine') return e.teamIds.length === 0 || e.teamIds.some((t) => mine.has(t));
+        return true;
+      })
+      .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+  }
+  async getEvent(id: string) {
+    const e = this.data.events.find((x) => x.id === id);
+    if (!e) throw notFound('event');
+    return e;
+  }
+  async listAttendance(eventId: string) {
+    return this.data.attendance.filter((a) => a.eventId === eventId);
+  }
+  async getAttendanceSummary(eventId: string) {
+    const e = await this.getEvent(eventId);
+    const roster = this.data.players.filter((p) => p.teamIds.some((t) => e.teamIds.includes(t))).map((p) => p.id);
+    return summarize(await this.listAttendance(eventId), roster);
+  }
+  private upsertAttendance(eventId: string, playerId: string, change: Partial<Attendance>) {
+    const i = this.data.attendance.findIndex((a) => a.eventId === eventId && a.playerId === playerId);
+    const prev: Attendance = i >= 0 ? this.data.attendance[i] : { eventId, playerId, status: null, reason: null, checkedIn: false };
+    const next = { ...prev, ...change };
+    if (i >= 0) this.data.attendance[i] = next;
+    else this.data.attendance.push(next);
+  }
+  async setRsvp(eventId: string, playerId: string, status: RsvpStatus, reason: string | null) {
+    this.upsertAttendance(eventId, playerId, { status, reason: status === 'absent' ? reason : null });
+  }
+  async setCheckIn(eventId: string, playerId: string, present: boolean) {
+    this.upsertAttendance(eventId, playerId, { checkedIn: present });
+  }
+  async createEvent(input: EventInput, starts: string[] = [input.startsAt]) {
+    const ids = starts.map((startsAt) => {
+      const id = `e${++this.seq}`;
+      this.data.events.push(this.toEvent(id, { ...input, startsAt }, false));
+      return id;
+    });
+    return ids[0];
+  }
+  async updateEvent(id: string, input: EventInput) {
+    const e = await this.getEvent(id);
+    Object.assign(e, this.toEvent(id, input, e.cancelled));
+  }
+  private toEvent(id: string, i: EventInput, cancelled: boolean): ClubEvent {
+    const venue = this.data.venues.find((v) => v.id === i.venueId) ?? null;
+    return { id, clubId: this.clubId, teamIds: i.teamIds, kind: i.kind, title: i.title, startsAt: i.startsAt, endsAt: i.endsAt, meetAt: i.meetAt, meetPoint: i.meetPoint, venue, gameId: null, cancelled, notes: i.notes };
+  }
+  async setEventCancelled(id: string, cancelled: boolean) {
+    (await this.getEvent(id)).cancelled = cancelled;
+  }
+  async deleteEvent(id: string) {
+    this.data.events = this.data.events.filter((e) => e.id !== id);
+    this.data.attendance = this.data.attendance.filter((a) => a.eventId !== id);
+  }
+  async listVenues() {
+    return this.data.venues;
+  }
+
+  async listPosts(filter: PostFilter, opts?: { limit?: number }) {
+    const mine = new Set(myPlayers(this.data.me).flatMap((p) => p.teamIds));
+    const list = this.data.posts.filter((p) => {
+      if (filter === 'club') return p.teamIds.length === 0;
+      if (filter === 'mine') return p.teamIds.length === 0 || p.teamIds.some((t) => mine.has(t));
+      return true;
+    });
+    return list.slice(0, opts?.limit ?? list.length);
+  }
+  async getPost(id: string) {
+    const p = this.data.posts.find((x) => x.id === id);
+    if (!p) throw notFound('post');
+    return p;
+  }
+  async savePost(id: string | null, input: PostInput) {
+    const postId = id ?? `a${++this.seq}`;
+    const post: Post = { id: postId, clubId: this.clubId, ...input, imageUrl: null, createdAt: new Date().toISOString(), authorId: this.data.me.userId };
+    this.data.posts = [post, ...this.data.posts.filter((p) => p.id !== postId)];
+    return postId;
+  }
+  async deletePost(id: string) {
+    this.data.posts = this.data.posts.filter((p) => p.id !== id);
+  }
+  async uploadPostImage(localUri: string) {
+    return { path: `fake/${localUri}`, url: localUri };
+  }
+
+  async listNotifications() {
+    return this.data.notifications;
+  }
+  async markNotificationRead(id: string) {
+    const n = this.data.notifications.find((x) => x.id === id);
+    if (n) n.read_at = new Date().toISOString();
+  }
+  async markAllNotificationsRead() {
+    for (const n of this.data.notifications) n.read_at ??= new Date().toISOString();
+  }
+
+  // ---------- 成員與角色 ----------
+  private get members() {
+    return (this.data.members ??= []);
+  }
+  private get requests() {
+    return (this.data.childRequests ??= []);
+  }
+  async listMembers() {
+    return this.members;
+  }
+  async setMemberRole(userId: string, role: Role) {
+    const m = this.members.find((x) => x.userId === userId);
+    if (!m) throw notFound('member');
+    if (m.role === 'admin' && role !== 'admin' && this.members.filter((x) => x.role === 'admin').length === 1) throw new Error('last admin');
+    m.role = role;
+  }
+  async setMemberTitle(userId: string, title: string | null) {
+    const m = this.members.find((x) => x.userId === userId);
+    if (m) m.title = title;
+  }
+  async removeMember(userId: string) {
+    const m = this.members.find((x) => x.userId === userId);
+    if (m?.role === 'admin' && this.members.filter((x) => x.role === 'admin').length === 1) throw new Error('last admin');
+    this.data.members = this.members.filter((x) => x.userId !== userId);
+  }
+  async linkPlayerUser(playerId: string, userId: string | null) {
+    const p = await this.getPlayer(playerId);
+    p.userId = userId;
+  }
+  async addGuardian(playerId: string, userId: string) {
+    const m = this.members.find((x) => x.userId === userId);
+    if (m && !m.childIds.includes(playerId)) m.childIds.push(playerId);
+    if (userId === this.data.me.userId && !this.data.me.children.some((c) => c.id === playerId)) this.data.me.children.push(await this.getPlayer(playerId));
+  }
+  async removeGuardian(playerId: string, userId: string) {
+    const m = this.members.find((x) => x.userId === userId);
+    if (m) m.childIds = m.childIds.filter((id) => id !== playerId);
+    if (userId === this.data.me.userId) this.data.me.children = this.data.me.children.filter((c) => c.id !== playerId);
+  }
+  async unlinkMe(playerId: string) {
+    await this.removeGuardian(playerId, this.data.me.userId);
+    this.data.me.ownPlayers = this.data.me.ownPlayers.filter((p) => p.id !== playerId);
+  }
+  async listTeamStaff(teamId: string) {
+    return (this.data.teamStaff ?? [])
+      .filter((x) => x.teamId === teamId)
+      .map((x) => ({ userId: x.userId, name: this.data.members?.find((m) => m.userId === x.userId)?.name ?? '' }));
+  }
+  async setTeamStaff(teamId: string, userId: string, on: boolean) {
+    const list = (this.data.teamStaff ?? []).filter((x) => !(x.teamId === teamId && x.userId === userId));
+    this.data.teamStaff = on ? [...list, { teamId, userId }] : list;
+  }
+  async addPlayer(teamId: string, input: NewPlayerInput) {
+    const id = `new-player-${++this.seq}`;
+    this.data.players.push({
+      id, teamId, teamIds: [teamId], firstName: input.firstName, lastName: input.lastName,
+      jerseyNumber: input.jersey === null ? null : String(input.jersey), position: input.position, bats: input.bats ?? null, throws: input.throws ?? null, userId: null,
+    });
+    return id;
+  }
+  async updateRosterEntry(_teamId: string, playerId: string, jersey: number | null, position: string | null) {
+    const p = await this.getPlayer(playerId);
+    p.jerseyNumber = jersey === null ? null : String(jersey);
+    p.position = position;
+  }
+  async endRosterEntry(teamId: string, playerId: string) {
+    const p = await this.getPlayer(playerId);
+    p.teamIds = p.teamIds.filter((t) => t !== teamId);
+  }
+  async listChildRequests() {
+    return this.requests;
+  }
+  async requestChildLink(teamId: string, pick: ChildPick) {
+    const playerId = 'playerId' in pick ? pick.playerId : null;
+    const same = playerId && this.requests.find((r) => r.status === 'pending' && r.playerId === playerId && r.requestedBy === this.data.me.userId);
+    if (same) return same.id;
+    const id = `r${++this.seq}`;
+    this.requests.push({
+      id, teamId, playerId,
+      firstName: 'firstName' in pick ? pick.firstName : null,
+      lastName: 'lastName' in pick ? pick.lastName : null,
+      status: 'pending', requestedBy: this.data.me.userId, requesterName: this.data.me.displayName, createdAt: new Date().toISOString(),
+    });
+    return id;
+  }
+  async cancelChildLink(id: string) {
+    const r = this.requests.find((x) => x.id === id && x.status === 'pending');
+    if (!r) throw notFound('request');
+    r.status = 'cancelled';
+  }
+  async decideChildLink(id: string, approve: boolean, jersey: number | null) {
+    const r = this.requests.find((x) => x.id === id && x.status === 'pending');
+    if (!r) throw notFound('request');
+    r.status = approve ? 'approved' : 'declined';
+    if (!approve) return null;
+    const playerId = r.playerId ?? (await this.addPlayer(r.teamId, { firstName: r.firstName ?? '', lastName: r.lastName ?? '', jersey, position: null }));
+    await this.addGuardian(playerId, r.requestedBy);
+    return playerId;
+  }
+  async deleteMyAccount() {
+    if (this.members.find((x) => x.userId === this.data.me.userId)?.role === 'admin' && this.members.filter((x) => x.role === 'admin').length === 1) {
+      throw new Error('last admin');
+    }
+  }
+
+  async createTeam(name: string) {
+    const id = `new-team-${++this.seq}`;
+    this.data.teams.push({ ...this.data.teams[0], id, name: name.trim(), shortName: null, playerCount: 0, archived: false });
+    return id;
+  }
+  async createVenue(name: string) {
+    const id = `new-venue-${++this.seq}`;
+    this.data.venues.push({ id, name: name.trim(), address: null });
+    return id;
+  }
+  async getAttendanceRate(_playerId: string, _year: number) {
+    return { expected: 0, present: 0 };
+  }
+  async leaveClub() {
+    const me = this.data.me.userId;
+    if (this.members.find((x) => x.userId === me)?.role === 'admin' && this.members.filter((x) => x.role === 'admin').length === 1) {
+      throw new Error('last admin');
+    }
+    this.data.members = this.members.filter((x) => x.userId !== me);
+  }
+  async listGuestTeams() {
+    return [];
+  }
+  async listGames() {
+    return [];
+  }
+  async getPlayerStats(_playerId: string) {
+    return [];
+  }
+}

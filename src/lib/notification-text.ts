@@ -37,7 +37,7 @@ export function describeNotification(n: AppNotification, t: T, locale: string): 
   const event = () => [s(d.title), when(d.starts_at, locale)].filter(Boolean).join(' · ');
   switch (n.kind) {
     case 'announcement':
-      return { icon: ICONS[n.kind], title: t('notify.announcement'), body: s(d.title), href: '/announcements' };
+      return { icon: ICONS[n.kind], title: t('notify.announcement'), body: s(d.title), href: n.ref_id ? (`/news/${n.ref_id}` as Href) : '/news' };
     case 'event_new':
     case 'event_changed':
     case 'event_cancelled':
@@ -47,14 +47,14 @@ export function describeNotification(n: AppNotification, t: T, locale: string): 
         icon: ICONS[n.kind],
         title: t('notify.game_final'),
         body: `${s(d.home)} ${s(d.home_score)} : ${s(d.away_score)} ${s(d.away)}`,
-        href: n.ref_id ? (`/game/${n.ref_id}` as Href) : null,
+        href: '/games',
       };
     case 'member_joined':
       return {
         icon: ICONS[n.kind],
         title: t('notify.member_joined'),
         body: t('notify.joinedBody', { name: s(d.name) || '?', role: t(`roles.${s(d.role) === 'admin' || s(d.role) === 'staff' ? s(d.role) : 'member'}`) }),
-        href: '/club',
+        href: '/teams',
       };
     default:
       return { icon: 'notifications-outline', title: '', body: '', href: null };

@@ -1,0 +1,100 @@
+import type { AppNotification } from '@/lib/notification-text';
+import type { Role } from '@/lib/roles';
+
+import type {
+  Attendance,
+  AttendanceSummary,
+  ChildPick,
+  ChildRequest,
+  Club,
+  ClubEvent,
+  EventInput,
+  GameListItem,
+  Member,
+  MyContext,
+  NewPlayerInput,
+  Player,
+  Post,
+  PostInput,
+  RsvpStatus,
+  SeasonStats,
+  Team,
+  Venue,
+} from './types';
+
+export type EventScope = { kind: 'mine' } | { kind: 'all' } | { kind: 'team'; teamId: string };
+export type PostFilter = 'all' | 'club' | 'mine';
+
+/** 畫面需要的所有資料存取，範圍是一個俱樂部。正式版是 SupabaseRepository，測試用 FakeRepository。 */
+export interface ClubRepository {
+  readonly clubId: string;
+  /** 快取範圍：登入者＋俱樂部。換人登入時快取不共用。 */
+  readonly scope: string;
+
+  getClub(): Promise<Club>;
+  getMe(): Promise<MyContext>;
+
+  listTeams(): Promise<Team[]>;
+  getTeam(teamId: string): Promise<Team>;
+  listPlayers(teamId: string): Promise<Player[]>;
+  getPlayer(playerId: string): Promise<Player>;
+
+  listEvents(scope: EventScope, opts: { from: string; to: string }): Promise<ClubEvent[]>;
+  getEvent(eventId: string): Promise<ClubEvent>;
+  listAttendance(eventId: string): Promise<Attendance[]>;
+  getAttendanceSummary(eventId: string): Promise<AttendanceSummary>;
+  setRsvp(eventId: string, playerId: string, status: RsvpStatus, reason: string | null): Promise<void>;
+  setCheckIn(eventId: string, playerId: string, present: boolean): Promise<void>;
+  /** starts 給多個開始時間就是每週重複；回傳第一個活動的 id。 */
+  createEvent(input: EventInput, starts?: string[]): Promise<string>;
+  updateEvent(eventId: string, input: EventInput): Promise<void>;
+  setEventCancelled(eventId: string, cancelled: boolean): Promise<void>;
+  deleteEvent(eventId: string): Promise<void>;
+  listVenues(): Promise<Venue[]>;
+
+  listPosts(filter: PostFilter, opts?: { limit?: number }): Promise<Post[]>;
+  getPost(postId: string): Promise<Post>;
+  savePost(postId: string | null, input: PostInput): Promise<string>;
+  deletePost(postId: string): Promise<void>;
+  uploadPostImage(localUri: string): Promise<{ path: string; url: string }>;
+
+  // 成員與角色（第 2 批）
+  listMembers(): Promise<Member[]>;
+  setMemberRole(userId: string, role: Role): Promise<void>;
+  setMemberTitle(userId: string, title: string | null): Promise<void>;
+  removeMember(userId: string): Promise<void>;
+  linkPlayerUser(playerId: string, userId: string | null): Promise<void>;
+  addGuardian(playerId: string, userId: string): Promise<void>;
+  removeGuardian(playerId: string, userId: string): Promise<void>;
+  unlinkMe(playerId: string): Promise<void>;
+  /** 每隊負責教練的名字（俱樂部成員都看得到）。 */
+  listTeamStaff(teamId: string): Promise<{ userId: string; name: string }[]>;
+  setTeamStaff(teamId: string, userId: string, on: boolean): Promise<void>;
+  addPlayer(teamId: string, input: NewPlayerInput): Promise<string>;
+  updateRosterEntry(teamId: string, playerId: string, jersey: number | null, position: string | null): Promise<void>;
+  endRosterEntry(teamId: string, playerId: string): Promise<void>;
+  listChildRequests(): Promise<ChildRequest[]>;
+  requestChildLink(teamId: string, pick: ChildPick): Promise<string>;
+  cancelChildLink(id: string): Promise<void>;
+  /** 核准回傳球員 id；拒絕回傳 null。 */
+  decideChildLink(id: string, approve: boolean, jersey: number | null): Promise<string | null>;
+  deleteMyAccount(): Promise<void>;
+  // ---------- 補齊 main 版功能 ----------
+  createTeam(name: string): Promise<string>;
+  createVenue(name: string): Promise<string>;
+  /** 今年已點名、未取消的練習：應到與實到次數。 */
+  getAttendanceRate(playerId: string, year: number): Promise<{ expected: number; present: number }>;
+  /** 自己退出目前的俱樂部（唯一管理員會被拒絕：last admin）。 */
+  leaveClub(): Promise<void>;
+  // ---------- 第 3 批：比賽 ----------
+  /** 代管的訪客球隊（當作對手）。 */
+  listGuestTeams(): Promise<{ id: string; name: string }[]>;
+  /** 俱樂部球隊參加的比賽（不含取消），新的在前。 */
+  listGames(): Promise<GameListItem[]>;
+  /** 球員每季成績（只算每場的正式記錄）。 */
+  getPlayerStats(playerId: string): Promise<SeasonStats[]>;
+
+  listNotifications(): Promise<AppNotification[]>;
+  markNotificationRead(id: string): Promise<void>;
+  markAllNotificationsRead(): Promise<void>;
+}
