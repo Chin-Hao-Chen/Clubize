@@ -2,11 +2,11 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { ThemedText } from '@/components/themed-text';
-import { Button, Card, EmptyState, ErrorText, Section, Segmented } from '@/components/ui';
+import { ThemedText } from '@/components/v2/themed-text';
+import { Button, Card, EmptyState, ErrorText, Section, Segmented } from '@/components/v2/ui';
 import { Line, Radius } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { useI18n } from '@/i18n';
+import { useI18n } from '@/i18n/v2';
 import { DEFAULT_SLOTS, playerLabel, slotLineup, type GameContext, type RecordSetup, type RosterPlayer } from '@/lib/scoring/data';
 import { FIELD_POSITIONS, POSITIONS, type LineupInput, type Pos } from '@/lib/scoring/engine';
 import { battersRange, INNING_CHOICES, type GameRules } from '@/lib/scoring/rules';

@@ -1,14 +1,16 @@
 import { isForMe, loadAnnouncement, loadAnnouncements, type Announcement } from '@/lib/announcements';
 import { signImages, uploadAnnouncementImage } from '@/lib/announcement-image';
 import { loadAttendance, loadEvent, loadEvents, rpc, type EventRow } from '@/lib/events';
+import { GAME_LIST_SELECT, toGameListItem, type GameListRow } from '@/lib/games-list';
 import { loadNotifications, markAllRead, markRead } from '@/lib/notifications';
 import { canCoach, type Role } from '@/lib/roles';
 import { supabase } from '@/lib/supabase';
+import { loadGuestTeams, loadTeams } from '@/lib/teams';
 import { must } from '@/lib/use-load';
 
 import { rsvpToStatus, statusToRsvp, summarize, toClubEvent, toPost } from './mappers';
 import type { ClubRepository, EventScope, PostFilter } from './repository';
-import { myPlayers, type Bats, type ChildPick, type ChildRequest, type Member, type NewPlayerInput, type Club, type ClubEvent, type EventInput, type MyContext, type Player, type PostInput, type RsvpStatus, type Team, type Throws, type Venue } from './types';
+import { myPlayers, type Bats, type ChildPick, type ChildRequest, type Member, type NewPlayerInput, type Club, type ClubEvent, type EventInput, type GameListItem, type MyContext, type Player, type PostInput, type RsvpStatus, type Team, type Throws, type Venue } from './types';
 
 type RosterRow = {
   team_id: string;
@@ -210,6 +212,7 @@ export class SupabaseRepository implements ClubRepository {
 
   /** 建立活動；starts 給多個時間就是每週重複，一次建好。回傳第一個活動的 id。 */
   async createEvent(i: EventInput, starts: string[] = [i.startsAt]): Promise<string> {
+    if (i.kind === 'game' && i.game) return this.saveGame(null, i);
     const ids = (await rpc('create_events', {
       p_club_id: this.clubId,
       p_kind: i.kind,
@@ -232,6 +235,10 @@ export class SupabaseRepository implements ClubRepository {
   }
 
   async updateEvent(eventId: string, i: EventInput) {
+    if (i.kind === 'game' && i.game) {
+      await this.saveGame(eventId, i);
+      return;
+    }
     const prev: EventRow = await loadEvent(eventId);
     // 先清掉舊的集合時間：活動提前時，舊集合時間會晚於新開始時間而違反資料庫檢查
     if (prev.meet_at) await rpc('set_event_meet', { p_event_id: eventId, p_meet_at: null, p_meet_point: prev.meet_point ?? null });
@@ -246,6 +253,51 @@ export class SupabaseRepository implements ClubRepository {
       p_notes: i.notes,
     });
     await this.saveMeet(eventId, i);
+  }
+
+  /** 比賽活動：新對手先建訪客俱樂部與球隊，再用 save_game_event 一次存活動與比賽。 */
+  private async saveGame(eventId: string | null, i: EventInput): Promise<string> {
+    const g = i.game!;
+    let opponentId = g.opponentId;
+    if (!opponentId) {
+      const name = g.opponentName.trim();
+      const guestClub = (await rpc('create_guest_club', { p_name: name, p_for_club: this.clubId })) as string;
+      opponentId = (await rpc('create_team', { p_club_id: guestClub, p_name: name, p_short_name: null, p_color: null })) as string;
+    }
+    if (eventId) {
+      const prev: EventRow = await loadEvent(eventId);
+      if (prev.meet_at) await rpc('set_event_meet', { p_event_id: eventId, p_meet_at: null, p_meet_point: prev.meet_point ?? null });
+    }
+    const id = (await rpc('save_game_event', {
+      p_event_id: eventId,
+      p_club_id: this.clubId,
+      p_team_id: i.teamIds[0] ?? null,
+      p_opponent_id: opponentId,
+      p_we_are: g.weAre,
+      p_kind: g.gameKind,
+      p_competition: g.gameKind === 'official' ? g.competition : null,
+      p_title: i.title,
+      p_starts_at: i.startsAt,
+      p_ends_at: i.endsAt,
+      p_venue_id: i.venueId,
+      p_notes: i.notes,
+    })) as string;
+    if (eventId || i.meetAt || i.meetPoint) await this.saveMeet(id, i).catch(() => undefined);
+    return id;
+  }
+
+  async listGuestTeams(): Promise<{ id: string; name: string }[]> {
+    return (await loadGuestTeams(this.clubId)).map((t) => ({ id: t.id, name: t.name }));
+  }
+
+  async listGames(): Promise<GameListItem[]> {
+    const teams = await loadTeams(this.clubId);
+    if (!teams.length) return [];
+    const ids = teams.map((x) => x.id).join(',');
+    const rows = await must<GameListRow[]>(
+      supabase.from('games').select(GAME_LIST_SELECT).or(`home_team_id.in.(${ids}),away_team_id.in.(${ids})`).neq('status', 'cancelled').order('starts_at', { ascending: false }).limit(100),
+    );
+    return rows.map(toGameListItem);
   }
 
   async setEventCancelled(eventId: string, cancelled: boolean) {

@@ -2,6 +2,11 @@
 
 export const scoringEn = {
   score: {
+    topShort: "Top",
+    bottomShort: "Bottom",
+    errBy: "Who made the error?",
+    errSkip: "Not sure",
+    box: { pos: "Pos", ab: "AB", h: "H", rbi: "RBI", hr: "HR", e: "E", ip: "IP", k: "K", bb: "BB", r: "R", er: "ER", batters: "Batters", pitchers: "Pitchers" },
     start: "Score this game",
     resume: "Continue scoring",
     locked: "Someone else is scoring this game.",
@@ -116,6 +121,9 @@ export const scoringEn = {
     stats: "Stats",
   },
   games: {
+    boxScore: "Box score",
+    playByPlay: "Play-by-play",
+    viewGame: "Game page",
     noRosterTitle: "No roster",
     noRosterHint: "This team has no roster in Clubize. Batters are shown as Batter 1, 2, 3… Choose how many bat.",
     create: "New game",
@@ -184,6 +192,11 @@ export const scoringEn = {
 
 export const scoringFr = {
   score: {
+    topShort: "Début",
+    bottomShort: "Fin",
+    errBy: "Qui a commis l'erreur ?",
+    errSkip: "Je ne sais pas",
+    box: { pos: "Pos", ab: "AB", h: "CS", rbi: "PP", hr: "CC", e: "E", ip: "ML", k: "RB", bb: "BB", r: "P", er: "PM", batters: "Frappeurs", pitchers: "Lanceurs" },
     start: "Tenir la feuille de match",
     resume: "Continuer la feuille",
     locked: "Quelqu'un d'autre tient déjà la feuille de ce match.",
@@ -298,6 +311,9 @@ export const scoringFr = {
     stats: "Statistiques",
   },
   games: {
+    boxScore: "Feuille de match",
+    playByPlay: "Jeu par jeu",
+    viewGame: "Page du match",
     noRosterTitle: "Pas d'effectif",
     noRosterHint: "Cette équipe n'a pas d'effectif dans Clubize. Les frappeurs s'affichent comme Frappeur 1, 2, 3… Choisissez combien frappent.",
     create: "Nouveau match",
@@ -366,6 +382,11 @@ export const scoringFr = {
 
 export const scoringDe = {
   score: {
+    topShort: "Oben",
+    bottomShort: "Unten",
+    errBy: "Wer hat den Fehler gemacht?",
+    errSkip: "Weiß nicht",
+    box: { pos: "Pos", ab: "AB", h: "H", rbi: "RBI", hr: "HR", e: "E", ip: "IP", k: "K", bb: "BB", r: "R", er: "ER", batters: "Schlagmänner", pitchers: "Pitcher" },
     start: "Spiel scoren",
     resume: "Weiter scoren",
     locked: "Jemand anderes scort dieses Spiel bereits.",
@@ -480,6 +501,9 @@ export const scoringDe = {
     stats: "Statistik",
   },
   games: {
+    boxScore: "Box Score",
+    playByPlay: "Spielverlauf",
+    viewGame: "Spielseite",
     noRosterTitle: "Kein Kader",
     noRosterHint: "Dieses Team hat keinen Kader in Clubize. Schlagleute erscheinen als Schlagmann 1, 2, 3… Wähle, wie viele schlagen.",
     create: "Neues Spiel",
@@ -548,6 +572,11 @@ export const scoringDe = {
 
 export const scoringZhHant = {
   score: {
+    topShort: "局上",
+    bottomShort: "局下",
+    errBy: "誰失誤？",
+    errSkip: "不指定",
+    box: { pos: "守位", ab: "打數", h: "安打", rbi: "打點", hr: "全壘打", e: "失誤", ip: "局數", k: "三振", bb: "保送", r: "失分", er: "責失", batters: "打者", pitchers: "投手" },
     start: "開始記分",
     resume: "繼續記分",
     locked: "另一位教練正在記這場比賽。",
@@ -662,6 +691,9 @@ export const scoringZhHant = {
     stats: "數據",
   },
   games: {
+    boxScore: "攻守紀錄表",
+    playByPlay: "文字紀錄",
+    viewGame: "比賽頁",
     noRosterTitle: "沒有名單",
     noRosterHint: "這支球隊在 Clubize 沒有名單，打者會顯示為第 1、2、3… 棒。請選擇打序人數。",
     create: "建立比賽",

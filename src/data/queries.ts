@@ -7,6 +7,16 @@ import type { EventInput, PostInput, RsvpStatus } from './types';
 /** React Query 包裝。key 以俱樂部 id 開頭，切換俱樂部時不共用快取。 */
 const useKey = () => useRepo().scope;
 
+export function useGames() {
+  const repo = useRepo();
+  return useQuery({ queryKey: [useKey(), 'games'], queryFn: () => repo.listGames() });
+}
+
+export function useGuestTeams(enabled = true) {
+  const repo = useRepo();
+  return useQuery({ queryKey: [useKey(), 'guestTeams'], queryFn: () => repo.listGuestTeams(), enabled });
+}
+
 export function useClub() {
   const repo = useRepo();
   return useQuery({ queryKey: [useKey(), 'club'], queryFn: () => repo.getClub() });

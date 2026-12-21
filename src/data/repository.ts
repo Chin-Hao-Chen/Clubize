@@ -9,6 +9,7 @@ import type {
   Club,
   ClubEvent,
   EventInput,
+  GameListItem,
   Member,
   MyContext,
   NewPlayerInput,
@@ -84,6 +85,11 @@ export interface ClubRepository {
   getAttendanceRate(playerId: string, year: number): Promise<{ expected: number; present: number }>;
   /** 自己退出目前的俱樂部（唯一管理員會被拒絕：last admin）。 */
   leaveClub(): Promise<void>;
+  // ---------- 第 3 批：比賽 ----------
+  /** 代管的訪客球隊（當作對手）。 */
+  listGuestTeams(): Promise<{ id: string; name: string }[]>;
+  /** 俱樂部球隊參加的比賽（不含取消），新的在前。 */
+  listGames(): Promise<GameListItem[]>;
 
   listNotifications(): Promise<AppNotification[]>;
   markNotificationRead(id: string): Promise<void>;

@@ -25,6 +25,8 @@ import { loadRoster, type RosterPlayer } from "@/lib/teams";
 import { must } from "@/lib/use-load";
 
 export type { RosterPlayer };
+export { GAME_LIST_SELECT, GAME_SELECT, type GameRow } from "@/lib/scoring/game-row";
+import { GAME_SELECT, type GameRow } from "@/lib/scoring/game-row";
 
 // 記錄的賽前設定：雙方打序與守位、局數；沒有名單的一方用「第 N 棒」代替（slots）
 export type RecordSetup = {
@@ -33,20 +35,6 @@ export type RecordSetup = {
   slots: [number, number];
 };
 
-type TeamRef = { name: string; club_id: string } | null;
-export type GameRow = {
-  id: string;
-  status: "scheduled" | "live" | "final" | "cancelled";
-  kind: "official" | "friendly";
-  competition: string | null;
-  starts_at: string;
-  home_team_id: string;
-  away_team_id: string;
-  home_score: number | null;
-  away_score: number | null;
-  home: TeamRef;
-  away: TeamRef;
-};
 export type RecordRow = {
   id: string;
   team_id: string;
@@ -69,12 +57,6 @@ export type GameContext = {
   events: StoredEvent[];
   going: string[];
 };
-
-export const GAME_SELECT =
-  "id, status, kind, competition, starts_at, home_team_id, away_team_id, home_score, away_score, home:teams!games_home_team_id_fkey(name, club_id), away:teams!games_away_team_id_fkey(name, club_id)";
-
-// 比賽列表：附上每份記錄的狀態與比分。games 和 game_records 之間有兩條關聯，要指定用 game_id 這條
-export const GAME_LIST_SELECT = `${GAME_SELECT}, records:game_records!game_records_game_id_fkey(status, home_score, away_score)`;
 
 // 俱樂部比賽採用草野球規則：打序人數彈性，只有投手一定要排；換下的人不能再上場
 export const clubRules = (innings: number): GameRules => ({

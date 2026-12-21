@@ -100,6 +100,7 @@ export type ClubEvent = {
   meetPoint: string | null;
   venue: Venue | null;
   gameId: string | null;
+  game?: EventGameInfo | null;
   cancelled: boolean;
   /** 活動備註。 */
   notes?: string | null;
@@ -160,6 +161,40 @@ export type EventInput = {
   venueId: string | null;
   /** 活動備註（例如「記得帶手套」）。 */
   notes: string | null;
+  /** 比賽活動才有：對手、主客場、比賽類型。 */
+  game?: GameInput;
+};
+
+/** 從行程建比賽：opponentId 為 null 時用 opponentName 建一個新的訪客球隊。 */
+export type GameInput = {
+  opponentId: string | null;
+  opponentName: string;
+  weAre: 'home' | 'away';
+  gameKind: 'official' | 'friendly';
+  competition: string | null;
+};
+
+/** 比賽活動連結的比賽。 */
+export type EventGameInfo = {
+  status: 'scheduled' | 'live' | 'final' | 'cancelled';
+  kind: 'official' | 'friendly';
+  competition: string | null;
+  homeTeamId: string;
+  awayTeamId: string;
+  homeName: string | null;
+  awayName: string | null;
+};
+
+/** 比賽分頁的一列。 */
+export type GameListItem = {
+  id: string;
+  status: 'scheduled' | 'live' | 'final';
+  kind: 'official' | 'friendly';
+  competition: string | null;
+  startsAt: string;
+  homeName: string;
+  awayName: string;
+  score: [number, number] | null;
 };
 
 export type PostInput = {

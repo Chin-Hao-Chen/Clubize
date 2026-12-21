@@ -17,6 +17,17 @@ export function toClubEvent(row: EventRow): ClubEvent {
     meetPoint: row.meet_point ?? null,
     venue: row.venue,
     gameId: row.game_id,
+    game: row.game
+      ? {
+          status: row.game.status,
+          kind: row.game.kind,
+          competition: row.game.competition,
+          homeTeamId: row.game.home_team_id,
+          awayTeamId: row.game.away_team_id,
+          homeName: row.game.home?.name ?? null,
+          awayName: row.game.away?.name ?? null,
+        }
+      : null,
     cancelled: row.cancelled_at !== null,
     notes: row.notes ?? null,
   };

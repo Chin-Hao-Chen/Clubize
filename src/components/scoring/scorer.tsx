@@ -2,13 +2,13 @@ import { useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { CountDots, Diamond, LineScore } from '@/components/scoring/board';
+import { CountDots, Diamond, LineScore, SB, SBButton, SBText } from '@/components/scoring/board';
 import { PlayLog } from '@/components/scoring/play-log';
-import { ThemedText } from '@/components/themed-text';
-import { Button, Card, ErrorText, Section, Segmented } from '@/components/ui';
+import { ThemedText } from '@/components/v2/themed-text';
+import { Button, ErrorText, Segmented } from '@/components/v2/ui';
 import { Line, Radius } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { useI18n } from '@/i18n';
+import { useI18n } from '@/i18n/v2';
 import { playerLabel, useScorer, type GameContext } from '@/lib/scoring/data';
 import {
   battingSide,
@@ -30,7 +30,7 @@ import {
   type Side,
 } from '@/lib/scoring/engine';
 
-type Draft = { k: PlayKey; batter: number | null; runners: RunnerMove[] };
+type Draft = { k: PlayKey; batter: number | null; runners: RunnerMove[]; fielder?: string | null };
 type SubMode = 'pit' | 'def' | 'ph' | 'pr' | 'end';
 
 // 投手今天的成績
@@ -69,10 +69,10 @@ export function StatCells({ cells }: { cells: [string, string | number][] }) {
     <View style={styles.cells}>
       {cells.map(([l, v]) => (
         <View key={l} style={{ flex: 1, alignItems: 'center' }}>
-          <ThemedText style={{ fontSize: 20, lineHeight: 24, fontWeight: 900 }}>{v}</ThemedText>
-          <ThemedText type="small" themeColor="textSecondary" style={{ fontSize: 11, lineHeight: 14 }} numberOfLines={1}>
+          <SBText style={{ fontSize: 20, lineHeight: 24, fontWeight: '900' }}>{v}</SBText>
+          <SBText dim style={{ fontSize: 11, lineHeight: 14 }} numberOfLines={1}>
             {l}
-          </ThemedText>
+          </SBText>
         </View>
       ))}
     </View>
@@ -82,7 +82,6 @@ export function StatCells({ cells }: { cells: [string, string | number][] }) {
 // 記分畫面（草野球的操作流程）
 export function Scorer({ ctx, onDone }: { ctx: GameContext; onDone: () => void }) {
   const { t } = useI18n();
-  const theme = useTheme();
   const sc = useScorer(ctx);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [sub, setSub] = useState<SubMode | null>(null);
@@ -109,7 +108,7 @@ export function Scorer({ ctx, onDone }: { ctx: GameContext; onDone: () => void }
 
   const press = (k: PlayKey) => {
     const d = defaultPlay(s, k);
-    if (d.direct) sc.push({ t: 'play', k, batter: d.batter, runners: d.runners });
+    if (d.direct && k !== 'err') sc.push({ t: 'play', k, batter: d.batter, runners: d.runners });
     else setDraft({ k, batter: d.batter, runners: d.runners });
   };
 
@@ -122,8 +121,11 @@ export function Scorer({ ctx, onDone }: { ctx: GameContext; onDone: () => void }
     else onDone();
   };
 
-  const group = (title: string, keys: PlayKey[], color: string) => (
-    <Section title={title}>
+  const group = (title: string, keys: PlayKey[], bg: string, fg: string) => (
+    <View style={{ gap: 6 }}>
+      <SBText dim style={{ fontSize: 13 }}>
+        {title}
+      </SBText>
       <View style={styles.grid}>
         {keys.map((k) => {
           const ok = playAllowed(s, k);
@@ -131,71 +133,116 @@ export function Scorer({ ctx, onDone }: { ctx: GameContext; onDone: () => void }
             <Pressable
               key={k}
               accessibilityRole="button"
+              accessibilityLabel={t(`score.plays.${k}`)}
               disabled={!ok}
               onPress={() => press(k)}
-              style={({ pressed }) => [
-                styles.play,
-                { borderColor: theme.border, borderLeftColor: color, backgroundColor: theme.backgroundElement, opacity: ok ? (pressed ? 0.7 : 1) : 0.35 },
-              ]}>
-              <ThemedText type="smallBold" style={{ textAlign: 'center' }}>
-                {t(`score.plays.${k}`)}
-              </ThemedText>
+              style={({ pressed }) => [styles.play, { backgroundColor: bg, opacity: ok ? (pressed ? 0.7 : 1) : 0.3 }]}>
+              <SBText style={{ color: fg, fontWeight: '800', fontSize: 15, textAlign: 'center' }}>{t(`score.plays.${k}`)}</SBText>
             </Pressable>
           );
         })}
       </View>
-    </Section>
+    </View>
   );
 
   const pitchButton = (k: 'ball' | 'strike' | 'foul', bg: string, fg: string) => (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={t(`score.${k}`)}
       onPress={() => sc.push({ t: 'pitch', k })}
       style={({ pressed }) => [styles.pitch, { backgroundColor: bg, transform: [{ scale: pressed ? 0.97 : 1 }] }]}>
-      <ThemedText type="headline" style={{ color: fg }}>
-        {t(`score.${k}`)}
-      </ThemedText>
+      <SBText style={{ color: fg, fontSize: 22, lineHeight: 28, fontWeight: '900' }}>{t(`score.${k}`)}</SBText>
     </Pressable>
   );
 
+  const syncText = sc.syncError
+    ? sc.syncError === 'conflict'
+      ? t('score.syncConflict')
+      : sc.syncError === 'takenOver'
+        ? t('games.takenOver')
+        : t('score.syncFailed', { msg: sc.syncError })
+    : sc.pending
+      ? sc.offline
+        ? t('score.offline', { n: sc.pending })
+        : t('score.syncing')
+      : null;
+
   return (
     <>
-      <LineScore names={names} snap={snapshot(s)} score={s.score} innings={s.innings} />
-      <View style={styles.status}>
-        <ThemedText type="smallBold" themeColor="textSecondary">
-          {s.over ? t('gameStatus.final') : t(s.top ? 'score.top' : 'score.bottom', { n: s.inning })}
-        </ThemedText>
-        {sc.syncError ? (
-          <ThemedText type="small" style={{ color: theme.accent, flex: 1, textAlign: 'right' }}>
-            {sc.syncError === 'conflict' ? t('score.syncConflict') : sc.syncError === 'takenOver' ? t('games.takenOver') : t('score.syncFailed', { msg: sc.syncError })}
-          </ThemedText>
-        ) : sc.pending ? (
-          <ThemedText type="small" style={{ color: sc.offline ? theme.accent : theme.textSecondary, flex: 1, textAlign: 'right' }}>
-            {sc.offline ? t('score.offline', { n: sc.pending }) : t('score.syncing')}
-          </ThemedText>
-        ) : null}
+      {/* 精簡比分列：客 3 : 4 主、局數 */}
+      <View style={styles.top}>
+        <SBText style={{ fontSize: 26, lineHeight: 30, fontWeight: '800' }}>
+          <SBText dim>{t('score.away')} </SBText>
+          {s.score[0]} <SBText style={{ color: '#555555' }}>:</SBText> {s.score[1]}
+          <SBText dim> {t('score.home')}</SBText>
+        </SBText>
+        <SBText style={{ fontSize: 16, fontWeight: '800' }}>{s.over ? t('gameStatus.final') : `${s.inning} ${s.top ? '▲' : '▼'}`}</SBText>
       </View>
+      {syncText ? <SBText style={{ color: sc.syncError || sc.offline ? SB.out : SB.dim, fontSize: 13 }}>{syncText}</SBText> : null}
 
       {s.over ? (
-        <Card>
-          <ThemedText type="smallBold">{t('score.gameOver')}</ThemedText>
+        <View style={[styles.panel, { gap: 10 }]}>
+          <SBText style={{ fontWeight: '800', fontSize: 16 }}>{t('score.gameOver')}</SBText>
           {s.endReason ? (
-            <ThemedText type="small" themeColor="textSecondary">
+            <SBText dim>
               {t(`sandlot.end.${s.endReason}`)}
               {s.score[0] === s.score[1] ? ` · ${t('sandlot.tie')}` : ''}
-            </ThemedText>
+            </SBText>
           ) : null}
-          <ErrorText message={error} />
-          <Button label={t('score.finish')} icon="checkmark" onPress={finish} busy={busy} />
-          <Button label={t('score.undo')} icon="arrow-undo" variant="secondary" onPress={sc.undo} />
-        </Card>
+          {error ? <SBText style={{ color: SB.out }}>{error}</SBText> : null}
+          <View style={styles.row}>
+            <SBButton variant="primary" label={t('score.finish')} onPress={finish} busy={busy} height={56} />
+          </View>
+          <View style={styles.row}>
+            <SBButton label={`↶ ${t('score.undo')}`} onPress={sc.undo} />
+          </View>
+        </View>
       ) : (
         <>
-          <Card style={{ gap: 8 }}>
-            <ThemedText type="small" themeColor="textSecondary">
+          {/* 壘包與燈號：教練在場邊對照用 */}
+          <View style={[styles.panel, styles.field]}>
+            <Diamond size={104} bases={s.bases.map((b) => b !== null)} labels={s.bases.map((b) => (b === null ? null : String(b + 1)))} />
+            <View style={{ flex: 1 }}>
+              <CountDots balls={s.balls} strikes={s.strikes} outs={s.outs} />
+            </View>
+          </View>
+          <View style={[styles.panel, { gap: 6 }]}>
+            <SBText dim style={{ fontSize: 12 }}>
+              {t('score.atBat')} · {names[bat]} · {t('score.order', { n: s.idx[bat] + 1 })}
+            </SBText>
+            <SBText style={{ fontSize: 18, fontWeight: '800' }}>{label(batter)}</SBText>
+            <StatCells
+              cells={[
+                [t('score.stat.ab'), bl.ab],
+                [t('score.stat.h'), bl.h],
+                [t('score.stat.rbi'), bl.rbi],
+                [t('score.stat.r'), bl.r],
+                [t('score.stat.bb'), bl.bb],
+                [t('score.stat.k'), bl.k],
+              ]}
+            />
+            <View style={styles.row}>
+              <SBButton label={t('score.pinchHit')} disabled={!bench(bat).length} onPress={() => setSub('ph')} height={40} />
+              <SBButton label={t('score.pinchRun')} disabled={!bench(bat).length || !runners} onPress={() => setSub('pr')} height={40} />
+            </View>
+          </View>
+          <View style={styles.row}>
+            {pitchButton('ball', '#17361F', SB.ball)}
+            {pitchButton('strike', '#3A2C0C', SB.lamp)}
+            {pitchButton('foul', '#222222', SB.text)}
+          </View>
+          {group(t('score.hits'), PLAY_GROUPS.hit, SB.lamp, '#0A0A0A')}
+          {group(t('score.outs'), PLAY_GROUPS.out, '#4A1C17', '#FF8A7A')}
+          {group(t('score.onBase'), PLAY_GROUPS.onbase, '#222222', SB.text)}
+          {group(t('score.running'), PLAY_GROUPS.run, '#13263A', '#7DB8F0')}
+          <View style={styles.row}>
+            <SBButton label={`↶ ${t('score.undo')}`} onPress={sc.undo} disabled={!sc.canUndo} />
+          </View>
+          <View style={[styles.panel, { gap: 6 }]}>
+            <SBText dim style={{ fontSize: 12 }}>
               {t('score.pitching')} · {names[fld]}
-            </ThemedText>
-            <ThemedText type="headline">{label(pitcher)}</ThemedText>
+            </SBText>
+            <SBText style={{ fontSize: 18, fontWeight: '800' }}>{label(pitcher)}</SBText>
             <StatCells
               cells={[
                 [t('score.pitches'), pl.pc],
@@ -207,62 +254,26 @@ export function Scorer({ ctx, onDone }: { ctx: GameContext; onDone: () => void }
               ]}
             />
             <View style={styles.row}>
-              <View style={{ flex: 1 }}>
-                <Button compact variant="secondary" label={t('score.changePitcher')} onPress={() => setSub('pit')} />
-              </View>
-              <View style={{ flex: 1 }}>
-                <Button compact variant="secondary" label={t('score.defense')} onPress={() => setSub('def')} />
-              </View>
+              <SBButton label={t('score.changePitcher')} onPress={() => setSub('pit')} height={40} />
+              <SBButton label={t('score.defense')} onPress={() => setSub('def')} height={40} />
             </View>
-          </Card>
-          <Card style={{ gap: 8 }}>
-            <ThemedText type="small" themeColor="textSecondary">
-              {t('score.atBat')} · {names[bat]} · {t('score.order', { n: s.idx[bat] + 1 })}
-            </ThemedText>
-            <ThemedText type="headline">{label(batter)}</ThemedText>
-            <StatCells
-              cells={[
-                [t('score.stat.ab'), bl.ab],
-                [t('score.stat.h'), bl.h],
-                [t('score.stat.rbi'), bl.rbi],
-                [t('score.stat.r'), bl.r],
-                [t('score.stat.bb'), bl.bb],
-                [t('score.stat.k'), bl.k],
-              ]}
-            />
-          </Card>
-          <View style={[styles.row, { alignItems: 'center', justifyContent: 'space-around' }]}>
-            <CountDots balls={s.balls} strikes={s.strikes} outs={s.outs} />
-            <Diamond bases={s.bases.map((b) => b !== null)} labels={s.bases.map((b) => (b === null ? null : String(b + 1)))} />
           </View>
+          <LineScore names={names} snap={snapshot(s)} score={s.score} innings={s.innings} />
           <View style={styles.row}>
-            <View style={{ flex: 1 }}>
-              <Button compact variant="secondary" label={t('score.pinchHit')} disabled={!bench(bat).length} onPress={() => setSub('ph')} />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Button compact variant="secondary" label={t('score.pinchRun')} disabled={!bench(bat).length || !runners} onPress={() => setSub('pr')} />
-            </View>
+            <SBButton variant="ghost" label={t('sandlot.endEarly')} onPress={() => setSub('end')} />
           </View>
-          <View style={styles.row}>
-            {pitchButton('ball', theme.success, '#FFFFFF')}
-            {pitchButton('strike', '#F2C230', '#1B1B1B')}
-            {pitchButton('foul', '#F2C230', '#1B1B1B')}
-          </View>
-          {group(t('score.hits'), PLAY_GROUPS.hit, theme.lamp)}
-          {group(t('score.outs'), PLAY_GROUPS.out, '#D64545')}
-          {group(t('score.onBase'), PLAY_GROUPS.onbase, '#8A8F98')}
-          {group(t('score.running'), PLAY_GROUPS.run, '#3B82C4')}
-          <Button label={t('score.undo')} icon="arrow-undo" variant="secondary" onPress={sc.undo} disabled={!sc.canUndo} />
-          <Button label={t('sandlot.endEarly')} icon="flag-outline" variant="ghost" onPress={() => setSub('end')} />
         </>
       )}
 
-      <Section title={t('score.log')}>
-        <PlayLog log={s.log} players={ctx.players} />
-      </Section>
+      <View style={{ gap: 4 }}>
+        <SBText dim style={{ fontSize: 13 }}>
+          {t('score.log')}
+        </SBText>
+        <PlayLog log={s.log} players={ctx.players} limit={20} />
+      </View>
 
       <RunnerSheet draft={draft} state={s} ctx={ctx} onChange={setDraft} onConfirm={(d) => {
-        sc.push({ t: 'play', k: d.k, batter: d.batter, runners: d.runners });
+        sc.push({ t: 'play', k: d.k, batter: d.batter, runners: d.runners, ...(d.k === 'err' ? { fielder: d.fielder ?? null } : {}) });
         setDraft(null);
       }} />
       <SubSheet mode={sub} state={s} ctx={ctx} bench={bench} onClose={() => setSub(null)} push={(ev) => sc.push(ev)} />
@@ -299,8 +310,26 @@ function RunnerSheet({ draft, state, ctx, onChange, onConfirm }: { draft: Draft 
   const baseName = (n: number) => [t('score.out'), t('score.first'), t('score.second'), t('score.third'), t('score.scores')][n];
   const opts = (from: number) => [0, ...[1, 2, 3, 4].filter((d) => d >= Math.max(from, 1))];
   const valid = movesValid(draft.batter, draft.runners);
+  const fld = state.teams[fieldingSide(state)];
+  // 守方目前在場上的人，依守位排列
+  const fielders = fld.lu
+    .slice(0, fld.n)
+    .concat(fld.dh && fld.pit ? [fld.pit] : [])
+    .filter((id) => fld.def[id] && fld.def[id] !== 'DH')
+    .sort((a, b) => POSITIONS.indexOf(fld.def[a] as never) - POSITIONS.indexOf(fld.def[b] as never));
   return (
     <Sheet visible title={t(`score.plays.${draft.k}`)} hint={t('score.sheetHint')} onClose={() => onChange(null)}>
+      {draft.k === 'err' ? (
+        <View style={{ gap: 6 }}>
+          <ThemedText type="smallBold">{t('score.errBy')}</ThemedText>
+          <Segmented
+            wrap
+            options={[...fielders.map((id) => ({ value: id, label: `${t(`score.pos.${fld.def[id]}`)} ${playerLabel(ctx.players, id)}` })), { value: '', label: t('score.errSkip') }]}
+            value={draft.fielder ?? ''}
+            onChange={(v) => onChange({ ...draft, fielder: v || null })}
+          />
+        </View>
+      ) : null}
       {RULES[draft.k].pa && draft.batter !== null ? (
         <View style={{ gap: 6 }}>
           <ThemedText type="smallBold">{t('score.batterLine', { name: label(state.idx[bat]) })}</ThemedText>
@@ -441,11 +470,13 @@ function SubSheet({
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: 8 },
-  status: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingBottom: 10, borderBottomWidth: 1, borderBottomColor: SB.line },
+  panel: { backgroundColor: SB.panel, borderWidth: 1, borderColor: SB.line, borderRadius: 14, padding: 12 },
+  field: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   cells: { flexDirection: 'row', gap: 4 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  play: { width: '31.5%', minHeight: 56, borderRadius: Radius.md, borderWidth: Line, borderLeftWidth: 7, alignItems: 'center', justifyContent: 'center', padding: 6 },
-  pitch: { flex: 1, height: 56, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center' },
+  play: { width: '31.5%', minHeight: 56, borderRadius: 12, alignItems: 'center', justifyContent: 'center', padding: 6 },
+  pitch: { flex: 1, height: 72, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)' },
   sheet: { maxHeight: '85%', borderTopLeftRadius: 18, borderTopRightRadius: 18 },
   posChip: { minWidth: 54, alignItems: 'center', paddingHorizontal: 10, paddingVertical: 6, borderRadius: Radius.sm, borderWidth: Line },
