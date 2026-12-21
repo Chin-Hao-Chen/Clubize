@@ -20,25 +20,25 @@ export default function LinksScreen() {
   return (
     <Screen>
       <ErrorText message={error} />
-      {data && !data.length ? <EmptyState icon="share-social-outline" text={t('links.none')} /> : null}
+      {data && !data.length ? <EmptyState icon="share-social-outline" text={t('clubLinks.none')} /> : null}
       {data?.map((l) => (
         <ListItem
           key={l.id}
           leading={<IconTile name={linkIcon(l.kind)} />}
-          title={l.kind === 'other' ? (l.label ?? '') : t(`links.kind.${l.kind}`)}
+          title={l.kind === 'other' ? (l.label ?? '') : t(`clubLinks.kind.${l.kind}`)}
           subtitle={l.url.replace(/^https:\/\//, '')}
           onPress={() => Linking.openURL(l.url).catch(() => {})}
           trailingAction={admin}
           trailing={
             admin ? (
-              <Button compact variant="ghost" icon="create-outline" label={t('links.edit')} onPress={() => router.push({ pathname: '/link-edit', params: { id: l.id } })} />
+              <Button compact variant="ghost" icon="create-outline" label={t('clubLinks.edit')} onPress={() => router.push({ pathname: '/link-edit', params: { id: l.id } })} />
             ) : (
               <Icon name="open-outline" size={18} />
             )
           }
         />
       ))}
-      {admin ? <Button variant="secondary" icon="add" label={t('links.add')} onPress={() => router.push('/link-edit')} /> : null}
+      {admin ? <Button variant="secondary" icon="add" label={t('clubLinks.add')} onPress={() => router.push('/link-edit')} /> : null}
     </Screen>
   );
 }

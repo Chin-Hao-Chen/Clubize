@@ -18,7 +18,7 @@ export const clubInfoEn = {
     delete: 'Delete field',
     openMap: 'Open in Maps',
   },
-  links: {
+  clubLinks: {
     title: 'Official accounts',
     none: 'No official accounts yet.',
     add: 'Add link',
@@ -57,7 +57,7 @@ export const clubInfoFr: typeof clubInfoEn = {
     delete: 'Supprimer le terrain',
     openMap: 'Ouvrir dans Plans',
   },
-  links: {
+  clubLinks: {
     title: 'Comptes officiels',
     none: 'Aucun compte officiel pour le moment.',
     add: 'Ajouter un lien',
@@ -96,7 +96,7 @@ export const clubInfoDe: typeof clubInfoEn = {
     delete: 'Spielfeld löschen',
     openMap: 'In Karten öffnen',
   },
-  links: {
+  clubLinks: {
     title: 'Offizielle Kanäle',
     none: 'Noch keine offiziellen Kanäle.',
     add: 'Link hinzufügen',
@@ -135,7 +135,7 @@ export const clubInfoZhHant: typeof clubInfoEn = {
     delete: '刪除球場',
     openMap: '用地圖開啟',
   },
-  links: {
+  clubLinks: {
     title: '官方帳號',
     none: '尚未設定官方帳號。',
     add: '新增連結',

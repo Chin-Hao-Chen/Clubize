@@ -89,7 +89,7 @@ function AppStack() {
         <Stack.Screen name="notifications" options={{ title: t('notify.title') }} />
         <Stack.Screen name="venues" options={{ title: t('venues.title') }} />
         <Stack.Screen name="venue-edit" options={{ title: '' }} />
-        <Stack.Screen name="links" options={{ title: t('links.title') }} />
+        <Stack.Screen name="links" options={{ title: t('clubLinks.title') }} />
         <Stack.Screen name="link-edit" options={{ title: '' }} />
         <Stack.Screen name="change-password" options={{ title: t('me.changePassword') }} />
       </Stack>

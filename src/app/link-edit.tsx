@@ -17,7 +17,7 @@ export default function LinkEditScreen() {
   const { data, error } = useLoad(async () => (id ? loadLink(id) : null), [id]);
   return (
     <>
-      <Stack.Screen options={{ title: id ? t('links.edit') : t('links.add') }} />
+      <Stack.Screen options={{ title: id ? t('clubLinks.edit') : t('clubLinks.add') }} />
       {!id || data ? (
         <LinkForm clubId={current?.id ?? ''} l={data ?? null} />
       ) : (
@@ -53,20 +53,20 @@ function LinkForm({ clubId, l }: { clubId: string; l: ClubLink | null }) {
 
   function save() {
     const clean = normalizeUrl(url);
-    if (!clean) return setError(t('links.invalidUrl'));
+    if (!clean) return setError(t('clubLinks.invalidUrl'));
     run('save', () => saveLink(clubId, { id: l?.id, kind, label, url: clean }));
   }
 
   return (
     <Screen>
       <ErrorText message={error} />
-      <Section title={t('links.kindLabel')}>
-        <Segmented wrap options={LINK_KINDS.map((k) => ({ value: k, label: t(`links.kind.${k}`) }))} value={kind} onChange={setKind} />
+      <Section title={t('clubLinks.kindLabel')}>
+        <Segmented wrap options={LINK_KINDS.map((k) => ({ value: k, label: t(`clubLinks.kind.${k}`) }))} value={kind} onChange={setKind} />
       </Section>
       <Card>
-        {kind === 'other' ? <Field label={t('links.label')} value={label} onChangeText={setLabel} maxLength={40} /> : null}
+        {kind === 'other' ? <Field label={t('clubLinks.label')} value={label} onChangeText={setLabel} maxLength={40} /> : null}
         <Field
-          label={t('links.url')}
+          label={t('clubLinks.url')}
           value={url}
           onChangeText={setUrl}
           maxLength={300}
@@ -77,7 +77,7 @@ function LinkForm({ clubId, l }: { clubId: string; l: ClubLink | null }) {
         />
       </Card>
       <Button icon="checkmark" label={t('common.save')} disabled={!ready} busy={busy === 'save'} onPress={save} />
-      {l ? <ConfirmButton label={t('links.delete')} busy={busy === 'delete'} onConfirm={() => run('delete', () => deleteLink(l.id))} /> : null}
+      {l ? <ConfirmButton label={t('clubLinks.delete')} busy={busy === 'delete'} onConfirm={() => run('delete', () => deleteLink(l.id))} /> : null}
     </Screen>
   );
 }
