@@ -34,7 +34,7 @@ export function ClubBanner({ name, url }: { name: string; url: string | null | u
 
 const styles = StyleSheet.create({
   fill: { width: '100%', height: '100%' },
-  banner: { width: 200, height: 48 },
+  banner: { width: 260, height: 72 },
   base: { borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden' },
   center: { alignItems: 'center', justifyContent: 'center' },
 });
