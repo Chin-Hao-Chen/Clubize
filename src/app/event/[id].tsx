@@ -216,25 +216,20 @@ function TeamCheckIn({ event, team, showName, canCheckIn }: { event: ClubEvent; 
   const players = usePlayers(team.id);
   const checkIn = useSetCheckIn();
 
-  const statusChip = (status: RsvpStatus | null | undefined) =>
-    status === 'going' ? <Chip label={t('event.going')} tone="ok" />
-      : status === 'absent' ? <Chip label={t('event.absent')} tone="orange" />
-        : status === 'maybe' ? <Chip label={t('event.maybe')} tone="warn" />
-          : <Chip label={t('event.noReply')} />;
 
   return (
     <View>
       {showName ? <T variant="caption">{team.name}</T> : null}
       {players.data?.map((p, i) => {
         const a = attendance.data?.find((x) => x.playerId === p.id);
-        const reason = a?.status === 'absent' && a.reason ? t(`event.reasons.${a.reason}`, { defaultValue: a.reason }) : undefined;
+        const reason = a?.status === 'absent' && a.reason ? t(`event.reasons.${a.reason}`, { defaultValue: a.reason }) : null;
+        const status = a?.status ? t(`event.${a.status}`) : t('event.noReply');
         return (
           <View key={p.id}>
             {i > 0 ? <Divider /> : null}
             <Row
               title={`#${p.jerseyNumber ?? '–'} ${p.firstName} ${p.lastName}`.trim()}
-              subtitle={reason}
-              left={<View style={{ width: 88, alignItems: 'flex-start' }}>{statusChip(a?.status)}</View>}
+              subtitle={[status, reason].filter(Boolean).join(' · ')}
               right={
                 <Switch
                   value={!!a?.checkedIn}

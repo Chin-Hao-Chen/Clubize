@@ -1,4 +1,4 @@
-import { CLUB_TIME_ZONE, addDays, formatWeekday, formatDateInput, parseDateInput, upcomingRange, clubDateKey, clubWallTimeToIso, currentSeason, formatRelative, formatTime } from '@/lib/dates';
+import { CLUB_TIME_ZONE, addDays, formatFullDate, formatWeekday, formatDateInput, parseDateInput, upcomingRange, clubDateKey, clubWallTimeToIso, currentSeason, formatRelative, formatTime } from '@/lib/dates';
 
 describe('club time zone', () => {
   it("follows the phone's time zone (these tests run in Taipei)", () => {
@@ -89,5 +89,11 @@ describe('weekday names', () => {
     } finally {
       spy.mockRestore();
     }
+  });
+});
+
+describe('full dates', () => {
+  it('uses 週 on the event page too, matching the lists', () => {
+    expect(formatFullDate('2026-12-22T10:00:00Z', 'zh-Hant')).toBe('2026年12月22日 週二');
   });
 });

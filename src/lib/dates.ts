@@ -56,8 +56,11 @@ export const formatWeekday = (iso: string, lang: Lang) => {
   return lang === 'zh-Hant' ? s.replace('周', '週') : s;
 };
 export const formatTime = (iso: string, lang: Lang) => fmt(lang, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(iso));
+/** 完整日期。繁中寫成「2026年12月22日 週二」，與列表的週幾一致。 */
 export const formatFullDate = (iso: string, lang: Lang) =>
-  fmt(lang, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(iso));
+  lang === 'zh-Hant'
+    ? `${fmt(lang, { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(iso))} ${formatWeekday(iso, lang)}`
+    : fmt(lang, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(iso));
 /** Numeric date, e.g. 20.12.2026 (or 2026/12/20 in 繁體中文). */
 export const formatNumericDate = (iso: string, lang: Lang) =>
   fmt(lang, { day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date(iso));
