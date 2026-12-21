@@ -20,6 +20,8 @@ export type EventRow = {
   event_teams: { team_id: string; teams: { name: string } | null }[];
   game_id: string | null;
   game: EventGame | null;
+  meet_at?: string | null;
+  meet_point?: string | null;
 };
 
 // 比賽活動連結的記分用比賽
