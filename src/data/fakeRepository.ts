@@ -200,7 +200,9 @@ export class FakeRepository implements ClubRepository {
     this.data.me.ownPlayers = this.data.me.ownPlayers.filter((p) => p.id !== playerId);
   }
   async listTeamStaff(teamId: string) {
-    return (this.data.teamStaff ?? []).filter((x) => x.teamId === teamId).map((x) => x.userId);
+    return (this.data.teamStaff ?? [])
+      .filter((x) => x.teamId === teamId)
+      .map((x) => ({ userId: x.userId, name: this.data.members?.find((m) => m.userId === x.userId)?.name ?? '' }));
   }
   async setTeamStaff(teamId: string, userId: string, on: boolean) {
     const list = (this.data.teamStaff ?? []).filter((x) => !(x.teamId === teamId && x.userId === userId));

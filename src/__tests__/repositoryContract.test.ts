@@ -95,4 +95,10 @@ describe('repository contract (FakeRepository)', () => {
     const repo = new FakeRepository({ ...data(), members: [{ userId: 'u1', name: 'A', role: 'admin', title: null, playerIds: [], childIds: [] }] });
     await expect(repo.setMemberRole('u1', 'member')).rejects.toThrow('last admin');
   });
+
+  it('lists team coaches with their names so plain members can see who coaches', async () => {
+    const repo = new FakeRepository({ ...data(), members: [{ userId: 'u9', name: 'Coach Kim', role: 'staff', title: null, playerIds: [], childIds: [] }] });
+    await repo.setTeamStaff('t15', 'u9', true);
+    expect(await repo.listTeamStaff('t15')).toEqual([{ userId: 'u9', name: 'Coach Kim' }]);
+  });
 });

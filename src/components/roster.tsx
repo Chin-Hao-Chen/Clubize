@@ -27,14 +27,15 @@ async function attempt(f: () => Promise<unknown>, errorTitle: string): Promise<b
 }
 
 /** 負責教練：所有人看得到名字；管理員可以指定。 */
-export function TeamCoaches({ teamId, isAdmin }: { teamId: string; isAdmin: boolean }) {
+export function TeamCoaches({ teamId, isAdmin, isCoach }: { teamId: string; isAdmin: boolean; isCoach: boolean }) {
   const { t } = useLang();
   const staff = useTeamStaff(teamId);
-  const members = useMembers();
+  // 成員名單（職稱、可指定的人）只有教練職員讀得到。
+  const members = useMembers(isCoach);
   const set = useClubAction((repo, v: { userId: string; on: boolean }) => repo.setTeamStaff(teamId, v.userId, v.on));
   const [editing, setEditing] = useState(false);
-  const ids = staff.data ?? [];
-  const nameOf = (id: string) => members.data?.find((m) => m.userId === id)?.name ?? '…';
+  const ids = (staff.data ?? []).map((x) => x.userId);
+  const nameOf = (id: string) => staff.data?.find((x) => x.userId === id)?.name || '—';
   const candidates = (members.data ?? []).filter((m) => m.role !== 'member');
 
   const change = async (next: string[]) => {

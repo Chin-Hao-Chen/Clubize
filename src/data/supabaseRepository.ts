@@ -326,9 +326,14 @@ export class SupabaseRepository implements ClubRepository {
   async unlinkMe(playerId: string) {
     await rpc('unlink_me', { p_player_id: playerId });
   }
-  async listTeamStaff(teamId: string): Promise<string[]> {
+  async listTeamStaff(teamId: string): Promise<{ userId: string; name: string }[]> {
     const rows = await must<{ user_id: string }[]>(supabase.from('team_staff').select('user_id').eq('team_id', teamId));
-    return rows.map((r) => r.user_id);
+    const ids = rows.map((r) => r.user_id);
+    // 一般成員讀不到成員名單，但讀得到同俱樂部的 profiles。
+    const names = ids.length
+      ? await must<{ user_id: string; display_name: string }[]>(supabase.from('profiles').select('user_id, display_name').in('user_id', ids))
+      : [];
+    return ids.map((id) => ({ userId: id, name: names.find((n) => n.user_id === id)?.display_name ?? '' }));
   }
   async setTeamStaff(teamId: string, userId: string, on: boolean) {
     await rpc('set_team_staff', { p_team_id: teamId, p_user_id: userId, p_on: on });

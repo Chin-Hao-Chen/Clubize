@@ -42,7 +42,7 @@ function TeamScreen() {
         </View>
       </Card>
 
-      <TeamCoaches teamId={tm.id} isAdmin={canManage(me.data?.role)} />
+      <TeamCoaches teamId={tm.id} isAdmin={canManage(me.data?.role)} isCoach={coach} />
 
       <Card>
         <SectionHeader title={t('team.schedule')} />
