@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
-import { SB, SBText } from '@/components/scoring/board';
+import { SBText, useSB } from '@/components/scoring/board';
 import { useI18n } from '@/i18n/v2';
 import { boxScore } from '@/lib/scoring/box';
 import { playerLabel, type GameContext } from '@/lib/scoring/data';
@@ -10,10 +10,11 @@ import { ip } from '@/lib/scoring/stats';
 // 攻守紀錄表：兩隊各一張，打者依棒次（代打、代跑排在原棒次下面），投手依上場順序
 export function BoxScore({ ctx, state }: { ctx: GameContext; state: GameState }) {
   const { t } = useI18n();
+  const p = useSB();
   const names: [string, string] = [ctx.game.away?.name ?? '?', ctx.game.home?.name ?? '?'];
   const label = (id: string) => playerLabel(ctx.players, id);
   const head = (title: string, cols: string[]) => (
-    <View style={[styles.row, styles.head]}>
+    <View style={[styles.row, styles.head, { borderBottomColor: p.line }]}>
       <SBText dim style={[styles.name, styles.h]}>
         {title}
       </SBText>
@@ -32,11 +33,11 @@ export function BoxScore({ ctx, state }: { ctx: GameContext; state: GameState })
         const { batters, pitchers } = boxScore(state, side);
         return (
           <View key={side} style={{ gap: 2 }}>
-            <SBText style={{ fontSize: 16, fontWeight: '800', color: SB.lamp, marginBottom: 4 }}>{names[side]}</SBText>
+            <SBText style={{ fontSize: 16, fontWeight: '800', color: p.team, marginBottom: 4 }}>{names[side]}</SBText>
             {head(t('score.box.batters'), ['pos', 'ab', 'h', 'rbi', 'hr', 'e'].map((k) => t(`score.box.${k}`)))}
             {batters.map((b, i) => (
               <View key={`${b.slot}-${i}`} style={styles.row}>
-                <SBText numberOfLines={2} style={[styles.name, b.sub && { paddingLeft: 14, color: SB.dim }]}>
+                <SBText numberOfLines={2} style={[styles.name, b.sub && { paddingLeft: 14, color: p.dim }]}>
                   {b.sub ? '' : `${b.slot + 1}. `}
                   {label(b.pid)}
                 </SBText>
@@ -67,7 +68,7 @@ export function BoxScore({ ctx, state }: { ctx: GameContext; state: GameState })
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', paddingVertical: 5 },
-  head: { borderBottomWidth: 1, borderBottomColor: SB.line },
+  head: { borderBottomWidth: 1 },
   h: { fontSize: 12 },
   name: { flex: 1, paddingRight: 4 },
   cell: { width: 36, textAlign: 'center', fontVariant: ['tabular-nums'] },

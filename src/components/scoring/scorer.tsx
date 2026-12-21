@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { CountDots, Diamond, LineScore, SB, SBButton, SBText } from '@/components/scoring/board';
+import { CountDots, Diamond, LineScore, SBButton, SBText, useSB } from '@/components/scoring/board';
 import { PlayLog } from '@/components/scoring/play-log';
 import { ThemedText } from '@/components/v2/themed-text';
 import { Button, ErrorText, Segmented } from '@/components/v2/ui';
@@ -83,6 +83,7 @@ export function StatCells({ cells }: { cells: [string, string | number][] }) {
 export function Scorer({ ctx, onDone }: { ctx: GameContext; onDone: () => void }) {
   const { t } = useI18n();
   const sc = useScorer(ctx);
+  const p = useSB();
   const [draft, setDraft] = useState<Draft | null>(null);
   const [sub, setSub] = useState<SubMode | null>(null);
   const [busy, setBusy] = useState(false);
@@ -170,18 +171,18 @@ export function Scorer({ ctx, onDone }: { ctx: GameContext; onDone: () => void }
   return (
     <>
       {/* 精簡比分列：客 3 : 4 主、局數 */}
-      <View style={styles.top}>
+      <View style={[styles.top, { borderBottomColor: p.line }]}>
         <SBText style={{ fontSize: 26, lineHeight: 30, fontWeight: '800' }}>
           <SBText dim>{t('score.away')} </SBText>
-          {s.score[0]} <SBText style={{ color: '#555555' }}>:</SBText> {s.score[1]}
+          {s.score[0]} <SBText dim>:</SBText> {s.score[1]}
           <SBText dim> {t('score.home')}</SBText>
         </SBText>
         <SBText style={{ fontSize: 16, fontWeight: '800' }}>{s.over ? t('gameStatus.final') : `${s.inning} ${s.top ? '▲' : '▼'}`}</SBText>
       </View>
-      {syncText ? <SBText style={{ color: sc.syncError || sc.offline ? SB.out : SB.dim, fontSize: 13 }}>{syncText}</SBText> : null}
+      {syncText ? <SBText style={{ color: sc.syncError || sc.offline ? p.out : p.dim, fontSize: 13 }}>{syncText}</SBText> : null}
 
       {s.over ? (
-        <View style={[styles.panel, { gap: 10 }]}>
+        <View style={[styles.panel, { backgroundColor: p.panel, borderColor: p.line }, { gap: 10 }]}>
           <SBText style={{ fontWeight: '800', fontSize: 16 }}>{t('score.gameOver')}</SBText>
           {s.endReason ? (
             <SBText dim>
@@ -189,7 +190,7 @@ export function Scorer({ ctx, onDone }: { ctx: GameContext; onDone: () => void }
               {s.score[0] === s.score[1] ? ` · ${t('sandlot.tie')}` : ''}
             </SBText>
           ) : null}
-          {error ? <SBText style={{ color: SB.out }}>{error}</SBText> : null}
+          {error ? <SBText style={{ color: p.out }}>{error}</SBText> : null}
           <View style={styles.row}>
             <SBButton variant="primary" label={t('score.finish')} onPress={finish} busy={busy} height={56} />
           </View>
@@ -200,13 +201,13 @@ export function Scorer({ ctx, onDone }: { ctx: GameContext; onDone: () => void }
       ) : (
         <>
           {/* 壘包與燈號：教練在場邊對照用 */}
-          <View style={[styles.panel, styles.field]}>
+          <View style={[styles.panel, { backgroundColor: p.panel, borderColor: p.line }, styles.field]}>
             <Diamond size={104} bases={s.bases.map((b) => b !== null)} labels={s.bases.map((b) => (b === null ? null : String(b + 1)))} />
             <View style={{ flex: 1 }}>
               <CountDots balls={s.balls} strikes={s.strikes} outs={s.outs} />
             </View>
           </View>
-          <View style={[styles.panel, { gap: 6 }]}>
+          <View style={[styles.panel, { backgroundColor: p.panel, borderColor: p.line }, { gap: 6 }]}>
             <SBText dim style={{ fontSize: 12 }}>
               {t('score.atBat')} · {names[bat]} · {t('score.order', { n: s.idx[bat] + 1 })}
             </SBText>
@@ -227,18 +228,18 @@ export function Scorer({ ctx, onDone }: { ctx: GameContext; onDone: () => void }
             </View>
           </View>
           <View style={styles.row}>
-            {pitchButton('ball', '#17361F', SB.ball)}
-            {pitchButton('strike', '#3A2C0C', SB.lamp)}
-            {pitchButton('foul', '#222222', SB.text)}
+            {pitchButton('ball', p.ballBg, p.ball)}
+            {pitchButton('strike', p.strikeBg, p.strikeFg)}
+            {pitchButton('foul', p.foulBg, p.text)}
           </View>
-          {group(t('score.hits'), PLAY_GROUPS.hit, SB.lamp, '#0A0A0A')}
-          {group(t('score.outs'), PLAY_GROUPS.out, '#4A1C17', '#FF8A7A')}
-          {group(t('score.onBase'), PLAY_GROUPS.onbase, '#222222', SB.text)}
-          {group(t('score.running'), PLAY_GROUPS.run, '#13263A', '#7DB8F0')}
+          {group(t('score.hits'), PLAY_GROUPS.hit, p.lamp, '#0A0A0A')}
+          {group(t('score.outs'), PLAY_GROUPS.out, p.outBg, p.outFg)}
+          {group(t('score.onBase'), PLAY_GROUPS.onbase, p.foulBg, p.text)}
+          {group(t('score.running'), PLAY_GROUPS.run, p.runBg, p.runFg)}
           <View style={styles.row}>
             <SBButton label={`↶ ${t('score.undo')}`} onPress={sc.undo} disabled={!sc.canUndo} />
           </View>
-          <View style={[styles.panel, { gap: 6 }]}>
+          <View style={[styles.panel, { backgroundColor: p.panel, borderColor: p.line }, { gap: 6 }]}>
             <SBText dim style={{ fontSize: 12 }}>
               {t('score.pitching')} · {names[fld]}
             </SBText>
@@ -472,8 +473,8 @@ function SubSheet({
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: 8 },
-  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingBottom: 10, borderBottomWidth: 1, borderBottomColor: SB.line },
-  panel: { backgroundColor: SB.panel, borderWidth: 1, borderColor: SB.line, borderRadius: 14, padding: 12 },
+  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingBottom: 10, borderBottomWidth: 1 },
+  panel: { borderWidth: 1, borderRadius: 14, padding: 12 },
   field: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   cells: { flexDirection: 'row', gap: 4 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },

@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
-import { SB, SBText } from '@/components/scoring/board';
+import { SBText, useSB } from '@/components/scoring/board';
 import { useI18n } from '@/i18n/v2';
 import { playerLabel, type RosterPlayer } from '@/lib/scoring/data';
 import type { LogEntry } from '@/lib/scoring/engine';
@@ -25,6 +25,7 @@ export function useLogText(players: Record<string, RosterPlayer>) {
 export function PlayLog({ log, players, limit = 60 }: { log: LogEntry[]; players: Record<string, RosterPlayer>; limit?: number }) {
   const { t } = useI18n();
   const text = useLogText(players);
+  const p = useSB();
   const shown = log.slice(0, limit);
   return (
     <View>
@@ -34,7 +35,7 @@ export function PlayLog({ log, players, limit = 60 }: { log: LogEntry[]; players
         </SBText>
       ) : (
         shown.map((e, i) => (
-          <SBText key={`${e.seq}-${i}`} dim={e.kind !== 'play'} style={[styles.item, i > 0 && styles.sep]}>
+          <SBText key={`${e.seq}-${i}`} dim={e.kind !== 'play'} style={[styles.item, i > 0 && { borderTopWidth: 1, borderTopColor: p.line }]}>
             {text(e)}
           </SBText>
         ))
@@ -45,5 +46,4 @@ export function PlayLog({ log, players, limit = 60 }: { log: LogEntry[]; players
 
 const styles = StyleSheet.create({
   item: { paddingVertical: 8 },
-  sep: { borderTopWidth: 1, borderTopColor: SB.line },
 });

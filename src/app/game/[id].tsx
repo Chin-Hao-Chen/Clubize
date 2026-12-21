@@ -4,7 +4,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { Loading } from '@/components/ui';
 import { BoxScore } from '@/components/scoring/box-score';
-import { Diamond, LineScore, SB, SBButton, SBText, Scoreboard } from '@/components/scoring/board';
+import { Diamond, LineScore, SBButton, SBText, Scoreboard, useSB } from '@/components/scoring/board';
 import { LineupSetup } from '@/components/scoring/lineup-setup';
 import { PlayLog } from '@/components/scoring/play-log';
 import { pitcherLine, Scorer } from '@/components/scoring/scorer';
@@ -28,6 +28,7 @@ function GameScreen() {
   const { t, lang } = useI18n();
   const repo = useRepo();
   const me = useMe();
+  const p = useSB();
   const theme = useTheme();
   const feed = useGameFeed(id, repo.clubId, (n) => t('games.batter', { n }));
   const [busy, setBusy] = useState(false);
@@ -51,7 +52,7 @@ function GameScreen() {
   }, [isScorer, rec?.status]);
 
   if (!ctx) {
-    if (feed.error) return <View style={[styles.page, styles.pad]}><SBText style={{ color: SB.out }}>{feed.error}</SBText></View>;
+    if (feed.error) return <View style={[styles.page, styles.pad, { backgroundColor: p.bg }]}><SBText style={{ color: p.out }}>{feed.error}</SBText></View>;
     return <Loading />;
   }
 
@@ -70,18 +71,18 @@ function GameScreen() {
     .filter(Boolean)
     .join(' · ');
   const notice = (text: string) => (
-    <View style={styles.panel}>
+    <View style={[styles.panel, { backgroundColor: p.panel, borderColor: p.line }]}>
       <SBText>{text}</SBText>
     </View>
   );
 
   return (
-    <ScrollView style={[styles.page, settingUp && { backgroundColor: theme.background }]} contentContainerStyle={[styles.pad, { gap: 14 }]}>
-      <Stack.Screen options={{ title: t('games.vs', { away: names[0], home: names[1] }) }} />
+    <ScrollView style={[styles.page, { backgroundColor: settingUp ? theme.background : p.bg }]} contentContainerStyle={[styles.pad, { gap: 14 }]}>
+      <Stack.Screen options={{ title: t('games.vs', { away: names[0], home: names[1] }), headerStyle: { backgroundColor: p.bg }, headerTintColor: p.text }} />
       <SBText dim={!settingUp} style={[{ textAlign: 'center', fontSize: 13 }, settingUp && { color: theme.textSecondary }]}>
         {meta}
       </SBText>
-      {error || feed.error ? <SBText style={{ color: SB.out }}>{error ?? feed.error}</SBText> : null}
+      {error || feed.error ? <SBText style={{ color: p.out }}>{error ?? feed.error}</SBText> : null}
       {takenOver && !isScorer ? notice(t('games.takenOver')) : null}
 
       {/* 還沒開始記分 */}
@@ -100,7 +101,7 @@ function GameScreen() {
 
       {/* 別人正在記：教練可以接手 */}
       {rec && rec.status === 'live' && rec.scorer_user_id !== myId && coach ? (
-        <View style={[styles.panel, { gap: 8 }]}>
+        <View style={[styles.panel, { backgroundColor: p.panel, borderColor: p.line }, { gap: 8 }]}>
           <SBText>{t('games.scoredByOther')}</SBText>
           <SBText dim>{t('games.takeOverWarn')}</SBText>
           <ConfirmButton label={t('games.takeOver')} busy={busy} onConfirm={() => call(() => supabase.rpc('take_over_record', { p_record_id: rec.id }))} />
@@ -126,7 +127,7 @@ function GameScreen() {
         <>
           <Scoreboard names={names} score={st.score} snap={snapshot(st)} status={status === 'final' || st.over ? t('gameStatus.final') : null} />
           {status === 'live' && !st.over ? (
-            <View style={[styles.panel, { flexDirection: 'row', alignItems: 'center', gap: 12 }]}>
+            <View style={[styles.panel, { backgroundColor: p.panel, borderColor: p.line }, { flexDirection: 'row', alignItems: 'center', gap: 12 }]}>
               <Diamond bases={st.bases.map((b) => b !== null)} labels={st.bases.map((b) => (b === null ? null : String(b + 1)))} />
               <View style={{ flex: 1, gap: 6 }}>
                 <SBText>
@@ -146,9 +147,9 @@ function GameScreen() {
           ) : null}
           <LineScore names={names} snap={snapshot(st)} score={st.score} innings={st.innings} final={status === 'final'} />
           {status === 'final' || st.over ? <GameSummary ctx={ctx} state={st} /> : null}
-          <View style={styles.tabs} accessibilityRole="tablist">
+          <View style={[styles.tabs, { backgroundColor: p.panel, borderColor: p.line }]} accessibilityRole="tablist">
             {(['log', 'box'] as const).map((k) => (
-              <Pressable key={k} accessibilityRole="tab" accessibilityState={{ selected: tab === k }} onPress={() => setTab(k)} style={[styles.tab, tab === k && { backgroundColor: SB.lamp }]}>
+              <Pressable key={k} accessibilityRole="tab" accessibilityState={{ selected: tab === k }} onPress={() => setTab(k)} style={[styles.tab, tab === k && { backgroundColor: p.lamp }]}>
                 <SBText style={[{ fontWeight: '700' }, tab === k && { color: '#0A0A0A' }]}>{t(k === 'log' ? 'games.playByPlay' : 'games.boxScore')}</SBText>
               </Pressable>
             ))}
@@ -164,11 +165,11 @@ function GameScreen() {
 const emptySnapState = { inning: 1, top: true, outs: 0, balls: 0, strikes: 0, bases: [null, null, null], runs: [[], []], hits: [0, 0], errors: [0, 0], over: false } as unknown as Parameters<typeof snapshot>[0];
 
 const styles = StyleSheet.create({
-  page: { flex: 1, backgroundColor: SB.bg },
+  page: { flex: 1 },
   pad: { padding: 14, paddingBottom: 48 },
   row: { flexDirection: 'row', gap: 8 },
-  panel: { backgroundColor: SB.panel, borderWidth: 1, borderColor: SB.line, borderRadius: 14, padding: 12 },
-  tabs: { flexDirection: 'row', gap: 6, padding: 4, borderRadius: 12, backgroundColor: SB.panel, borderWidth: 1, borderColor: SB.line },
+  panel: { borderWidth: 1, borderRadius: 14, padding: 12 },
+  tabs: { flexDirection: 'row', gap: 6, padding: 4, borderRadius: 12, borderWidth: 1 },
   tab: { flex: 1, height: 40, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
 });
 
