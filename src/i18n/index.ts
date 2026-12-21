@@ -11,25 +11,23 @@ import { LANGS, type Lang, type Localized } from '@/data/types';
 import de from './locales/de.json';
 import en from './locales/en.json';
 import fr from './locales/fr.json';
-import ja from './locales/ja.json';
+import zhHant from './locales/zh-Hant.json';
+import { pickLanguage } from './pick-language';
 
-export const LANGUAGE_NAMES: Record<Lang, string> = { en: 'English', fr: 'Français', de: 'Deutsch', ja: '日本語' };
+export const LANGUAGE_NAMES: Record<Lang, string> = { 'zh-Hant': '繁體中文', en: 'English', fr: 'Français', de: 'Deutsch' };
 const STORAGE_KEY = 'clubize.language';
 
 export const isLang = (v: unknown): v is Lang => typeof v === 'string' && (LANGS as readonly string[]).includes(v);
 
-/** English by default; French, German or Japanese when the phone uses one of them. */
+/** 跟隨手機語言：中文一律繁中，不支援的語言用英文。 */
 export function deviceLanguage(): Lang {
-  for (const locale of getLocales()) {
-    if (isLang(locale.languageCode)) return locale.languageCode;
-  }
-  return 'en';
+  return pickLanguage(getLocales().map((l) => l.languageTag));
 }
 
 const i18n = createInstance();
 
 i18n.use(initReactI18next).init({
-  resources: { en: { translation: en }, fr: { translation: fr }, de: { translation: de }, ja: { translation: ja } },
+  resources: { 'zh-Hant': { translation: zhHant }, en: { translation: en }, fr: { translation: fr }, de: { translation: de } },
   lng: deviceLanguage(),
   fallbackLng: 'en',
   supportedLngs: [...LANGS],

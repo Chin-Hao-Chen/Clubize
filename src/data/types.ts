@@ -3,7 +3,7 @@
  * Field names mirror the database columns in supabase/migrations (camelCase here).
  */
 
-export const LANGS = ['en', 'fr', 'de', 'ja'] as const;
+export const LANGS = ['zh-Hant', 'en', 'fr', 'de'] as const;
 export type Lang = (typeof LANGS)[number];
 
 /** Text stored in several languages. English is always present and is the fallback. */
