@@ -4,20 +4,22 @@ import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, View } from 'react-native';
 
 import { eventKindKey } from '@/components/domain';
-import { ChoiceChips, MultiChips, TextField } from '@/components/form';
+import { ChoiceChips, MultiChips, SwitchRow, TextField } from '@/components/form';
 import { Button, Card, ErrorView, Loading, Screen, T } from '@/components/ui';
-import { useDeleteEvent, useEvent, useMe, useSaveEvent, useSetEventCancelled, useTeams, useVenues } from '@/data/queries';
+import { useClubAction, useDeleteEvent, useEvent, useMe, useSaveEvent, useSetEventCancelled, useTeams, useVenues } from '@/data/queries';
 import type { ClubEvent, EventInput, EventKind } from '@/data/types';
 import { useLang } from '@/i18n/useLang';
 import { confirmAction, showError } from '@/lib/confirm';
 import { clubDateKey, clubParts, clubWallTimeToIso, formatDateInput, parseDateInput, parseTime } from '@/lib/dates';
+import { weeklyDateKeys } from '@/lib/repeat';
 import { canCoach } from '@/lib/roles';
 import { useTheme } from '@/theme/ThemeProvider';
 
 const KINDS: EventKind[] = ['practice', 'game', 'other'];
 const NO_VENUE = 'none';
+const NEW_VENUE = 'new';
 
-/** 新增或修改活動：球隊（可多隊）、種類、標題、日期時間、集合時間地點、球場。 */
+/** 新增或修改活動：球隊（可多隊）、種類、標題、日期時間、集合時間地點、球場（可當場新增）、備註；新增練習與活動時可每週重複。 */
 function EditEventScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const event = useEvent(id ?? '');
@@ -49,12 +51,20 @@ function EventForm({ existing }: { existing?: ClubEvent }) {
   const [meetTime, setMeetTime] = useState(existing?.meetAt ? clubParts(existing.meetAt).time : '');
   const [meetPoint, setMeetPoint] = useState(existing?.meetPoint ?? '');
   const [venueId, setVenueId] = useState<string>(existing?.venue?.id ?? NO_VENUE);
+  const [venueName, setVenueName] = useState('');
+  const [notes, setNotes] = useState(existing?.notes ?? '');
+  const [repeat, setRepeat] = useState(false);
+  const [until, setUntil] = useState('');
   const [tried, setTried] = useState(false);
+  const addVenue = useClubAction((repo, name: string) => repo.createVenue(name));
 
   const dateKey = parseDateInput(date);
   const startHm = parseTime(startTime);
   const endHm = endTime.trim() ? parseTime(endTime) : null;
   const meetHm = meetTime.trim() ? parseTime(meetTime) : null;
+  const canRepeat = !existing && kind !== 'game';
+  const untilKey = repeat && canRepeat ? parseDateInput(until) : null;
+  const dateKeys = dateKey ? weeklyDateKeys(dateKey, untilKey) : [];
 
   const errors = {
     title: !title.trim() ? t('editor.required') : null,
@@ -62,15 +72,26 @@ function EventForm({ existing }: { existing?: ClubEvent }) {
     start: !startHm ? (startTime ? t('form.badTime') : t('editor.required')) : null,
     end: endTime.trim() && !endHm ? t('form.badTime') : endHm && startHm && endHm <= startHm ? t('editor.endBeforeStart') : null,
     meet: meetTime.trim() && !meetHm ? t('form.badTime') : meetHm && startHm && meetHm > startHm ? t('editor.meetAfterStart') : null,
+    until: repeat && canRepeat && !untilKey ? (until ? t('form.badDate') : t('editor.required')) : null,
+    venue: venueId === NEW_VENUE && !venueName.trim() ? t('editor.required') : null,
   };
   const valid = Object.values(errors).every((e) => !e);
   const show = (e: string | null) => (tried ? e : null);
 
   if (!canCoach(me.data?.role)) return <ErrorView error={t('editor.notAllowed')} />;
 
-  const onSave = () => {
+  const onSave = async () => {
     setTried(true);
     if (!valid || !dateKey || !startHm) return;
+    let venue: string | null = venueId === NO_VENUE ? null : venueId;
+    if (venueId === NEW_VENUE) {
+      try {
+        venue = await addVenue.mutateAsync(venueName);
+        setVenueId(venue);
+      } catch (e) {
+        return showError(t('common.error'), e instanceof Error ? e.message : String(e));
+      }
+    }
     const input: EventInput = {
       teamIds,
       kind,
@@ -79,10 +100,11 @@ function EventForm({ existing }: { existing?: ClubEvent }) {
       endsAt: endHm ? clubWallTimeToIso(dateKey, endHm) : null,
       meetAt: meetHm ? clubWallTimeToIso(dateKey, meetHm) : null,
       meetPoint: meetPoint.trim() || null,
-      venueId: venueId === NO_VENUE ? null : venueId,
+      venueId: venue,
+      notes: notes.trim() || null,
     };
     save.mutate(
-      { eventId: existing?.id ?? null, input },
+      { eventId: existing?.id ?? null, input, starts: dateKeys.map((k) => clubWallTimeToIso(k, startHm)) },
       {
         onSuccess: (newId) => {
           if (existing) router.back();
@@ -162,19 +184,43 @@ function EventForm({ existing }: { existing?: ClubEvent }) {
             </View>
           </View>
           <T variant="caption">{t('editor.clubTime')}</T>
+          {canRepeat ? (
+            <>
+              <SwitchRow label={t('editor.repeatWeekly')} value={repeat} onChange={setRepeat} />
+              {repeat ? (
+                <TextField
+                  label={t('editor.repeatUntil')}
+                  value={until}
+                  onChangeText={setUntil}
+                  placeholder={formatDateInput(clubDateKey(new Date()))}
+                  keyboardType="numbers-and-punctuation"
+                  error={show(errors.until)}
+                  hint={untilKey ? t('editor.repeatCount', { count: dateKeys.length }) : t('form.dateHint')}
+                />
+              ) : null}
+            </>
+          ) : null}
         </Card>
 
         <Card>
           <ChoiceChips
             label={t('editor.venue')}
-            options={[{ key: NO_VENUE, label: t('editor.noVenue') }, ...(venues.data ?? []).map((v) => ({ key: v.id, label: v.name }))]}
+            options={[
+              { key: NO_VENUE, label: t('editor.noVenue') },
+              ...(venues.data ?? []).map((v) => ({ key: v.id, label: v.name })),
+              { key: NEW_VENUE, label: t('editor.newVenue') },
+            ]}
             value={venueId}
             onChange={setVenueId}
           />
+          {venueId === NEW_VENUE ? (
+            <TextField label={t('editor.newVenueName')} value={venueName} onChangeText={setVenueName} maxLength={80} error={show(errors.venue)} />
+          ) : null}
+          <TextField label={t('editor.notes')} value={notes} onChangeText={setNotes} placeholder={t('editor.notesHint')} multiline maxLength={1000} />
           <T variant="caption">{existing ? t('editor.notifyChange') : t('editor.notifyNew')}</T>
         </Card>
 
-        <Button label={save.isPending ? t('common.saving') : t('editor.save')} icon="checkmark" onPress={onSave} disabled={save.isPending} />
+        <Button label={save.isPending ? t('common.saving') : t('editor.save')} icon="checkmark" onPress={onSave} disabled={save.isPending || addVenue.isPending} />
         {tried && !valid ? <T variant="small" color={colors.danger}>{t('editor.fixErrors')}</T> : null}
         {existing ? (
           <>

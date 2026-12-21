@@ -18,6 +18,7 @@ export function toClubEvent(row: EventRow): ClubEvent {
     venue: row.venue,
     gameId: row.game_id,
     cancelled: row.cancelled_at !== null,
+    notes: row.notes ?? null,
   };
 }
 

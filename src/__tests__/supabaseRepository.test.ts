@@ -5,6 +5,8 @@ import type { EventInput } from '@/data/types';
 const calls: string[] = [];
 const rpcResults: Record<string, unknown> = {};
 const rpcErrors: Record<string, Error> = {};
+const rpcArgs: Record<string, Record<string, unknown>[]> = {};
+const mockAttendance: { rows: { event_id: string; player_id: string; rsvp: string | null; reason: string | null; checked_in: boolean }[] } = { rows: [] };
 
 jest.mock('@/lib/supabase', () => {
   const chain = (table: string): unknown =>
@@ -31,10 +33,12 @@ jest.mock('@/lib/events', () => ({
   ...jest.requireActual('@/lib/events'),
   rpc: async (name: string, args: Record<string, unknown>) => {
     calls.push(`${name}:${JSON.stringify(args.p_meet_at ?? args.p_starts_at ?? null)}`);
+    (rpcArgs[name] ??= []).push(args);
     if (rpcErrors[name]) throw rpcErrors[name];
     return rpcResults[name];
   },
   loadEvent: async () => ({ id: 'e1', notes: 'keep', meet_at: '2026-12-23T09:30:00Z', meet_point: 'Gate' }),
+  loadAttendance: async () => mockAttendance.rows,
 }));
 
 
@@ -42,11 +46,13 @@ const repo = () => new SupabaseRepository({ id: 'c1', name: 'Club', logoUrl: nul
 const input: EventInput = {
   teamIds: ['t1'], kind: 'practice', title: 'P',
   startsAt: '2026-12-23T09:00:00Z', endsAt: null,
-  meetAt: '2026-12-23T08:30:00Z', meetPoint: 'Gate', venueId: null,
+  meetAt: '2026-12-23T08:30:00Z', meetPoint: 'Gate', venueId: null, notes: null,
 };
 
 beforeEach(() => {
   calls.length = 0;
+  for (const k of Object.keys(rpcArgs)) delete rpcArgs[k];
+  mockAttendance.rows = [];
   for (const k of Object.keys(rpcErrors)) delete rpcErrors[k];
 });
 
@@ -84,5 +90,62 @@ describe('SupabaseRepository cache scope', () => {
     const a2 = new SupabaseRepository({ id: 'c1', name: 'Club', logoUrl: null, role: 'member' }, 'u1', 'A');
     expect(a.scope).not.toBe(b.scope);
     expect(a.scope).toBe(a2.scope);
+  });
+});
+
+describe('SupabaseRepository batch 2c', () => {
+  it('saves bats and throws when adding a player', async () => {
+    rpcResults.add_player = 'p9';
+    await repo().addPlayer('t1', { firstName: 'A', lastName: 'B', jersey: null, position: null, bats: 'L', throws: 'R' });
+    expect(rpcArgs.add_player[0]).toMatchObject({ p_bats: 'L', p_throws: 'R' });
+  });
+
+  it('creates a team in this club', async () => {
+    rpcResults.create_team = 't9';
+    await expect(repo().createTeam(' U12 ')).resolves.toBe('t9');
+    expect(rpcArgs.create_team[0]).toMatchObject({ p_club_id: 'c1', p_name: 'U12' });
+  });
+
+  it('saves event notes when creating and editing', async () => {
+    rpcResults.create_events = ['n1'];
+    await repo().createEvent({ ...input, meetAt: null, notes: '帶手套' });
+    expect(rpcArgs.create_events[0]).toMatchObject({ p_notes: '帶手套' });
+    await repo().updateEvent('e1', { ...input, notes: '改了' });
+    expect(rpcArgs.update_event[0]).toMatchObject({ p_notes: '改了' });
+  });
+
+  it('creates every weekly occurrence in one call and gives each the same meet offset', async () => {
+    rpcResults.create_events = ['w1', 'w2'];
+    const id = await repo().createEvent(input, ['2026-12-23T09:00:00Z', '2026-12-30T09:00:00Z']);
+    expect(id).toBe('w1');
+    expect(rpcArgs.create_events[0].p_starts).toEqual(['2026-12-23T09:00:00Z', '2026-12-30T09:00:00Z']);
+    expect(rpcArgs.set_event_meet.map((a) => a.p_meet_at)).toEqual(['2026-12-23T08:30:00.000Z', '2026-12-30T08:30:00.000Z']);
+  });
+
+  it('saves a check-in as a whole roll call, so it counts toward attendance', async () => {
+    mockAttendance.rows = [
+      { event_id: 'e1', player_id: 'a', rsvp: 'yes', reason: null, checked_in: true },
+      { event_id: 'e1', player_id: 'b', rsvp: 'yes', reason: null, checked_in: false },
+    ];
+    await repo().setCheckIn('e1', 'b', true);
+    expect(rpcArgs.save_roll[0].p_present).toEqual(['a', 'b']);
+    mockAttendance.rows[1].checked_in = true;
+    await repo().setCheckIn('e1', 'a', false);
+    expect(rpcArgs.save_roll[1].p_present).toEqual(['b']);
+  });
+
+  it('leaves the club as myself', async () => {
+    await repo().leaveClub();
+    expect(rpcArgs.remove_member[0]).toEqual({ p_club_id: 'c1', p_user_id: 'u1' });
+  });
+
+  it('adds a venue in this club', async () => {
+    await repo().createVenue('  市立球場 ');
+    expect(calls).toContain('from:venues');
+  });
+
+  it('reads this year\'s practice attendance, zero when there is none', async () => {
+    await expect(repo().getAttendanceRate('p1', 2026)).resolves.toEqual({ expected: 0, present: 0 });
+    expect(calls).toContain('from:player_attendance');
   });
 });

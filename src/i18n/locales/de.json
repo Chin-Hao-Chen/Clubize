@@ -76,7 +76,9 @@
     "headCoach": "Cheftrainer: {{name}}",
     "schedule": "Team-Spielplan",
     "roster": "Kader",
-    "mine": "Mein Team"
+    "mine": "Mein Team",
+    "add": "Team hinzufügen",
+    "name": "Teamname"
   },
   "player": {
     "title": "Spieler",
@@ -90,7 +92,10 @@
     "noStats": "Noch keine Statistiken erfasst.",
     "statsNote": "Die Coaches erfassen die Statistiken nach jedem Spiel; sie erscheinen hier automatisch.",
     "privacy": "Öffentliche Profile zeigen nur Nummer, Position und von den Eltern freigegebene Fotos. Geburtsdatum und Kontaktdaten sehen nur die Coaches und Eltern des Teams.",
-    "batsThrows": "Schlägt {{bats}} / Wirft {{throws}}"
+    "batsThrows": "Schlägt {{bats}} / Wirft {{throws}}",
+    "attendance": "Trainingsbeteiligung dieses Jahr",
+    "attendanceValue": "{{rate}} % ({{present}}/{{expected}})",
+    "attendanceNone": "Dieses Jahr noch keine Anwesenheitskontrolle"
   },
   "positions": {
     "P": "Pitcher",
@@ -199,7 +204,11 @@
     "signInOrCreate": "Anmelden oder Konto erstellen",
     "clubAdmin": "Vereinsadmin",
     "parentOf": "Elternteil von {{names}}",
-    "deleteLastAdmin": "Du bist der einzige Admin eines Clubs. Ernenne zuerst jemand anderen, bevor du dein Konto löschst."
+    "deleteLastAdmin": "Du bist der einzige Admin eines Clubs. Ernenne zuerst jemand anderen, bevor du dein Konto löschst.",
+    "leaveClub": "Diesen Club verlassen",
+    "leaveTitle": "{{club}} verlassen?",
+    "leaveBody": "Du siehst die Termine und News dieses Clubs nicht mehr. Mit einem Einladungscode kannst du wieder beitreten.",
+    "leaveConfirm": "Verlassen"
   },
   "auth": {
     "title": "Anmelden",
@@ -310,7 +319,15 @@
     "notAllowed": "Nur Vereinsadmins und die Trainer des Teams können das.",
     "venue": "Spielfeld",
     "noVenue": "Keines",
-    "teamsHint": "Ein oder mehrere Teams; keines = ganzer Club."
+    "teamsHint": "Ein oder mehrere Teams; keines = ganzer Club.",
+    "notes": "Notizen",
+    "notesHint": "z. B. Handschuh mitbringen, weißes Trikot",
+    "repeatWeekly": "Wöchentlich wiederholen",
+    "repeatUntil": "Wiederholen bis",
+    "repeatCount_one": "Erstellt {{count}} Termin",
+    "repeatCount_other": "Erstellt {{count}} Termine (höchstens 52)",
+    "newVenue": "+ Neuer Platz",
+    "newVenueName": "Name des Platzes"
   },
   "members": {
     "title": "Mitglieder",
@@ -349,7 +366,13 @@
     "remove": "Aus dem Team entfernen",
     "removeTitle": "{{name}} aus dem Team entfernen?",
     "removeBody": "Statistiken und Anwesenheiten bleiben erhalten.",
-    "badJersey": "Nummern von 0 bis 99."
+    "badJersey": "Nummern von 0 bis 99.",
+    "bats": "Schlägt",
+    "throws": "Wirft",
+    "right": "Rechts",
+    "left": "Links",
+    "switch": "Beidseitig",
+    "unset": "Keine Angabe"
   },
   "requests": {
     "title": "Kinder-Anfragen",

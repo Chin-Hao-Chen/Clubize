@@ -76,7 +76,9 @@
     "headCoach": "Head coach: {{name}}",
     "schedule": "Team schedule",
     "roster": "Roster",
-    "mine": "My team"
+    "mine": "My team",
+    "add": "Add team",
+    "name": "Team name"
   },
   "player": {
     "title": "Player",
@@ -90,7 +92,10 @@
     "noStats": "No stats recorded yet.",
     "statsNote": "Coaches enter stats after each game, and they appear here automatically.",
     "privacy": "Public profiles show only number, position and photos a parent has approved. Birthdays and contact details are visible only to the team's coaches and parents.",
-    "batsThrows": "Bats {{bats}} / Throws {{throws}}"
+    "batsThrows": "Bats {{bats}} / Throws {{throws}}",
+    "attendance": "Practice attendance this year",
+    "attendanceValue": "{{rate}}% ({{present}}/{{expected}})",
+    "attendanceNone": "No roll calls yet this year"
   },
   "positions": {
     "P": "Pitcher",
@@ -199,7 +204,11 @@
     "signInOrCreate": "Sign in or create an account",
     "clubAdmin": "Club admin",
     "parentOf": "Parent of {{names}}",
-    "deleteLastAdmin": "You are the only admin of a club. Make someone else admin before deleting your account."
+    "deleteLastAdmin": "You are the only admin of a club. Make someone else admin before deleting your account.",
+    "leaveClub": "Leave this club",
+    "leaveTitle": "Leave {{club}}?",
+    "leaveBody": "You will no longer see this club’s schedule and news. You can rejoin with an invite code.",
+    "leaveConfirm": "Leave"
   },
   "auth": {
     "title": "Sign in",
@@ -310,7 +319,15 @@
     "notAllowed": "Only club admins and the team's coaches can do this.",
     "venue": "Venue",
     "noVenue": "None",
-    "teamsHint": "Pick one or more teams; none means the whole club."
+    "teamsHint": "Pick one or more teams; none means the whole club.",
+    "notes": "Notes",
+    "notesHint": "e.g. Bring your glove, wear the white jersey",
+    "repeatWeekly": "Repeat weekly",
+    "repeatUntil": "Repeat until",
+    "repeatCount_one": "Creates {{count}} event",
+    "repeatCount_other": "Creates {{count}} events (up to 52)",
+    "newVenue": "+ New venue",
+    "newVenueName": "Venue name"
   },
   "members": {
     "title": "Members",
@@ -349,7 +366,13 @@
     "remove": "Remove from team",
     "removeTitle": "Remove {{name}} from this team?",
     "removeBody": "Stats and attendance are kept.",
-    "badJersey": "Numbers are 0 to 99."
+    "badJersey": "Numbers are 0 to 99.",
+    "bats": "Bats",
+    "throws": "Throws",
+    "right": "Right",
+    "left": "Left",
+    "switch": "Switch",
+    "unset": "Not set"
   },
   "requests": {
     "title": "Child requests",

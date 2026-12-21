@@ -61,6 +61,7 @@ function EventScreen() {
             action={{ label: t('event.openMaps'), onPress: () => Linking.openURL(mapUrl({ name: venue.name, address: venue.address ?? null }, Platform.OS)) }}
           />
         ) : null}
+        {e.notes ? <Detail icon="document-text-outline" label={t('editor.notes')} value={e.notes} /> : null}
       </Card>
 
       {mine.map((p) => <RsvpCard key={p.id} event={e} player={p} enabled={actions.canReply} />)}

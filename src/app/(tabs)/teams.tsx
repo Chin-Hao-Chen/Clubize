@@ -1,11 +1,15 @@
+import { useState } from 'react';
 import { View } from 'react-native';
 
 import { openTeam } from '@/components/domain';
-import { Avatar, Badge, Card, Chip, Divider, Empty, ErrorView, Loading, Row, Screen, SectionHeader, T } from '@/components/ui';
-import { useClub, useMe, useTeams } from '@/data/queries';
+import { TextField } from '@/components/form';
+import { Avatar, Badge, Button, Card, Chip, Divider, Empty, ErrorView, Loading, Row, Screen, SectionHeader, T } from '@/components/ui';
+import { useClub, useClubAction, useMe, useTeams } from '@/data/queries';
 import { myPlayers } from '@/data/types';
 import { useLang } from '@/i18n/useLang';
 import { logoInitial } from '@/lib/club-logo-initial';
+import { showError } from '@/lib/confirm';
+import { canCoach } from '@/lib/roles';
 
 /** 球隊分頁：俱樂部名稱與 logo，下方是所有（未封存的）球隊。 */
 export default function TeamsScreen() {
@@ -52,6 +56,33 @@ export default function TeamsScreen() {
           <Empty text={t('common.comingSoon')} />
         )}
       </Card>
+
+      {canCoach(me.data?.role) ? <AddTeam /> : null}
     </Screen>
+  );
+}
+
+/** 管理員與教練新增球隊：只要填隊名。 */
+function AddTeam() {
+  const { t } = useLang();
+  const [name, setName] = useState<string | null>(null);
+  const create = useClubAction((repo, n: string) => repo.createTeam(n));
+  if (name === null) return <Button label={t('team.add')} icon="add-circle-outline" variant="secondary" onPress={() => setName('')} />;
+  const save = async () => {
+    try {
+      await create.mutateAsync(name);
+      setName(null);
+    } catch (e) {
+      showError(t('common.error'), e instanceof Error ? e.message : String(e));
+    }
+  };
+  return (
+    <Card>
+      <TextField label={t('team.name')} value={name} onChangeText={setName} maxLength={60} />
+      <View style={{ flexDirection: 'row', gap: 8 }}>
+        <View style={{ flex: 1 }}><Button label={t('common.cancel')} variant="secondary" onPress={() => setName(null)} /></View>
+        <View style={{ flex: 1 }}><Button label={t('team.add')} onPress={save} disabled={!name.trim() || create.isPending} /></View>
+      </View>
+    </Card>
   );
 }
