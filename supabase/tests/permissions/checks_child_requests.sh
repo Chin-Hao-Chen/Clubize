@@ -12,6 +12,7 @@ t g3 1 "$REQ_PM; select count(*) from child_link_requests where requested_by='$G
 t g3 '小明|王' "$REQ_NEW; select first_name||'|'||last_name from child_link_requests where requested_by='$G3'"
 # 重複送同一位：回傳同一筆，不重複
 t g3 t "select (select request_child_link('$T3','$PM',null,null)) = (select request_child_link('$T3','$PM',null,null))"
+t g3 t "select (select request_child_link('$T3',null,'小強','李')) = (select request_child_link('$T3',null,' 小強 ','李 '))"
 t g3 1 "$REQ_PM; $REQ_PM; select count(*) from child_link_requests where player_id='$PM'"
 # 已經是家長、不是成員、球員不在這隊、兩種都沒填或都填：拒絕
 t g3 fail "select request_child_link('$T3','$PK',null,null)"

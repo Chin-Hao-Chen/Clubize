@@ -46,6 +46,10 @@ begin
       values (v_club, p_team_id, auth.uid(), p_player_id) returning id into v_id;
   else
     if nullif(btrim(p_first_name), '') is null then raise exception 'name required'; end if;
+    select id into v_id from public.child_link_requests
+      where requested_by = auth.uid() and team_id = p_team_id and status = 'pending' and player_id is null
+        and lower(first_name) = lower(btrim(p_first_name)) and lower(last_name) = lower(coalesce(btrim(p_last_name), ''));
+    if v_id is not null then return v_id; end if;
     insert into public.child_link_requests (club_id, team_id, requested_by, first_name, last_name)
       values (v_club, p_team_id, auth.uid(), btrim(p_first_name), coalesce(btrim(p_last_name), '')) returning id into v_id;
   end if;
