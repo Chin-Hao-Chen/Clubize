@@ -2,8 +2,8 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Alert } from 'react-native';
 
-import { Button, Card, ErrorText, Field, Screen } from '@/components/ui';
-import { useI18n } from '@/i18n';
+import { Button, Card, ErrorText, Field, Screen } from '@/components/v2/ui';
+import { useI18n } from '@/i18n/v2';
 import { friendlyError } from '@/lib/errors';
 import { passwordProblem, setNewPassword } from '@/lib/password-auth';
 

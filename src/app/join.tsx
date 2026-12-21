@@ -1,9 +1,9 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 
-import { ThemedText } from '@/components/themed-text';
-import { Button, Card, ErrorText, Field, Screen } from '@/components/ui';
-import { useI18n } from '@/i18n';
+import { ThemedText } from '@/components/v2/themed-text';
+import { Button, Card, ErrorText, Field, Screen } from '@/components/v2/ui';
+import { useI18n } from '@/i18n/v2';
 import { useClubs } from '@/lib/clubs';
 import { normalizeCode, parseJoinPayload } from '@/lib/invite-code';
 import { supabase } from '@/lib/supabase';

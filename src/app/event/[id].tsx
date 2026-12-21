@@ -1,301 +1,269 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
+import { RequireRepo } from '@/data/DataProvider';
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Linking, Platform, Pressable, StyleSheet, Switch, View } from 'react-native';
 
-import { ConfirmButton } from '@/components/confirm-button';
-import { ThemedText } from '@/components/themed-text';
-import { Button, Card, ErrorText, Field, Pill, Row, Screen, Section, Segmented } from '@/components/ui';
-import { Line, Radius } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
-import { useI18n } from '@/i18n';
-import { useAuth } from '@/lib/auth';
-import { useClubs } from '@/lib/clubs';
-import { formatEventTime, loadAttendance, loadEvent, loadMyPlayers, playersInEvent, rpc, teamNames, type AttendanceRow, type Rsvp } from '@/lib/events';
-import { canCoach } from '@/lib/roles';
-import { supabase } from '@/lib/supabase';
-import { byNumber, loadRoster, type RosterPlayer } from '@/lib/teams';
-import { useLoad } from '@/lib/use-load';
+import { eventKindKey, eventTone } from '@/components/domain';
+import { Button, Card, Chip, Divider, ErrorView, Loading, Row, Screen, SectionHeader, T, type IconName } from '@/components/ui';
+import { useAttendance, useAttendanceSummary, useEvent, useMe, usePlayers, useSetCheckIn, useSetRsvp, useTeams } from '@/data/queries';
+import { myPlayers, type AbsenceReason, type ClubEvent, type Player, type RsvpStatus, type Team } from '@/data/types';
+import { useLang } from '@/i18n/useLang';
+import { mapUrl } from '@/lib/club-info';
+import { showError } from '@/lib/confirm';
+import { formatFullDate, formatTime, formatTimeRange } from '@/lib/dates';
+import { eventActions } from '@/lib/event-actions';
+import { canCoach, type Role } from '@/lib/roles';
+import { radius, space } from '@/theme/palette';
+import { useTheme } from '@/theme/ThemeProvider';
 
-// 活動頁：資訊、我的出席回覆（自己或小孩）、出席名單；教練可以點名、編輯、取消、刪除
-export default function EventScreen() {
+const REASONS: AbsenceReason[] = ['sick', 'family', 'school', 'other'];
+
+/** 活動頁：時間、集合、地點；家長與球員回覆出席；教練看統計並點名。 */
+function EventScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { t, locale } = useI18n();
-  const { session } = useAuth();
-  const { current } = useClubs();
-  const coach = canCoach(current?.role);
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState<string | null>(null);
-  const [roll, setRoll] = useState<Set<string> | null>(null);
+  const { t, lang } = useLang();
+  const event = useEvent(id);
+  const me = useMe();
+  const teams = useTeams();
 
-  const { data, error: loadError, reload } = useLoad(async () => {
-    const event = await loadEvent(id);
-    const [mine, att, rosters] = await Promise.all([
-      session ? loadMyPlayers(session.user.id) : Promise.resolve([]),
-      loadAttendance([id]),
-      Promise.all(event.event_teams.map((x) => loadRoster(x.team_id))),
-    ]);
-    // 名單：目前的球隊名單，加上已點名但之後離隊的人
-    const roster = new Map<string, RosterPlayer>();
-    rosters.flat().forEach((p) => roster.set(p.id, p));
-    const missing = att.filter((a) => !roster.has(a.player_id)).map((a) => a.player_id);
-    if (missing.length) {
-      const { data: rows } = await supabase.from('players').select('id, first_name, last_name').in('id', missing);
-      (rows ?? []).forEach((p) => roster.set(p.id, { id: p.id, name: `${p.first_name} ${p.last_name}`.trim(), number: null, positions: [] }));
-    }
-    return { event, mine: playersInEvent(event, mine), att, roster: [...roster.values()].sort(byNumber) };
-  }, [id, session?.user.id]);
-
-  async function run(key: string, fn: () => Promise<unknown>) {
-    setBusy(key);
-    setError(null);
-    try {
-      await fn();
-      await reload();
-      return true;
-    } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
-      return false;
-    } finally {
-      setBusy(null);
-    }
-  }
-
-  if (!data) {
-    return (
-      <Screen>
-        <ErrorText message={loadError} />
-      </Screen>
-    );
-  }
-  const { event: e, att, roster } = data;
-  const of = (pid: string) => att.find((a) => a.player_id === pid);
-  const counts = {
-    yes: roster.filter((p) => of(p.id)?.rsvp === 'yes').length,
-    no: roster.filter((p) => of(p.id)?.rsvp === 'no').length,
-    none: roster.filter((p) => !of(p.id)?.rsvp).length,
-  };
-  const present = roster.filter((p) => of(p.id)?.checked_in).length;
-
-  function startRoll() {
-    // 已點過名就帶入上次結果，否則先勾回覆「出席」的人
-    setRoll(new Set(roster.filter((p) => (e.roll_taken_at ? of(p.id)?.checked_in : of(p.id)?.rsvp === 'yes')).map((p) => p.id)));
-  }
+  if (event.isLoading || me.isLoading) return <Loading />;
+  if (event.error) return <ErrorView error={event.error} onRetry={event.refetch} />;
+  if (me.error) return <ErrorView error={me.error} onRetry={me.refetch} />;
+  const e = event.data!;
+  const actions = eventActions(e, me.data!, new Date());
+  const eventTeams = (teams.data ?? []).filter((x) => e.teamIds.includes(x.id));
+  const mine = myPlayers(me.data!).filter((p) => e.teamIds.includes(p.teamId));
+  const venue = e.venue;
 
   return (
     <Screen>
-      <Stack.Screen options={{ title: t(`calendar.kind.${e.kind}`) }} />
-      <ErrorText message={error ?? loadError} />
       <Card>
-        {e.cancelled_at ? <Pill label={t('calendar.cancelled')} tone="accent" /> : null}
-        <ThemedText type="subtitle" style={e.cancelled_at ? { textDecorationLine: 'line-through' } : undefined}>
-          {e.title}
-        </ThemedText>
-        <Info icon="time-outline" text={formatEventTime(e, locale)} />
-        {e.venue ? <Info icon="location-outline" text={e.venue.name} /> : null}
-        {e.event_teams.length ? <Info icon="people-outline" text={teamNames(e)} /> : null}
-        {e.notes ? <ThemedText>{e.notes}</ThemedText> : null}
+        <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap' }}>
+          <Chip label={t(eventKindKey(e.kind))} tone={eventTone[e.kind]} />
+          {e.teamIds.length === 0 ? <Chip label={t('event.clubWide')} /> : eventTeams.map((x) => <Chip key={x.id} label={x.name} />)}
+          {e.cancelled ? <Chip label={t('event.cancelled')} tone="warn" /> : null}
+        </View>
+        <T variant="title">{e.title}</T>
+        <Detail icon="time-outline" label={t('event.when')} value={`${formatFullDate(e.startsAt, lang)}\n${formatTimeRange(e.startsAt, e.endsAt, lang)}`} />
+        {e.meetAt || e.meetPoint ? (
+          <Detail
+            icon="flag-outline"
+            label={t('event.meet')}
+            value={[e.meetAt ? formatTime(e.meetAt, lang) : null, e.meetPoint].filter(Boolean).join(' · ')}
+          />
+        ) : null}
+        {venue ? (
+          <Detail
+            icon="location-outline"
+            label={t('event.where')}
+            value={[venue.name, venue.address].filter(Boolean).join('\n')}
+            action={{ label: t('event.openMaps'), onPress: () => Linking.openURL(mapUrl({ name: venue.name, address: venue.address ?? null }, Platform.OS)) }}
+          />
+        ) : null}
       </Card>
 
-      {e.game ? (
-        <Card>
-          <Row>
-            <Pill label={e.game.kind === 'official' ? t('games.official') : t('games.friendly')} tone={e.game.kind === 'official' ? 'brand' : 'neutral'} />
-            {e.game.competition ? <ThemedText type="small" themeColor="textSecondary">{e.game.competition}</ThemedText> : null}
-          </Row>
-          <ThemedText type="smallBold">
-            {t('games.vs', { away: e.game.away?.name ?? '?', home: e.game.home?.name ?? '?' })}
-            {e.game.home_score !== null && e.game.away_score !== null ? `  ${e.game.away_score}–${e.game.home_score}` : ''}
-          </ThemedText>
-          <Button compact icon="baseball-outline" label={t('games.openGame')} onPress={() => router.push({ pathname: '/game/[id]', params: { id: e.game!.id } })} />
-        </Card>
+      {mine.map((p) => <RsvpCard key={p.id} event={e} player={p} enabled={actions.canReply} />)}
+
+      {actions.canEdit ? (
+        <Button
+          label={t('editor.editEvent')}
+          icon="create-outline"
+          variant="secondary"
+          onPress={() => router.push({ pathname: '/event/edit', params: { id: e.id } })}
+        />
       ) : null}
 
-      {data.mine.length && !e.cancelled_at ? (
-        <Section title={t('event.myReply')}>
-          {data.mine.map((p) => (
-            <ReplyCard
-              key={p.id}
-              name={p.name}
-              row={of(p.id)}
-              busy={busy === `rsvp-${p.id}`}
-              onReply={(rsvp, reason) => run(`rsvp-${p.id}`, () => rpc('set_rsvp', { p_event_id: id, p_player_id: p.id, p_rsvp: rsvp, p_reason: reason }))}
-            />
-          ))}
-        </Section>
-      ) : null}
-
-      <Section
-        title={t('event.attendance')}
-        action={
-          coach && !roll && roster.length && !e.cancelled_at ? <Button compact icon="checkbox-outline" label={t('event.takeRoll')} onPress={startRoll} /> : undefined
-        }>
-        <View style={styles.pills}>
-          <Pill label={t('event.countYes', { n: counts.yes })} tone="success" />
-          <Pill label={t('event.countNo', { n: counts.no })} />
-          <Pill label={t('event.countNone', { n: counts.none })} tone="warning" />
-          {e.roll_taken_at ? <Pill label={t('event.countPresent', { n: present, total: roster.length })} tone="lamp" /> : null}
-        </View>
-        {roll ? (
-          <ThemedText type="small" themeColor="textSecondary">
-            {t('event.rollHint')}
-          </ThemedText>
-        ) : null}
-        {roster.map((p) => (
-          <PlayerRow
-            key={p.id}
-            p={p}
-            a={of(p.id)}
-            showReason={coach}
-            rolled={!!e.roll_taken_at}
-            checked={roll ? roll.has(p.id) : null}
-            onToggle={() => {
-              const next = new Set(roll);
-              if (next.has(p.id)) next.delete(p.id);
-              else next.add(p.id);
-              setRoll(next);
-            }}
-          />
-        ))}
-        {roll ? (
-          <Row>
-            <View style={{ flex: 1 }}>
-              <Button variant="secondary" label={t('common.cancel')} onPress={() => setRoll(null)} />
-            </View>
-            <View style={{ flex: 2 }}>
-              <Button
-                icon="checkmark"
-                label={t('event.saveRoll', { n: roll.size })}
-                busy={busy === 'roll'}
-                onPress={() => run('roll', () => rpc('save_roll', { p_event_id: id, p_present: [...roll] })).then((ok) => ok && setRoll(null))}
-              />
-            </View>
-          </Row>
-        ) : null}
-      </Section>
-
-      {coach ? (
-        <Section title={t('event.manage')}>
-          <Button variant="secondary" icon="create-outline" label={t('calendar.editEvent')} onPress={() => router.push({ pathname: '/event/edit', params: { id } })} />
-          <Button
-            variant="secondary"
-            icon={e.cancelled_at ? 'refresh' : 'close-circle-outline'}
-            label={e.cancelled_at ? t('event.restore') : t('event.cancelEvent')}
-            busy={busy === 'cancel'}
-            onPress={() => run('cancel', () => rpc('set_event_cancelled', { p_event_id: id, p_cancelled: !e.cancelled_at }))}
-          />
-          <ConfirmButton
-            label={t('event.delete')}
-            busy={busy === 'delete'}
-            onConfirm={() =>
-              run('delete', async () => {
-                const { error: err } = await supabase.from('events').delete().eq('id', id);
-                if (err) throw new Error(err.message);
-              }).then((ok) => ok && router.back())
-            }
-          />
-        </Section>
-      ) : null}
+      {canSeeCoachPanel(me.data!.role) ? <CoachPanel event={e} teams={eventTeams} canCheckIn={actions.canCheckIn} /> : null}
     </Screen>
   );
 }
 
-function Info({ icon, text }: { icon: 'time-outline' | 'location-outline' | 'people-outline'; text: string }) {
-  const theme = useTheme();
+const canSeeCoachPanel = (role: Role) => canCoach(role);
+
+function Detail({ icon, label, value, action }: {
+  icon: IconName;
+  label: string;
+  value: string;
+  action?: { label: string; onPress: () => void };
+}) {
+  const { colors } = useTheme();
   return (
-    <Row gap={8}>
-      <Ionicons name={icon} size={18} color={theme.textSecondary} />
-      <ThemedText style={{ flex: 1 }}>{text}</ThemedText>
-    </Row>
+    <View style={{ flexDirection: 'row', gap: space.md }}>
+      <Ionicons name={icon} size={20} color={colors.muted} style={{ marginTop: 2 }} />
+      <View style={{ flex: 1, gap: 2 }}>
+        <T variant="caption">{label}</T>
+        <T>{value}</T>
+        {action ? (
+          <Pressable onPress={action.onPress} accessibilityRole="link" hitSlop={8}>
+            <T variant="smallStrong" color={colors.accentText}>{action.label}</T>
+          </Pressable>
+        ) : null}
+      </View>
+    </View>
   );
 }
 
-// 出席／請假：按「出席」直接送出；按「請假」再填原因（可空白）送出
-function ReplyCard({ name, row, busy, onReply }: { name: string; row?: AttendanceRow; busy: boolean; onReply: (r: Rsvp, reason: string | null) => Promise<boolean> }) {
-  const { t } = useI18n();
-  const [leaving, setLeaving] = useState(false);
-  const [reason, setReason] = useState(row?.reason ?? '');
-  const value = leaving ? 'no' : (row?.rsvp ?? null);
+function RsvpCard({ event, player, enabled }: { event: ClubEvent; player: Player; enabled: boolean }) {
+  const { colors } = useTheme();
+  const { t } = useLang();
+  const attendance = useAttendance(event.id);
+  const setRsvp = useSetRsvp();
+  const current = attendance.data?.find((a) => a.playerId === player.id);
+  const [pendingAbsent, setPendingAbsent] = useState(false);
+  const [sent, setSent] = useState<string | null>(null);
+
+  const send = (status: RsvpStatus, reason: AbsenceReason | null = null) => {
+    setPendingAbsent(false);
+    setRsvp.mutate(
+      { eventId: event.id, playerId: player.id, status, reason },
+      {
+        onSuccess: () =>
+          setSent(
+            status === 'going'
+              ? t('event.sentGoing')
+              : status === 'maybe'
+                ? t('event.sentMaybe')
+                : t('event.sentAbsent', { reason: t(`event.reasons.${reason ?? 'other'}`) }),
+          ),
+      },
+    );
+  };
+
+  const status = pendingAbsent ? 'absent' : current?.status;
+  const options: { key: RsvpStatus; label: string }[] = [
+    { key: 'going', label: t('event.going') },
+    { key: 'absent', label: t('event.absent') },
+    { key: 'maybe', label: t('event.maybe') },
+  ];
+
   return (
     <Card>
-      {name ? <ThemedText type="smallBold">{name}</ThemedText> : null}
-      <Segmented
-        options={[
-          { value: 'yes', label: t('event.yes') },
-          { value: 'no', label: t('event.no') },
-        ]}
-        value={value === 'maybe' ? null : value}
-        onChange={(v) => {
-          if (v === 'yes') {
-            setLeaving(false);
-            onReply('yes', null);
-          } else setLeaving(true);
-        }}
-      />
-      {leaving ? (
-        <>
-          <Field label={t('event.reason')} value={reason} onChangeText={setReason} maxLength={200} placeholder={t('event.reasonPlaceholder')} />
-          <Button label={t('event.sendLeave')} busy={busy} onPress={() => onReply('no', reason).then((ok) => ok && setLeaving(false))} />
-        </>
-      ) : row?.rsvp === 'no' && row.reason ? (
-        <ThemedText type="small" themeColor="textSecondary">
-          {t('event.yourReason', { reason: row.reason })}
-        </ThemedText>
+      <T variant="heading">{t('event.willAttend', { name: player.firstName })}</T>
+      <View style={styles.buttons}>
+        {options.map((o) => (
+          <View key={o.key} style={{ flex: 1 }}>
+            <Button
+              label={o.label}
+              variant="secondary"
+              selected={status === o.key}
+              disabled={!enabled || setRsvp.isPending}
+              onPress={() => (o.key === 'absent' ? setPendingAbsent(true) : send(o.key))}
+            />
+          </View>
+        ))}
+      </View>
+      {current?.status === 'absent' && current.reason && !pendingAbsent ? (
+        <T variant="small">{`${t('event.reason')}：${t(`event.reasons.${current.reason}`, { defaultValue: current.reason })}`}</T>
       ) : null}
-      {!row?.rsvp && !leaving ? (
-        <ThemedText type="small" themeColor="textSecondary">
-          {t('event.pleaseReply')}
-        </ThemedText>
+      {pendingAbsent && enabled ? (
+        <View style={{ gap: space.sm }}>
+          <T variant="small">{t('event.reason')}</T>
+          <View style={[styles.buttons, { flexWrap: 'wrap' }]}>
+            {REASONS.map((r) => (
+              <Pressable
+                key={r}
+                onPress={() => send('absent', r)}
+                accessibilityRole="button"
+                style={[styles.reason, { borderColor: colors.line, backgroundColor: colors.card }]}>
+                <T variant="small" color={colors.ink}>{t(`event.reasons.${r}`)}</T>
+              </Pressable>
+            ))}
+          </View>
+        </View>
       ) : null}
+      {sent ? <Chip label={sent} tone="ok" /> : null}
+      {setRsvp.error ? <T variant="small" color={colors.danger}>{setRsvp.error.message}</T> : null}
     </Card>
   );
 }
 
-function PlayerRow({
-  p,
-  a,
-  showReason,
-  rolled,
-  checked,
-  onToggle,
-}: {
-  p: RosterPlayer;
-  a?: AttendanceRow;
-  showReason: boolean;
-  rolled: boolean;
-  checked: boolean | null;
-  onToggle: () => void;
-}) {
-  const theme = useTheme();
-  const { t } = useI18n();
-  const reply = a?.rsvp === 'yes' ? <Pill label={t('event.yes')} tone="success" /> : a?.rsvp === 'no' ? <Pill label={t('event.no')} /> : <Pill label={t('event.noReply')} tone="warning" />;
+function CoachPanel({ event, teams, canCheckIn }: { event: ClubEvent; teams: Team[]; canCheckIn: boolean }) {
+  const { colors } = useTheme();
+  const { t } = useLang();
+  const summary = useAttendanceSummary(event.id, true);
+  const s = summary.data;
+
   return (
-    <Pressable
-      disabled={checked === null}
-      accessibilityRole={checked === null ? undefined : 'checkbox'}
-      accessibilityState={checked === null ? undefined : { checked }}
-      onPress={onToggle}
-      style={[styles.row, { backgroundColor: theme.backgroundElement, borderColor: checked ? theme.brand : theme.border }]}>
-      {checked !== null ? (
-        <Ionicons name={checked ? 'checkmark-circle' : 'ellipse-outline'} size={26} color={checked ? theme.success : theme.textSecondary} />
+    <Card>
+      <SectionHeader title={t('event.attendance', { count: s?.total ?? 0 })} />
+      {s ? (
+        <View style={styles.buttons}>
+          {([
+            ['going', s.going, colors.okFg],
+            ['absent', s.absent, colors.orangeFg],
+            ['maybe', s.maybe, colors.warnFg],
+            ['noReply', s.noReply, colors.muted],
+          ] as const).map(([k, v, c]) => (
+            <View key={k} style={[styles.kpi, { backgroundColor: colors.line2 }]}>
+              <T variant="title" color={c}>{v}</T>
+              <T variant="caption">{t(`event.${k}`)}</T>
+            </View>
+          ))}
+        </View>
       ) : null}
-      <View style={{ flex: 1, gap: 2 }}>
-        <ThemedText type="smallBold">{p.number ? `#${p.number} ${p.name}` : p.name}</ThemedText>
-        {showReason && a?.rsvp === 'no' && a.reason ? (
-          <ThemedText type="small" themeColor="textSecondary" numberOfLines={2}>
-            {a.reason}
-          </ThemedText>
-        ) : null}
-      </View>
-      {reply}
-      {checked === null && rolled ? (
-        <Ionicons name={a?.checked_in ? 'checkmark-circle' : 'close-circle-outline'} size={20} color={a?.checked_in ? theme.success : theme.textSecondary} />
-      ) : null}
-    </Pressable>
+      <T variant="smallStrong">{t('event.checkIn')}</T>
+      {teams.map((team) => (
+        <TeamCheckIn key={team.id} event={event} team={team} showName={teams.length > 1} canCheckIn={canCheckIn} />
+      ))}
+    </Card>
+  );
+}
+
+function TeamCheckIn({ event, team, showName, canCheckIn }: { event: ClubEvent; team: Team; showName: boolean; canCheckIn: boolean }) {
+  const { t } = useLang();
+  const { colors } = useTheme();
+  const attendance = useAttendance(event.id);
+  const players = usePlayers(team.id);
+  const checkIn = useSetCheckIn();
+  // 名字左邊的色點：出席綠、請假橘、不確定黃、未回覆灰
+  const dot = (s: RsvpStatus | null | undefined) =>
+    s === 'going' ? colors.okFg : s === 'absent' ? colors.orangeFg : s === 'maybe' ? colors.warnFg : colors.line;
+
+
+  return (
+    <View>
+      {showName ? <T variant="caption">{team.name}</T> : null}
+      {players.data?.map((p, i) => {
+        const a = attendance.data?.find((x) => x.playerId === p.id);
+        const reason = a?.status === 'absent' && a.reason ? t(`event.reasons.${a.reason}`, { defaultValue: a.reason }) : null;
+        const status = a?.status ? t(`event.${a.status}`) : t('event.noReply');
+        return (
+          <View key={p.id}>
+            {i > 0 ? <Divider /> : null}
+            <Row
+              title={`#${p.jerseyNumber ?? '–'} ${p.firstName} ${p.lastName}`.trim()}
+              subtitle={[status, reason].filter(Boolean).join(' · ')}
+              left={<View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: dot(a?.status) }} />}
+              right={
+                <Switch
+                  value={!!a?.checkedIn}
+                  disabled={!canCheckIn}
+                  onValueChange={(present) =>
+                    checkIn.mutate({ eventId: event.id, playerId: p.id, present }, { onError: (err) => showError(t('common.error'), err.message) })
+                  }
+                  accessibilityLabel={`${t('event.present')}: ${p.firstName} ${p.lastName}`}
+                />
+              }
+            />
+          </View>
+        );
+      })}
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  pills: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 56, paddingHorizontal: 12, paddingVertical: 8, borderRadius: Radius.md, borderWidth: Line },
+  buttons: { flexDirection: 'row', gap: space.sm },
+  reason: { minHeight: 44, paddingHorizontal: space.lg, borderRadius: radius.pill, borderWidth: 1, justifyContent: 'center' },
+  kpi: { flex: 1, borderRadius: radius.md, padding: space.sm, alignItems: 'center' },
 });
+
+/** 還沒載入俱樂部時（冷啟動直接開這頁）先顯示載入中。 */
+export default function EventScreenRoute() {
+  return (
+    <RequireRepo fallback={<Loading />}>
+      <EventScreen />
+    </RequireRepo>
+  );
+}

@@ -1,99 +1,129 @@
 import { router } from 'expo-router';
+import { View } from 'react-native';
 
-import { AnnouncementCard } from '@/components/announcement-card';
-import { ClubBanner } from '@/components/club-logo';
-import { EventItem } from '@/components/event-item';
-import { NotificationBell } from '@/components/notification-bell';
-import { SideMenuButton } from '@/components/side-menu';
-import { ThemedText } from '@/components/themed-text';
-import { Button, Card, EmptyState, ErrorText, ListItem, Screen, Section } from '@/components/ui';
-import { useI18n } from '@/i18n';
-import { signImages } from '@/lib/announcement-image';
-import { isForMe, isUnread, loadAnnouncements, loadSeenAt } from '@/lib/announcements';
-import { useAuth } from '@/lib/auth';
-import { useClubs } from '@/lib/clubs';
-import { loadAttendance, loadEvents, loadMyPlayers, playersInEvent } from '@/lib/events';
-import { canCoach, roleKey } from '@/lib/roles';
-import { useLoad } from '@/lib/use-load';
+import { EventRow, openEvent, PostRow } from '@/components/domain';
+import { Button, Card, Chip, Divider, Empty, ErrorView, Loading, Screen, SectionHeader, T } from '@/components/ui';
+import { useAttendance, useAttendanceSummary, useEvents, useMe, usePosts, useTeams } from '@/data/queries';
+import type { ClubEvent, Player } from '@/data/types';
+import { useLang } from '@/i18n/useLang';
+import { formatTime, upcomingRange } from '@/lib/dates';
+import { homeCards } from '@/lib/home-cards';
+import { useTheme } from '@/theme/ThemeProvider';
 
-const DAY = 864e5;
-
-// 首頁：左上角選單（球場資訊、官方帳號）、右上角通知鈴鐺；還沒回覆的活動（14 天內）、接下來的活動、公告（未讀數、置頂與最新）
+/** 首頁：每位小孩（或本人）的下一個活動、教練待辦，再來是最新公告。 */
 export default function HomeScreen() {
-  const { t, locale } = useI18n();
-  const { profile, session } = useAuth();
-  const { current } = useClubs();
-  const clubId = current?.id ?? null;
-  const coach = canCoach(current?.role);
-  const userId = session?.user.id ?? '';
+  const { t } = useLang();
+  const me = useMe();
+  const teams = useTeams();
+  const range = upcomingRange(new Date(), 60);
+  const events = useEvents({ kind: 'mine' }, range);
+  const posts = usePosts('all', { limit: 3 });
 
-  const { data, error } = useLoad(async () => {
-    if (!clubId || !userId) return null;
-    const now = Date.now();
-    const [events, mine, anns, seenAt] = await Promise.all([
-      loadEvents(clubId, new Date(now).toISOString(), new Date(now + 14 * DAY).toISOString()),
-      loadMyPlayers(userId),
-      loadAnnouncements(clubId, 50),
-      loadSeenAt(clubId, userId),
-    ]);
-    const active = events.filter((e) => !e.cancelled_at);
-    const att = await loadAttendance(active.map((e) => e.id), mine.map((p) => p.id));
-    const pending = active.filter((e) => playersInEvent(e, mine).some((p) => !att.find((a) => a.event_id === e.id && a.player_id === p.id)?.rsvp));
-    const forMe = anns.filter((a) => isForMe(a, mine, coach));
-    const images = await signImages(forMe.slice(0, 3).map((a) => a.image_path)).catch(() => ({}) as Record<string, string>);
-    return {
-      mine,
-      att,
-      pending,
-      next: active.filter((e) => !pending.includes(e)).slice(0, 3),
-      anns: forMe.slice(0, 3),
-      unread: forMe.filter((a) => isUnread(a, seenAt, userId)).length,
-      seenAt,
-      images,
-    };
-  }, [clubId, userId, coach]);
+  if (me.isLoading || events.isLoading) return <Loading />;
+  if (me.error) return <ErrorView error={me.error} onRetry={me.refetch} />;
+  if (events.error) return <ErrorView error={events.error} onRetry={events.refetch} />;
+
+  const refresh = () => {
+    me.refetch();
+    events.refetch();
+    posts.refetch();
+  };
+  const list = events.data ?? [];
+  const cards = me.data ? homeCards(me.data, list) : { children: [], coach: false };
+  const nextClubEvent = list.find((e) => !e.cancelled) ?? null;
 
   return (
-    <Screen centerTitle={<ClubBanner name={current?.name ?? t('common.appName')} url={current?.logoUrl} />} headerLeft={<SideMenuButton />} headerRight={<NotificationBell />} tab>
-      <ErrorText message={error} />
+    <Screen onRefresh={refresh}>
+      {cards.coach ? <CoachCard event={nextClubEvent} /> : null}
+
+      {cards.children.map(({ player, event }) => (
+        <ChildCard key={player.id} child={player} event={event} />
+      ))}
+
       <Card>
-        <ThemedText type="subtitle">{t('home.hello', { name: profile?.display_name ?? '' })}</ThemedText>
-        {current ? <ThemedText themeColor="textSecondary">{t('home.yourRole', { role: t(roleKey(current.role)) })}</ThemedText> : null}
+        <SectionHeader title={t('home.latestNews')} actionLabel={t('common.seeAll')} onAction={() => router.push('/news')} />
+        {posts.data?.length ? (
+          posts.data.map((p, i) => (
+            <View key={p.id}>
+              {i > 0 ? <Divider /> : null}
+              <PostRow post={p} teams={teams.data} />
+            </View>
+          ))
+        ) : (
+          <Empty text={t('news.empty')} />
+        )}
       </Card>
 
-      {data?.mine.length ? (
-        <Section title={t('home.myPlayers')}>
-          {data.mine.map((p) => (
-            <ListItem key={p.id} title={p.name} subtitle={p.self ? t('home.me') : undefined} href={{ pathname: '/player/[id]', params: { id: p.id } }} />
-          ))}
-        </Section>
+      {cards.children.length === 0 && !cards.coach ? (
+        <Card>
+          <SectionHeader title={t('schedule.upcoming')} actionLabel={t('common.seeAll')} onAction={() => router.push('/schedule')} />
+          {list.length ? (
+            list.slice(0, 3).map((e) => <EventRow key={e.id} event={e} teams={teams.data} />)
+          ) : (
+            <Empty text={t('home.nothingUpcoming')} />
+          )}
+        </Card>
       ) : null}
-
-      {data?.pending.length ? (
-        <Section title={t('home.toReply', { n: data.pending.length })}>
-          {data.pending.map((e) => (
-            <EventItem key={e.id} e={e} mine={data.mine} att={data.att} locale={locale} />
-          ))}
-        </Section>
-      ) : null}
-
-      {data?.next.length ? (
-        <Section title={t('home.next')}>
-          {data.next.map((e) => (
-            <EventItem key={e.id} e={e} mine={data.mine} att={data.att} locale={locale} />
-          ))}
-        </Section>
-      ) : null}
-
-      <Section
-        title={data?.unread ? t('home.announcementsUnread', { n: data.unread }) : t('announce.title')}
-        action={<Button compact variant="ghost" label={t('home.all')} onPress={() => router.push('/announcements')} />}>
-        {data && !data.anns.length ? <EmptyState icon="megaphone-outline" text={t('announce.none')} /> : null}
-        {data?.anns.map((a) => (
-          <AnnouncementCard key={a.id} a={a} seenAt={data.seenAt} userId={userId} coach={false} imageUrl={a.image_path ? data.images[a.image_path] : undefined} />
-        ))}
-        {coach ? <Button variant="secondary" icon="add" label={t('announce.new')} onPress={() => router.push('/announcement/edit')} /> : null}
-      </Section>
     </Screen>
+  );
+}
+
+
+function ChildCard({ child, event }: { child: Player; event: ClubEvent | null }) {
+  const { t, lang } = useLang();
+  const attendance = useAttendance(event?.id);
+  const mine = attendance.data?.find((a) => a.playerId === child.id);
+  const name = `${child.firstName} ${child.lastName}`.trim();
+  return (
+    <Card>
+      <T variant="small">{t('home.nextFor', { name })}</T>
+      {event ? (
+        <>
+          <EventRow event={event} />
+          {event.meetAt ? (
+            <T variant="small">{`${t('event.meet')}：${formatTime(event.meetAt, lang)}${event.meetPoint ? ` · ${event.meetPoint}` : ''}`}</T>
+          ) : null}
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+            <Chip
+              label={mine?.status ? t('home.yourReply', { status: t(`event.${mine.status}`) }) : t('event.noReply')}
+              tone={mine?.status === 'going' ? 'ok' : mine?.status === 'absent' ? 'orange' : 'warn'}
+            />
+            <Button label={t('home.reply')} onPress={() => openEvent(event.id)} />
+          </View>
+        </>
+      ) : (
+        <Empty text={t('home.nothingUpcoming')} />
+      )}
+    </Card>
+  );
+}
+
+/** 教練與管理員：下一個活動還有幾人沒回覆，以及新增活動、發公告。 */
+function CoachCard({ event }: { event: ClubEvent | null }) {
+  const { colors } = useTheme();
+  const { t } = useLang();
+  const summary = useAttendanceSummary(event?.id, !!event);
+  return (
+    <Card>
+      <T variant="heading">{t('home.coachTools')}</T>
+      {event ? (
+        <>
+          <EventRow event={event} />
+          <View style={{ backgroundColor: colors.line2, borderRadius: 12, padding: 12, gap: 2 }}>
+            <T variant="title" color={colors.accentText}>{summary.data?.noReply ?? '–'}</T>
+            <T variant="caption">{t('home.noReplyCount', { count: summary.data?.noReply ?? 0 })}</T>
+          </View>
+          <Button label={t('home.viewAttendance')} variant="secondary" icon="people-outline" onPress={() => openEvent(event.id)} />
+        </>
+      ) : null}
+      <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+        <View style={{ flexGrow: 1, flexBasis: 140 }}>
+          <Button label={t('editor.newEvent')} icon="calendar-outline" variant="secondary" onPress={() => router.push('/event/edit')} />
+        </View>
+        <View style={{ flexGrow: 1, flexBasis: 140 }}>
+          <Button label={t('editor.newPost')} icon="create-outline" variant="secondary" onPress={() => router.push('/news/edit')} />
+        </View>
+      </View>
+    </Card>
   );
 }

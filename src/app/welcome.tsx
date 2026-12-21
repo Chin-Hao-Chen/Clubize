@@ -1,8 +1,8 @@
 import { router } from 'expo-router';
 
-import { ThemedText } from '@/components/themed-text';
-import { Button, Card, IconTile, Screen } from '@/components/ui';
-import { useI18n } from '@/i18n';
+import { ThemedText } from '@/components/v2/themed-text';
+import { Button, Card, IconTile, Screen } from '@/components/v2/ui';
+import { useI18n } from '@/i18n/v2';
 
 // 還沒有俱樂部：建立或加入
 export default function WelcomeScreen() {

@@ -2,11 +2,11 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { ClubLogo } from '@/components/club-logo';
-import { ConfirmButton } from '@/components/confirm-button';
-import { ThemedText } from '@/components/themed-text';
-import { Button, Card, ErrorText, Field, ListItem, Screen, Section, Segmented } from '@/components/ui';
-import { useI18n } from '@/i18n';
+import { ClubLogo } from '@/components/v2/club-logo';
+import { ConfirmButton } from '@/components/v2/confirm-button';
+import { ThemedText } from '@/components/v2/themed-text';
+import { Button, Card, ErrorText, Field, ListItem, Screen, Section, Segmented } from '@/components/v2/ui';
+import { useI18n } from '@/i18n/v2';
 import { pickClubLogo, setClubLogo } from '@/lib/club-logo';
 import { useClubs } from '@/lib/clubs';
 import { canManage, ROLES, roleKey, type Role } from '@/lib/roles';

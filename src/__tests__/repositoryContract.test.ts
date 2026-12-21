@@ -1,0 +1,71 @@
+import { FakeRepository, type FakeData } from '@/data/fakeRepository';
+import type { ClubEvent, Player } from '@/data/types';
+
+const player = (id: string, teamId: string): Player => ({ id, teamId, firstName: id, lastName: '', jerseyNumber: null, position: null, bats: null, throws: null, userId: null });
+const event = (id: string, teamIds: string[], startsAt: string): ClubEvent => ({
+  id,
+  clubId: 'c1',
+  teamIds,
+  kind: 'practice',
+  title: id,
+  startsAt,
+  endsAt: null,
+  meetAt: null,
+  meetPoint: null,
+  venue: null,
+  gameId: null,
+  cancelled: false,
+});
+
+function data(): FakeData {
+  return {
+    club: { id: 'c1', name: 'Mariners', logoUrl: null, role: 'member' },
+    me: { userId: 'u1', displayName: 'Parent', role: 'member', children: [player('kid', 't12')], ownPlayers: [] },
+    teams: [
+      { id: 't12', clubId: 'c1', name: 'U12', shortName: null, color: null, archived: false, playerCount: 2 },
+      { id: 't15', clubId: 'c1', name: 'U15', shortName: null, color: null, archived: false, playerCount: 1 },
+    ],
+    players: [player('kid', 't12'), player('p2', 't12'), player('p3', 't15')],
+    events: [event('e12', ['t12'], '2026-12-23T16:00:00Z'), event('e15', ['t15'], '2026-12-24T16:00:00Z'), event('eboth', ['t12', 't15'], '2026-12-25T16:00:00Z')],
+    attendance: [],
+    posts: [],
+    venues: [],
+    notifications: [],
+  };
+}
+
+const RANGE = { from: '2026-12-01T00:00:00Z', to: '2027-01-01T00:00:00Z' };
+
+describe('repository contract (FakeRepository)', () => {
+  it('records a reply and counts it', async () => {
+    const repo = new FakeRepository(data());
+    await repo.setRsvp('e12', 'kid', 'absent', 'sick');
+    expect(await repo.listAttendance('e12')).toEqual([{ eventId: 'e12', playerId: 'kid', status: 'absent', reason: 'sick', checkedIn: false }]);
+    expect(await repo.getAttendanceSummary('e12')).toEqual({ going: 0, absent: 1, maybe: 0, noReply: 1, total: 2 });
+  });
+
+  it('lists only events of the team', async () => {
+    const repo = new FakeRepository(data());
+    expect((await repo.listEvents({ kind: 'team', teamId: 't15' }, RANGE)).map((e) => e.id)).toEqual(['e15', 'eboth']);
+  });
+
+  it("lists my children's events once each", async () => {
+    const repo = new FakeRepository(data());
+    expect((await repo.listEvents({ kind: 'mine' }, RANGE)).map((e) => e.id)).toEqual(['e12', 'eboth']);
+  });
+
+  it('cancels and restores an event', async () => {
+    const repo = new FakeRepository(data());
+    await repo.setEventCancelled('e12', true);
+    expect((await repo.getEvent('e12')).cancelled).toBe(true);
+    await repo.setEventCancelled('e12', false);
+    expect((await repo.getEvent('e12')).cancelled).toBe(false);
+  });
+
+  it('drops the reason when the reply is not an absence', async () => {
+    const repo = new FakeRepository(data());
+    await repo.setRsvp('e12', 'kid', 'absent', 'sick');
+    await repo.setRsvp('e12', 'kid', 'going', 'sick');
+    expect((await repo.listAttendance('e12'))[0].reason).toBeNull();
+  });
+});

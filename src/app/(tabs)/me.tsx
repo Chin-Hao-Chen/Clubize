@@ -1,143 +1,172 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
+import Constants from 'expo-constants';
 import { router } from 'expo-router';
-import { useState, useSyncExternalStore } from 'react';
+import { useState } from 'react';
+import { View } from 'react-native';
 
-import { ClubLogo } from '@/components/club-logo';
-import { ThemedText } from '@/components/themed-text';
-import { Button, Card, EmptyState, ErrorText, Field, ListItem, Row, Screen, Section, Segmented } from '@/components/ui';
-import { useI18n } from '@/i18n';
-import { languageNames, type Lang } from '@/i18n/strings';
+import { openPlayer } from '@/components/domain';
+import { TextField } from '@/components/form';
+import { Avatar, Button, Card, Chip, Divider, Row, Screen, Segmented, SectionHeader, T } from '@/components/ui';
+import { useMe, useTeams } from '@/data/queries';
+import { LANGS, type Lang } from '@/data/types';
+import { LANGUAGE_NAMES, setLanguage } from '@/i18n';
+import { useLang } from '@/i18n/useLang';
 import { canChangePassword, signInMethods } from '@/lib/account';
 import { useAuth } from '@/lib/auth';
+import { logoInitial } from '@/lib/club-logo-initial';
 import { useClubs } from '@/lib/clubs';
-import { friendlyError } from '@/lib/errors';
-import { loadMyPlayers } from '@/lib/events';
-import { roleKey } from '@/lib/roles';
-import { getThemePref, setThemePref, subscribeThemePref, type ThemePref } from '@/lib/theme-pref';
-import { useLoad } from '@/lib/use-load';
+import { showError } from '@/lib/confirm';
+import { canManage, roleKey } from '@/lib/roles';
+import { useTheme, type ThemePreference } from '@/theme/ThemeProvider';
 
-// 「我」分頁：跟目前選哪個俱樂部無關的個人資料、球員、俱樂部清單、設定與帳號
+/** 「我」：名稱與角色、我的小孩、俱樂部、外觀、語言、帳號。 */
 export default function MeScreen() {
-  const { t, lang, setLang } = useI18n();
+  const { colors, preference, setPreference } = useTheme();
+  const { t, t2, lang } = useLang();
   const { session, profile, saveName, signOut } = useAuth();
   const { clubs, current, select } = useClubs();
-  const userId = session?.user.id ?? '';
+  const me = useMe();
+  const teams = useTeams();
   const methods = signInMethods(session?.user);
-  const theme = useSyncExternalStore(subscribeThemePref, getThemePref, getThemePref);
-  const name = profile?.display_name ?? '';
-  const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const name = profile?.display_name ?? me.data?.displayName ?? '';
+  const [draft, setDraft] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
 
-  const { data: players, error: loadError } = useLoad(() => (userId ? loadMyPlayers(userId) : Promise.resolve([])), [userId]);
-
-  async function save() {
-    setBusy(true);
-    setError(null);
+  const save = async () => {
+    if (draft === null) return;
+    setSaving(true);
     try {
       await saveName(draft);
-      setEditing(false);
+      setDraft(null);
     } catch (e) {
-      setError(friendlyError(e as Error));
+      showError(t('common.error'), e instanceof Error ? e.message : String(e));
     } finally {
-      setBusy(false);
+      setSaving(false);
     }
-  }
+  };
 
-  const methodLabel = methods.map((m) => t(m === 'email' ? 'me.methodEmail' : 'me.methodGoogle')).join('、');
+  const children = me.data?.children ?? [];
+  const own = me.data?.ownPlayers ?? [];
+  const teamName = (id: string) => teams.data?.find((x) => x.id === id)?.name;
 
   return (
-    <Screen title={t('tabs.me')} tab>
-      <ErrorText message={error ?? loadError} />
+    <Screen>
       <Card>
-        <Row>
-          <ClubLogo name={name || '?'} url={null} size={56} />
-          <ThemedText type="subtitle">{name}</ThemedText>
-        </Row>
-        {session?.user.email ? <ThemedText themeColor="textSecondary">{session.user.email}</ThemedText> : null}
-        {methods.length ? (
-          <ThemedText type="small" themeColor="textSecondary">
-            {t('me.signedInWith', { methods: methodLabel })}
-          </ThemedText>
-        ) : null}
-        {editing ? (
-          <>
-            <Field label={t('me.name')} value={draft} onChangeText={setDraft} maxLength={60} autoFocus />
-            <Row>
-              <Button label={t('common.save')} disabled={!draft.trim() || draft.trim() === name} busy={busy} onPress={save} />
-              <Button label={t('common.cancel')} variant="ghost" onPress={() => setEditing(false)} />
-            </Row>
-          </>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <Avatar url={null} text={logoInitial(name || '?')} size={56} />
+          <View style={{ flex: 1, gap: 4 }}>
+            <T variant="heading">{name || '—'}</T>
+            {session?.user.email ? <T variant="small">{session.user.email}</T> : null}
+            <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap' }}>
+              {me.data ? <Chip label={t2(roleKey(me.data.role))} tone={me.data.role === 'admin' ? 'purple' : me.data.role === 'staff' ? 'blue' : 'neutral'} /> : null}
+              {children.length ? <Chip label={t('me.parentOf', { names: children.map((c) => c.firstName).join('、') })} tone="orange" /> : null}
+              {own.length ? <Chip label={t('player.title')} tone="ok" /> : null}
+            </View>
+          </View>
+        </View>
+        {draft === null ? (
+          <Button label={t2('me.editName')} icon="create-outline" variant="secondary" onPress={() => setDraft(name)} />
         ) : (
-          <Button
-            icon="create-outline"
-            label={t('me.editName')}
-            variant="secondary"
-            compact
-            onPress={() => {
-              setDraft(name);
-              setEditing(true);
-            }}
-          />
+          <>
+            <TextField label={t2('me.name')} value={draft} onChangeText={setDraft} maxLength={60} />
+            <View style={{ flexDirection: 'row', gap: 8 }}>
+              <View style={{ flex: 1 }}>
+                <Button label={t('common.cancel')} variant="secondary" onPress={() => setDraft(null)} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Button label={t2('common.save')} onPress={save} disabled={saving || !draft.trim() || draft.trim() === name} />
+              </View>
+            </View>
+          </>
         )}
       </Card>
 
-      <Section title={t('me.myPlayers')}>
-        {players && !players.length ? <EmptyState icon="person-outline" text={t('me.noPlayers')} /> : null}
-        {players?.map((p) => (
-          <ListItem
-            key={p.id}
-            title={p.name}
-            subtitle={p.self ? `${t('home.me')} · ${t('me.careerStats')}` : t('me.careerStats')}
-            href={{ pathname: '/player/[id]', params: { id: p.id } }}
-          />
+      {children.length || own.length ? (
+        <Card>
+          <SectionHeader title={t('me.children')} />
+          {[...own, ...children].map((c, i) => (
+            <View key={c.id}>
+              {i > 0 ? <Divider /> : null}
+              <Row
+                left={<Avatar url={null} text={c.jerseyNumber ?? logoInitial(c.firstName)} />}
+                title={`${c.firstName} ${c.lastName}`.trim()}
+                subtitle={teamName(c.teamId)}
+                onPress={() => openPlayer(c.id)}
+              />
+            </View>
+          ))}
+        </Card>
+      ) : null}
+
+      <Card>
+        <SectionHeader title={t2('me.myClubs')} />
+        {clubs.map((c, i) => (
+          <View key={c.id}>
+            {i > 0 ? <Divider /> : null}
+            <Row
+              left={<Avatar url={c.logoUrl} text={logoInitial(c.name)} size={32} />}
+              title={c.name}
+              subtitle={t2(roleKey(c.role))}
+              onPress={() => select(c.id)}
+              chevron={false}
+              right={c.id === current?.id ? <Ionicons name="checkmark" size={22} color={colors.accentText} accessibilityLabel={t('common.selected')} /> : undefined}
+            />
+          </View>
         ))}
-      </Section>
-
-      <Section title={t('me.myClubs')}>
-        {clubs.map((c) => (
-          <ListItem
-            key={c.id}
-            title={c.name}
-            subtitle={t(roleKey(c.role))}
-            leading={<ClubLogo name={c.name} url={c.logoUrl} size={32} />}
-            onPress={() => select(c.id)}
-            trailing={c.id === current?.id ? <ThemedText>✓</ThemedText> : undefined}
+        {canManage(current?.role) ? (
+          <Row
+            title={t2('club.manage')}
+            subtitle={t2('club.manageHint')}
+            onPress={() => router.push('/club-manage')}
+            left={<Ionicons name="settings-outline" size={20} color={colors.accentText} />}
           />
-        ))}
-        <Button icon="enter-outline" label={t('club.joinAnother')} variant="secondary" onPress={() => router.push('/join')} />
-        <Button icon="add-circle-outline" label={t('club.createAnother')} variant="secondary" onPress={() => router.push('/create-club')} />
-      </Section>
-
-      <Section title={t('me.settings')}>
-        <ThemedText type="small" themeColor="textSecondary">
-          {t('me.language')}
-        </ThemedText>
-        <Segmented
-          options={(Object.keys(languageNames) as Lang[]).map((l) => ({ value: l, label: languageNames[l] }))}
-          value={lang}
-          onChange={setLang}
-        />
-        <ThemedText type="small" themeColor="textSecondary">
-          {t('me.appearance')}
-        </ThemedText>
-        <Segmented<ThemePref>
-          options={[
-            { value: 'auto', label: t('me.themeAuto') },
-            { value: 'light', label: t('me.themeLight') },
-            { value: 'dark', label: t('me.themeDark') },
-          ]}
-          value={theme}
-          onChange={setThemePref}
-        />
-      </Section>
-
-      <Section title={t('me.account')}>
-        {canChangePassword(methods) ? (
-          <Button icon="key-outline" label={t('me.changePassword')} variant="secondary" onPress={() => router.push('/change-password')} />
         ) : null}
-        <Button icon="log-out-outline" label={t('club.signOut')} variant="ghost" onPress={signOut} />
-      </Section>
+        <Row title={t2('club.joinAnother')} onPress={() => router.push('/join')} left={<Ionicons name="enter-outline" size={20} color={colors.accentText} />} />
+        <Row title={t2('club.createAnother')} onPress={() => router.push('/create-club')} left={<Ionicons name="add-circle-outline" size={20} color={colors.accentText} />} />
+      </Card>
+
+      <Card>
+        <SectionHeader title={t('me.appearance')} />
+        <Segmented<ThemePreference>
+          options={[
+            { key: 'light', label: t('me.themeLight') },
+            { key: 'dark', label: t('me.themeDark') },
+            { key: 'system', label: t('me.themeSystem') },
+          ]}
+          value={preference}
+          onChange={setPreference}
+        />
+      </Card>
+
+      <Card>
+        <SectionHeader title={t('me.language')} />
+        {LANGS.map((l: Lang, i) => (
+          <View key={l}>
+            {i > 0 ? <Divider /> : null}
+            <Row
+              title={LANGUAGE_NAMES[l]}
+              onPress={() => setLanguage(l)}
+              chevron={false}
+              right={l === lang ? <Ionicons name="checkmark" size={22} color={colors.accentText} accessibilityLabel={t('common.selected')} /> : undefined}
+            />
+          </View>
+        ))}
+      </Card>
+
+      <Card>
+        <SectionHeader title={t2('me.account')} />
+        {canChangePassword(methods) ? (
+          <>
+            <Row title={t2('me.changePassword')} onPress={() => router.push('/change-password')} left={<Ionicons name="key-outline" size={20} color={colors.accentText} />} />
+            <Divider />
+          </>
+        ) : null}
+        <Row title={t('privacy.title')} onPress={() => router.push('/privacy')} left={<Ionicons name="shield-checkmark-outline" size={20} color={colors.accentText} />} />
+        <Divider />
+        <Row title={t('me.signOut')} onPress={signOut} chevron={false} left={<Ionicons name="log-out-outline" size={20} color={colors.danger} />} />
+      </Card>
+
+      <T variant="caption" style={{ textAlign: 'center' }}>{t('me.version', { version: Constants.expoConfig?.version ?? '' })}</T>
     </Screen>
   );
 }

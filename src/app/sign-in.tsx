@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Linking, Platform } from 'react-native';
 
-import { ThemedText } from '@/components/themed-text';
-import { Button, Card, ErrorText, Field, IconTile, Screen } from '@/components/ui';
-import { useI18n } from '@/i18n';
+import { ThemedText } from '@/components/v2/themed-text';
+import { Button, Card, ErrorText, Field, IconTile, Screen } from '@/components/v2/ui';
+import { useI18n } from '@/i18n/v2';
 import { signInWithPastedLink } from '@/lib/auth-link';
 import { friendlyError } from '@/lib/errors';
 import { signInWithGoogle } from '@/lib/oauth';

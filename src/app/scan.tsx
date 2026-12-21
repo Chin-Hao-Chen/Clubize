@@ -3,9 +3,9 @@ import { router } from 'expo-router';
 import { useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { ThemedText } from '@/components/themed-text';
-import { Button, Card, ErrorText, Screen } from '@/components/ui';
-import { useI18n } from '@/i18n';
+import { ThemedText } from '@/components/v2/themed-text';
+import { Button, Card, ErrorText, Screen } from '@/components/v2/ui';
+import { useI18n } from '@/i18n/v2';
 import { parseJoinPayload } from '@/lib/invite-code';
 
 // 用 App 內的相機掃俱樂部邀請 QR code

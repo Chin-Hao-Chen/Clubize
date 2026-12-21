@@ -1,35 +1,45 @@
-import { DarkTheme, DefaultTheme, router, Stack, ThemeProvider, useGlobalSearchParams, usePathname } from 'expo-router';
+import { router, Stack, useGlobalSearchParams, usePathname } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
-import { useEffect } from 'react';
+import { StatusBar } from 'expo-status-bar';
+import { useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
-import { Colors } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
-import { I18nProvider, useI18n } from '@/i18n';
+import { DataProvider } from '@/data/DataProvider';
+import { restoreLanguage } from '@/i18n'; // 也會初始化 i18next
+import { useLang } from '@/i18n/useLang';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { useRecovering } from '@/lib/auth-link';
 import { ClubProvider, useClubs } from '@/lib/clubs';
 import { rememberReturnTo, takeReturnTo } from '@/lib/return-to';
 import { decideRoute } from '@/lib/route-guard';
+import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
 
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    restoreLanguage()
+      .catch(() => undefined)
+      .finally(() => setReady(true));
+  }, []);
+  if (!ready) return null;
   return (
-    <I18nProvider>
+    <ThemeProvider>
       <AuthProvider>
         <ClubProvider>
-          <AppStack />
+          <DataProvider>
+            <AppStack />
+          </DataProvider>
         </ClubProvider>
       </AuthProvider>
-    </I18nProvider>
+    </ThemeProvider>
   );
 }
 
 function AppStack() {
-  const scheme = useColorScheme();
-  const colors = Colors[scheme === 'dark' ? 'dark' : 'light'];
-  const { t } = useI18n();
+  const { colors } = useTheme();
+  const { t, t2 } = useLang();
   const { session, ready, profile } = useAuth();
   const recovering = useRecovering();
   const clubs = useClubs();
@@ -47,9 +57,7 @@ function AppStack() {
     if (loading) return;
     const d = decideRoute({ signedIn: !!session, hasProfile: !!profile, hasClubs: clubs.clubs.length > 0, pathname, recovering });
     if (d.kind === 'signIn') {
-      const query = new URLSearchParams(
-        Object.entries(params).flatMap(([k, v]) => (typeof v === 'string' ? [[k, v]] : [])),
-      ).toString();
+      const query = new URLSearchParams(Object.entries(params).flatMap(([k, v]) => (typeof v === 'string' ? [[k, v]] : []))).toString();
       rememberReturnTo(query ? `${pathname}?${query}` : pathname).then(() => router.replace('/sign-in'));
     } else if (d.kind === 'go') {
       router.replace(d.to as never);
@@ -58,51 +66,48 @@ function AppStack() {
     }
   }, [loading, session, profile, clubs.clubs.length, pathname, params, recovering]);
 
+  const bare = { headerShown: false, gestureEnabled: false } as const;
   return (
-    <ThemeProvider value={scheme === 'dark' ? DarkTheme : DefaultTheme}>
+    <>
+      <StatusBar style="light" />
       <Stack
         screenOptions={{
+          headerStyle: { backgroundColor: colors.header },
+          headerTintColor: colors.onHeader,
+          headerTitleStyle: { fontWeight: '700' },
           headerBackButtonDisplayMode: 'minimal',
-          title: '',
-          headerShadowVisible: false,
-          headerStyle: { backgroundColor: colors.background },
-          headerTintColor: colors.brand,
+          contentStyle: { backgroundColor: colors.bg },
         }}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="sign-in" options={{ headerShown: false }} />
         <Stack.Screen name="auth-callback" options={{ headerShown: false }} />
-        <Stack.Screen name="set-password" options={{ headerShown: false, gestureEnabled: false }} />
-        <Stack.Screen name="profile-name" options={{ headerShown: false, gestureEnabled: false }} />
-        <Stack.Screen name="welcome" options={{ headerShown: false, gestureEnabled: false }} />
-        <Stack.Screen name="create-club" options={{ title: t('createClub.title') }} />
-        <Stack.Screen name="club-manage" options={{ title: t('club.manage') }} />
-        <Stack.Screen name="join" options={{ title: t('join.title') }} />
-        <Stack.Screen name="scan" options={{ title: t('scan.title'), presentation: 'modal' }} />
-        <Stack.Screen name="invite/[code]" options={{ title: t('invite.title') }} />
+        <Stack.Screen name="set-password" options={bare} />
+        <Stack.Screen name="profile-name" options={bare} />
+        <Stack.Screen name="welcome" options={bare} />
+        <Stack.Screen name="create-club" options={{ title: t2('createClub.title') }} />
+        <Stack.Screen name="join" options={{ title: t2('join.title') }} />
+        <Stack.Screen name="scan" options={{ title: t2('scan.title'), presentation: 'modal' }} />
+        <Stack.Screen name="invite/[code]" options={{ title: t2('invite.title') }} />
+        <Stack.Screen name="club-manage" options={{ title: t2('club.manage') }} />
+        <Stack.Screen name="change-password" options={{ title: t2('me.changePassword') }} />
         <Stack.Screen name="team/[id]" options={{ title: '' }} />
-        <Stack.Screen name="player/[id]" options={{ title: '' }} />
-        <Stack.Screen name="game/[id]" options={{ title: '' }} />
-        <Stack.Screen name="event/[id]" options={{ title: '' }} />
-        <Stack.Screen name="event/edit" options={{ title: '' }} />
-        <Stack.Screen name="announcements" options={{ title: t('announce.title') }} />
-        <Stack.Screen name="announcement/edit" options={{ title: '' }} />
-        <Stack.Screen name="notifications" options={{ title: t('notify.title') }} />
-        <Stack.Screen name="venues" options={{ title: t('venues.title') }} />
-        <Stack.Screen name="venue-edit" options={{ title: '' }} />
-        <Stack.Screen name="links" options={{ title: t('clubLinks.title') }} />
-        <Stack.Screen name="link-edit" options={{ title: '' }} />
-        <Stack.Screen name="change-password" options={{ title: t('me.changePassword') }} />
+        <Stack.Screen name="player/[id]" options={{ title: t('player.title') }} />
+        <Stack.Screen name="event/[id]" options={{ title: t('event.title') }} />
+        <Stack.Screen name="event/edit" options={{ title: t('editor.eventTitle') }} />
+        <Stack.Screen name="news/index" options={{ title: t('news.title') }} />
+        <Stack.Screen name="news/[id]" options={{ title: t('news.title') }} />
+        <Stack.Screen name="news/edit" options={{ title: t('editor.postTitle') }} />
+        <Stack.Screen name="notifications" options={{ title: t('notifications.title') }} />
+        <Stack.Screen name="privacy" options={{ title: t('privacy.title') }} />
       </Stack>
       {loading ? (
         // 讀取登入狀態或個人資料時蓋一層，不卸下頁面（卸下會讓登入流程中的轉頁失效）
-        <View style={[StyleSheet.absoluteFill, styles.overlay, { backgroundColor: colors.background }]}>
-          <ActivityIndicator color={colors.brand} />
+        <View style={[StyleSheet.absoluteFill, styles.overlay, { backgroundColor: colors.bg }]}>
+          <ActivityIndicator color={colors.navy} />
         </View>
       ) : null}
-    </ThemeProvider>
+    </>
   );
 }
 
-const styles = StyleSheet.create({
-  overlay: { alignItems: 'center', justifyContent: 'center' },
-});
+const styles = StyleSheet.create({ overlay: { alignItems: 'center', justifyContent: 'center' } });
