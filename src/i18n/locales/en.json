@@ -107,7 +107,8 @@
     "LF": "Left field",
     "CF": "Centre field",
     "RF": "Right field",
-    "UT": "Utility"
+    "UT": "Utility",
+    "DH": "Designated hitter"
   },
   "hand": {
     "R": "R",

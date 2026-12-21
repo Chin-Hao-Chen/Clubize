@@ -195,7 +195,7 @@ function EventForm({ existing }: { existing?: ClubEvent }) {
                   placeholder={formatDateInput(clubDateKey(new Date()))}
                   keyboardType="numbers-and-punctuation"
                   error={show(errors.until)}
-                  hint={untilKey ? t('editor.repeatCount', { count: dateKeys.length }) : t('form.dateHint')}
+                  hint={untilKey && dateKey ? t('editor.repeatCount', { count: dateKeys.length }) : t('form.dateHint')}
                 />
               ) : null}
             </>

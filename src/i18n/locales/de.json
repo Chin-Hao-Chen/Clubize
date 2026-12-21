@@ -107,7 +107,8 @@
     "LF": "Leftfield",
     "CF": "Centerfield",
     "RF": "Rightfield",
-    "UT": "Utility"
+    "UT": "Utility",
+    "DH": "Designierter Schlagmann"
   },
   "hand": {
     "R": "R",

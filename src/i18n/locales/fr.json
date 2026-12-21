@@ -112,7 +112,8 @@
     "LF": "Champ gauche",
     "CF": "Champ centre",
     "RF": "Champ droit",
-    "UT": "Polyvalent"
+    "UT": "Polyvalent",
+    "DH": "Frappeur désigné"
   },
   "hand": {
     "R": "D",
