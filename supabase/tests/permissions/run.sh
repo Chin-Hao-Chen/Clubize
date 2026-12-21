@@ -29,3 +29,4 @@ TEST_DB=$DB bash checks_notifications.sh
 TEST_DB=$DB bash checks_guardians.sh
 TEST_DB=$DB bash checks_calendar_games.sh
 TEST_DB=$DB bash checks_club_info.sh
+TEST_DB=$DB bash checks_team_staff.sh
