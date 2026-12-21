@@ -80,9 +80,15 @@ export async function loadMyPlayers(userId: string): Promise<MyPlayer[]> {
 
 export async function loadAttendance(eventIds: string[], playerIds?: string[]): Promise<AttendanceRow[]> {
   if (!eventIds.length || (playerIds && !playerIds.length)) return [];
-  let q = supabase.from('attendance').select('event_id, player_id, rsvp, reason, checked_in').in('event_id', eventIds);
-  if (playerIds) q = q.in('player_id', playerIds);
-  return must<AttendanceRow[]>(q);
+  // 經由 event_attendance：成員看得到出席狀態，請假原因只有本人、家長與教練看得到
+  const perEvent = await Promise.all(
+    eventIds.map(async (id) => {
+      const rows = await must<Omit<AttendanceRow, 'event_id'>[]>(supabase.rpc('event_attendance', { p_event_id: id }));
+      return rows.map((r) => ({ ...r, event_id: id }));
+    }),
+  );
+  const all = perEvent.flat();
+  return playerIds ? all.filter((r) => playerIds.includes(r.player_id)) : all;
 }
 
 // 這個活動跟我有關的球員（活動球隊裡有我或我的小孩）

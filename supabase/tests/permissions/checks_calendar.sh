@@ -87,4 +87,16 @@ t s3 fail "select set_event_meet('$E3',$MEET,repeat('x',101))"
 t s3 t "select set_event_meet('$E3',null,null); select meet_at is null and meet_point is null from events where id='$E3'"
 t g3 '一壘側' "$(as s3); select set_event_meet('$E3',$MEET,'一壘側'); $(as g3); select meet_point from events where id='$E3'"
 
+# 請假原因：只有本人、家長、教練與管理員看得到；一般成員透過 event_attendance 只看到出席狀態
+SICK="$(as g3); select set_rsvp('$E3','$PK','no','sick')"
+MEMBER="$(su_ "insert into public.club_members (club_id, user_id, role) values ('$C3','$O1','member')")"
+t g3 'no|sick' "$SICK; select rsvp||'|'||reason from attendance where event_id='$E3' and player_id='$PK'"
+t s3 'sick' "$SICK; $(as s3); select reason from attendance where event_id='$E3' and player_id='$PK'"
+t o1 0 "$MEMBER; $SICK; $(as o1); select count(*) from attendance where event_id='$E3'"
+t o1 'no|' "$MEMBER; $SICK; $(as o1); select rsvp||'|'||coalesce(reason,'') from event_attendance('$E3') where player_id='$PK'"
+t s3 'no|sick' "$SICK; $(as s3); select rsvp||'|'||reason from event_attendance('$E3') where player_id='$PK'"
+t a3 'sick' "$SICK; $(as a3); select reason from event_attendance('$E3') where player_id='$PK'"
+t g3 'sick' "$SICK; select reason from event_attendance('$E3') where player_id='$PK'"
+t x 0 "$SICK; $(as x); select count(*) from event_attendance('$E3')"
+
 echo "calendar: $pass passed, $fail failed"; [[ $fail == 0 ]]
