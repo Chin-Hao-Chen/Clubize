@@ -4,6 +4,7 @@ import { AnnouncementCard } from '@/components/announcement-card';
 import { ClubBanner } from '@/components/club-logo';
 import { EventItem } from '@/components/event-item';
 import { NotificationBell } from '@/components/notification-bell';
+import { SideMenuButton } from '@/components/side-menu';
 import { ThemedText } from '@/components/themed-text';
 import { Button, Card, EmptyState, ErrorText, ListItem, Screen, Section } from '@/components/ui';
 import { useI18n } from '@/i18n';
@@ -17,7 +18,7 @@ import { useLoad } from '@/lib/use-load';
 
 const DAY = 864e5;
 
-// 首頁：右上角通知鈴鐺；還沒回覆的活動（14 天內）、接下來的活動、公告（未讀數、置頂與最新）
+// 首頁：左上角選單（球場資訊、官方帳號）、右上角通知鈴鐺；還沒回覆的活動（14 天內）、接下來的活動、公告（未讀數、置頂與最新）
 export default function HomeScreen() {
   const { t, locale } = useI18n();
   const { profile, session } = useAuth();
@@ -53,7 +54,7 @@ export default function HomeScreen() {
   }, [clubId, userId, coach]);
 
   return (
-    <Screen centerTitle={<ClubBanner name={current?.name ?? t('common.appName')} url={current?.logoUrl} />} headerRight={<NotificationBell />} tab>
+    <Screen centerTitle={<ClubBanner name={current?.name ?? t('common.appName')} url={current?.logoUrl} />} headerLeft={<SideMenuButton />} headerRight={<NotificationBell />} tab>
       <ErrorText message={error} />
       <Card>
         <ThemedText type="subtitle">{t('home.hello', { name: profile?.display_name ?? '' })}</ThemedText>

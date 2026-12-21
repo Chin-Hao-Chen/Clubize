@@ -1,4 +1,5 @@
 import type { Lang } from '@/i18n/pick-language';
+import { clubInfoDe, clubInfoEn, clubInfoFr, clubInfoZhHant } from '@/i18n/club-info-strings';
 import { calendarDe, calendarEn, calendarFr, calendarZhHant } from '@/i18n/calendar-strings';
 import { notifyDe, notifyEn, notifyFr, notifyZhHant } from '@/i18n/notification-strings';
 import { scoringDe, scoringEn, scoringFr, scoringZhHant } from '@/i18n/scoring-strings';
@@ -8,6 +9,7 @@ export const en = {
   ...scoringEn,
   ...calendarEn,
   ...notifyEn,
+  ...clubInfoEn,
   common: {
     appName: 'Clubize',
     save: 'Save',
@@ -222,6 +224,7 @@ export const fr: DeepStrings<Strings> = {
   ...scoringFr,
   ...calendarFr,
   ...notifyFr,
+  ...clubInfoFr,
   common: {
     appName: 'Clubize',
     save: 'Enregistrer',
@@ -433,6 +436,7 @@ export const de: DeepStrings<Strings> = {
   ...scoringDe,
   ...calendarDe,
   ...notifyDe,
+  ...clubInfoDe,
   common: {
     appName: 'Clubize',
     save: 'Speichern',
@@ -644,6 +648,7 @@ export const zhHant: DeepStrings<Strings> = {
   ...scoringZhHant,
   ...calendarZhHant,
   ...notifyZhHant,
+  ...clubInfoZhHant,
   common: {
     appName: 'Clubize',
     save: '儲存',

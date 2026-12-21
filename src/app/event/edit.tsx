@@ -7,6 +7,7 @@ import { Button, Card, ErrorText, Field, MultiChips, Screen, Section, Segmented 
 import { useI18n } from '@/i18n';
 import { weeklyDates } from '@/lib/calendar';
 import { useClubs } from '@/lib/clubs';
+import { canManage } from '@/lib/roles';
 import { gameSide, loadEvent, rpc, type EventKind, type EventRow } from '@/lib/events';
 import { supabase } from '@/lib/supabase';
 import { loadGuestTeams, loadTeams, type Team } from '@/lib/teams';
@@ -66,6 +67,7 @@ function EventForm({
   event: EventRow | null;
 }) {
   const { t } = useI18n();
+  const admin = canManage(useClubs().current?.role);
 
   // 編輯：帶入原本的資料；新增：只有一隊時預設選它
   const [kind, setKind] = useState<EventKind>(e?.kind ?? initialKind ?? 'practice');
@@ -277,7 +279,8 @@ function EventForm({
           options={[
             { value: NONE, label: t('calendar.noVenue') },
             ...venues.map((v) => ({ value: v.id, label: v.name })),
-            { value: NEW, label: t('calendar.newVenue') },
+            // 球場只有管理員能新增（教練只能從現有的挑）
+            ...(admin ? [{ value: NEW, label: t('calendar.newVenue') }] : []),
           ]}
           value={venue}
           onChange={setVenue}
