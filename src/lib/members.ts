@@ -13,3 +13,22 @@ export function rosterChoices(players: Player[]): Player[] {
     .filter((p) => !seen.has(p.id) && !!seen.add(p.id))
     .sort((a, b) => `${a.firstName} ${a.lastName}`.localeCompare(`${b.firstName} ${b.lastName}`));
 }
+
+/** 成員詳情頁能做什麼：只有管理員能改角色與移除；最後一位管理員不能被降級或移除；教練職員可以綁定球員與家長。 */
+export function memberActions(
+  target: Member,
+  me: { userId: string; role: Member['role'] },
+  adminCount: number,
+): { canChangeRole: boolean; canRemove: boolean; canLink: boolean } {
+  const admin = me.role === 'admin';
+  const lastAdmin = target.role === 'admin' && adminCount <= 1;
+  return { canChangeRole: admin && !lastAdmin, canRemove: admin && !lastAdmin, canLink: admin || me.role === 'staff' };
+}
+
+/** 背號欄位：空白代表沒有背號；只接受 0 到 99 的整數。 */
+export function parseJersey(text: string): { ok: true; value: number | null } | { ok: false } {
+  const s = text.trim();
+  if (!s) return { ok: true, value: null };
+  if (!/^\d{1,2}$/.test(s)) return { ok: false };
+  return { ok: true, value: Number(s) };
+}

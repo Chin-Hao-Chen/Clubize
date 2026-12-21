@@ -9,7 +9,8 @@
     "comingSoon": "即將推出",
     "saving": "儲存中…",
     "selected": "已選取",
-    "notSaved": "沒有儲存。你可能已經沒有這項權限，或資料已被刪除。請返回、重新整理後再試一次。"
+    "notSaved": "沒有儲存。你可能已經沒有這項權限，或資料已被刪除。請返回、重新整理後再試一次。",
+    "done": "完成"
   },
   "tabs": {
     "home": "首頁",
@@ -191,7 +192,8 @@
     "guestBody": "你目前沒有登入，只能看到公開的公告、球隊和行程。",
     "signInOrCreate": "登入或建立帳號",
     "clubAdmin": "俱樂部管理員",
-    "parentOf": "{{names}} 的家長"
+    "parentOf": "{{names}} 的家長",
+    "deleteLastAdmin": "你是俱樂部唯一的管理員，請先把管理員交給別人，才能刪除帳號。"
   },
   "auth": {
     "title": "登入",
@@ -303,5 +305,69 @@
     "venue": "球場",
     "noVenue": "不指定",
     "teamsHint": "可選多隊；都不選代表全俱樂部。"
+  },
+  "members": {
+    "title": "成員",
+    "count": "{{count}} 位成員",
+    "role": "權限",
+    "jobTitle": "職稱",
+    "jobTitleHint": "例如：總教練、投手教練",
+    "saveTitle": "儲存職稱",
+    "isPlayer": "本人：{{names}}",
+    "isParent": "家長：{{names}}",
+    "links": "球員與家長綁定",
+    "linkHint": "選球隊，再選球員，指定這位成員是球員本人或家長。",
+    "asPlayer": "設為本人",
+    "asParent": "設為家長",
+    "unlink": "解除",
+    "remove": "移出俱樂部",
+    "removeTitle": "要把 {{name}} 移出俱樂部嗎？",
+    "removeBody": "他會看不到俱樂部的資料。之後可以用邀請碼再加入。",
+    "lastAdmin": "俱樂部至少要有一位管理員，請先把管理員交給別人。",
+    "headCoaches": "負責教練",
+    "noHeadCoach": "還沒有指定負責教練。",
+    "pickCoaches": "指定負責教練",
+    "noAccess": "只有管理員與教練職員能看這一頁。",
+    "notFound": "找不到這位成員。",
+    "manageHint": "角色、職稱、球員與家長綁定"
+  },
+  "roster": {
+    "edit": "編輯名單",
+    "add": "新增球員",
+    "firstName": "名字",
+    "lastName": "姓氏",
+    "jersey": "背號",
+    "position": "守備位置",
+    "save": "儲存",
+    "remove": "移出名單",
+    "removeTitle": "要把 {{name}} 移出這隊嗎？",
+    "removeBody": "成績與出席紀錄會保留。",
+    "badJersey": "背號是 0 到 99 的數字。"
+  },
+  "requests": {
+    "title": "新增小孩待核准",
+    "pending_other": "{{count}} 筆新增小孩待核准",
+    "none": "沒有待核准的請求。",
+    "existing": "{{parent}} 說自己是 {{child}} 的家長（{{team}}）",
+    "newChild": "{{parent}} 想新增小孩 {{child}} 到 {{team}}",
+    "approve": "核准",
+    "decline": "拒絕",
+    "jerseyOptional": "背號（可不填）",
+    "pending_one": "{{count}} 筆新增小孩待核准"
+  },
+  "addChild": {
+    "title": "新增小孩",
+    "team": "小孩在哪一隊？",
+    "pick": "從名單選",
+    "notListed": "名單上沒有，輸入名字",
+    "send": "送出給教練核准",
+    "sent": "已送出，等教練核准後就會出現在「我的小孩」。",
+    "waiting": "等待教練核准",
+    "cancel": "取消請求",
+    "pickOrType": "請從名單選一位，或輸入名字。",
+    "nameRequired": "請輸入名字。",
+    "unlink": "解除綁定",
+    "unlinkTitle": "要解除和 {{name}} 的綁定嗎？",
+    "unlinkBody": "你會收不到這位球員的活動與通知。之後可以再送出請求。"
   }
 }

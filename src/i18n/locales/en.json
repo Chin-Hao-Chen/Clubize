@@ -9,7 +9,8 @@
     "comingSoon": "Coming soon",
     "saving": "Saving…",
     "selected": "Selected",
-    "notSaved": "Nothing was saved. You may no longer have the rights for this, or it was deleted. Go back, reload and try again."
+    "notSaved": "Nothing was saved. You may no longer have the rights for this, or it was deleted. Go back, reload and try again.",
+    "done": "Done"
   },
   "tabs": {
     "home": "Home",
@@ -197,7 +198,8 @@
     "guestBody": "You're browsing without an account. You can see public news, teams and the public schedule.",
     "signInOrCreate": "Sign in or create an account",
     "clubAdmin": "Club admin",
-    "parentOf": "Parent of {{names}}"
+    "parentOf": "Parent of {{names}}",
+    "deleteLastAdmin": "You are the only admin of a club. Make someone else admin before deleting your account."
   },
   "auth": {
     "title": "Sign in",
@@ -309,5 +311,69 @@
     "venue": "Venue",
     "noVenue": "None",
     "teamsHint": "Pick one or more teams; none means the whole club."
+  },
+  "members": {
+    "title": "Members",
+    "count": "{{count}} members",
+    "role": "Access",
+    "jobTitle": "Title",
+    "jobTitleHint": "e.g. Head coach, Pitching coach",
+    "saveTitle": "Save title",
+    "isPlayer": "Player: {{names}}",
+    "isParent": "Parent of {{names}}",
+    "links": "Player and parent links",
+    "linkHint": "Pick a team, then a player, and choose whether this member is the player or a parent.",
+    "asPlayer": "Is this player",
+    "asParent": "Is a parent",
+    "unlink": "Remove link",
+    "remove": "Remove from club",
+    "removeTitle": "Remove {{name}} from the club?",
+    "removeBody": "They will no longer see the club. They can rejoin with an invite code.",
+    "lastAdmin": "A club needs at least one admin. Make someone else admin first.",
+    "headCoaches": "Coaches",
+    "noHeadCoach": "No coach assigned yet.",
+    "pickCoaches": "Assign coaches",
+    "noAccess": "Only admins and staff can see this page.",
+    "notFound": "Member not found.",
+    "manageHint": "Access, titles, player and parent links"
+  },
+  "roster": {
+    "edit": "Edit roster",
+    "add": "Add player",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "jersey": "Number",
+    "position": "Position",
+    "save": "Save",
+    "remove": "Remove from team",
+    "removeTitle": "Remove {{name}} from this team?",
+    "removeBody": "Stats and attendance are kept.",
+    "badJersey": "Numbers are 0 to 99."
+  },
+  "requests": {
+    "title": "Child requests",
+    "pending_other": "{{count}} child requests to review",
+    "none": "No requests waiting.",
+    "existing": "{{parent}} says they are a parent of {{child}} ({{team}})",
+    "newChild": "{{parent}} wants to add {{child}} to {{team}}",
+    "approve": "Approve",
+    "decline": "Decline",
+    "jerseyOptional": "Number (optional)",
+    "pending_one": "{{count}} child request to review"
+  },
+  "addChild": {
+    "title": "Add my child",
+    "team": "Which team?",
+    "pick": "Pick from the roster",
+    "notListed": "Not listed? Type the name",
+    "send": "Send to the coach",
+    "sent": "Sent. Your child appears under My children once a coach approves.",
+    "waiting": "Waiting for a coach",
+    "cancel": "Cancel request",
+    "pickOrType": "Pick someone from the roster or type a name.",
+    "nameRequired": "Please type a first name.",
+    "unlink": "Unlink",
+    "unlinkTitle": "Unlink {{name}}?",
+    "unlinkBody": "You will stop getting this player's events and notifications. You can ask again later."
   }
 }

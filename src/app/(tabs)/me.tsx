@@ -16,7 +16,7 @@ import { useAuth } from '@/lib/auth';
 import { logoInitial } from '@/lib/club-logo-initial';
 import { useClubs } from '@/lib/clubs';
 import { showError } from '@/lib/confirm';
-import { canManage, roleKey } from '@/lib/roles';
+import { canCoach, canManage, roleKey } from '@/lib/roles';
 import { useTheme, type ThemePreference } from '@/theme/ThemeProvider';
 
 /** 「我」：名稱與角色、我的小孩、俱樂部、外觀、語言、帳號。 */
@@ -113,6 +113,12 @@ export default function MeScreen() {
             />
           </View>
         ))}
+        {canCoach(current?.role) ? (
+          <>
+            <Row title={t('members.title')} subtitle={t('members.manageHint')} onPress={() => router.push('/members')} left={<Ionicons name="people-outline" size={20} color={colors.accentText} />} />
+            <Row title={t('requests.title')} onPress={() => router.push('/requests')} left={<Ionicons name="person-add-outline" size={20} color={colors.accentText} />} />
+          </>
+        ) : null}
         {canManage(current?.role) ? (
           <Row
             title={t2('club.manage')}

@@ -3,7 +3,7 @@ import { View } from 'react-native';
 
 import { EventRow, openEvent, PostRow } from '@/components/domain';
 import { Button, Card, Chip, Divider, Empty, ErrorView, Loading, Screen, SectionHeader, T } from '@/components/ui';
-import { useAttendance, useAttendanceSummary, useEvents, useMe, usePosts, useTeams } from '@/data/queries';
+import { useAttendance, useAttendanceSummary, useChildRequests, useEvents, useMe, usePosts, useTeams } from '@/data/queries';
 import type { ClubEvent, Player } from '@/data/types';
 import { useLang } from '@/i18n/useLang';
 import { formatTime, upcomingRange } from '@/lib/dates';
@@ -98,14 +98,19 @@ function ChildCard({ child, event }: { child: Player; event: ClubEvent | null })
   );
 }
 
-/** 教練與管理員：下一個活動還有幾人沒回覆，以及新增活動、發公告。 */
+/** 教練與管理員：待核准的新增小孩、下一個活動還有幾人沒回覆，以及新增活動、發公告。 */
 function CoachCard({ event }: { event: ClubEvent | null }) {
   const { colors } = useTheme();
   const { t } = useLang();
   const summary = useAttendanceSummary(event?.id, !!event);
+  const requests = useChildRequests();
+  const pending = (requests.data ?? []).filter((r) => r.status === 'pending').length;
   return (
     <Card>
       <T variant="heading">{t('home.coachTools')}</T>
+      {pending ? (
+        <Button label={t('requests.pending', { count: pending })} icon="person-add-outline" onPress={() => router.push('/requests')} />
+      ) : null}
       {event ? (
         <>
           <EventRow event={event} />
