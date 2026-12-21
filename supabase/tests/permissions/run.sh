@@ -32,3 +32,4 @@ TEST_DB=$DB bash checks_club_info.sh
 TEST_DB=$DB bash checks_team_staff.sh
 TEST_DB=$DB bash checks_child_requests.sh
 TEST_DB=$DB bash checks_account.sh
+TEST_DB=$DB bash checks_club_description.sh

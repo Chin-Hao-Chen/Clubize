@@ -49,7 +49,7 @@ function mergeRosterRows(rows: RosterRow[]): Player[] {
   return [...byId.values()];
 }
 
-export type ClubInfo = { id: string; name: string; logoUrl: string | null; role: Role };
+export type ClubInfo = { id: string; name: string; logoUrl: string | null; description?: string | null; role: Role };
 
 /** 對應新共享資料庫的資料存取。範圍是一個俱樂部、一位登入者。 */
 export class SupabaseRepository implements ClubRepository {

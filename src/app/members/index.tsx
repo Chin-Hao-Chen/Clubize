@@ -1,18 +1,21 @@
 import { router, Stack } from 'expo-router';
 import { View } from 'react-native';
 
+import { ClubInvites } from '@/components/club-invites';
 import { Avatar, Card, Chip, Divider, Empty, ErrorView, Loading, Row, Screen, T } from '@/components/ui';
 import { RequireRepo } from '@/data/DataProvider';
 import { useMe, useMembers } from '@/data/queries';
 import { useLang } from '@/i18n/useLang';
 import { logoInitial } from '@/lib/club-logo-initial';
 import { sortMembers } from '@/lib/members';
-import { canCoach, roleKey } from '@/lib/roles';
+import { useClubs } from '@/lib/clubs';
+import { canCoach, canManage, roleKey } from '@/lib/roles';
 
-/** 成員清單：管理員與教練職員可看，點進去管理角色與綁定。 */
+/** 成員清單：管理員與教練職員可看，點進去管理角色與綁定；管理員在這裡邀請成員。 */
 function MembersScreen() {
   const { t, t2 } = useLang();
   const me = useMe();
+  const { current } = useClubs();
   const allowed = canCoach(me.data?.role);
   const members = useMembers(allowed);
 
@@ -24,6 +27,7 @@ function MembersScreen() {
   return (
     <Screen onRefresh={() => members.refetch()}>
       <Stack.Screen options={{ title: t('members.title') }} />
+      {current && canManage(me.data?.role) ? <ClubInvites clubId={current.id} /> : null}
       <T variant="small">{t('members.count', { count: list.length })}</T>
       <Card>
         {list.map((m, i) => (

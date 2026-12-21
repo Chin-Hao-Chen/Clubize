@@ -11,6 +11,8 @@ export type Club = {
   id: string;
   name: string;
   logoUrl: string | null;
+  /** 俱樂部簡介（管理員在俱樂部設定填寫）。 */
+  description?: string | null;
   /** 我在這個俱樂部的權限。 */
   role: Role;
 };

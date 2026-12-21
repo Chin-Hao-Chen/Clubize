@@ -334,7 +334,7 @@
     "pickCoaches": "Trainer zuteilen",
     "noAccess": "Nur Admins und Staff sehen diese Seite.",
     "notFound": "Mitglied nicht gefunden.",
-    "manageHint": "Rollen, Funktionen, Spieler- und Elternverknüpfung",
+    "manageHint": "Rollen, Funktionen, Verknüpfungen und Einladungen",
     "count_one": "{{count}} Mitglied",
     "count_other": "{{count}} Mitglieder"
   },
