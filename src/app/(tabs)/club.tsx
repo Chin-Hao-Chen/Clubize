@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { useState } from 'react';
 
 import { ClubLogo } from '@/components/club-logo';
@@ -6,7 +5,6 @@ import { ConfirmButton } from '@/components/confirm-button';
 import { ThemedText } from '@/components/themed-text';
 import { AddPanel, Button, Card, EmptyState, ErrorText, Field, ListItem, Screen, Section, Segmented } from '@/components/ui';
 import { useI18n } from '@/i18n';
-import { languageNames, type Lang } from '@/i18n/strings';
 import { useAuth } from '@/lib/auth';
 import { useClubs } from '@/lib/clubs';
 import { loadMemberLinks } from '@/lib/links';
@@ -19,9 +17,9 @@ import { must, useLoad } from '@/lib/use-load';
 type Member = { user_id: string; role: Role; title: string | null; name: string; rel: Relations };
 
 export default function ClubScreen() {
-  const { t, lang, setLang } = useI18n();
-  const { session, signOut } = useAuth();
-  const { clubs, current, select, refresh } = useClubs();
+  const { t } = useI18n();
+  const { session } = useAuth();
+  const { current, refresh } = useClubs();
   const me = session?.user.id;
   const clubId = current?.id ?? null;
   const admin = canManage(current?.role);
@@ -158,32 +156,11 @@ export default function ClubScreen() {
         </Section>
       ) : null}
 
-      {clubs.length > 1 ? (
-        <Section title={t('club.switchClub')}>
-          {clubs.map((c) => (
-            <ListItem key={c.id} title={c.name} subtitle={t(roleKey(c.role))} leading={<ClubLogo name={c.name} url={c.logoUrl} size={32} />} onPress={() => select(c.id)} trailing={c.id === clubId ? <ThemedText>✓</ThemedText> : undefined} />
-          ))}
-        </Section>
-      ) : null}
-
-      <Section title={t('club.language')}>
-        <Segmented
-          options={(Object.keys(languageNames) as Lang[]).map((l) => ({ value: l, label: languageNames[l] }))}
-          value={lang}
-          onChange={setLang}
-        />
-      </Section>
-
-      <Section title={t('common.appName')}>
-        <Button icon="enter-outline" label={t('club.joinAnother')} variant="secondary" onPress={() => router.push('/join')} />
-        <Button icon="add-circle-outline" label={t('club.createAnother')} variant="secondary" onPress={() => router.push('/create-club')} />
-        <ConfirmButton
-          label={t('club.leave')}
-          busy={busy === 'leave'}
-          onConfirm={() => run('leave', () => supabase.rpc('remove_member', { p_club_id: clubId, p_user_id: me }), refresh)}
-        />
-        <Button icon="log-out-outline" label={t('club.signOut')} variant="ghost" onPress={signOut} />
-      </Section>
+      <ConfirmButton
+        label={t('club.leave')}
+        busy={busy === 'leave'}
+        onConfirm={() => run('leave', () => supabase.rpc('remove_member', { p_club_id: clubId, p_user_id: me }), refresh)}
+      />
     </Screen>
   );
 }
