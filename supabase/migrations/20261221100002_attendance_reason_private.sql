@@ -10,8 +10,7 @@ $$;
 revoke all on function private.answers_for(uuid) from public, anon;
 grant execute on function private.answers_for(uuid) to authenticated;
 
-drop policy attendance_read on public.attendance;
-create policy attendance_read on public.attendance for select to authenticated
+alter policy attendance_read on public.attendance
   using (private.can_coach(private.event_club(event_id)) or private.answers_for(player_id));
 
 create or replace function public.event_attendance(p_event_id uuid)
