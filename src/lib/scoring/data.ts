@@ -18,7 +18,8 @@ import {
   type Op,
 } from "@/lib/scoring/queue";
 import { type GameRules } from "@/lib/scoring/rules";
-import { aggregate } from "@/lib/scoring/stats";
+import { errorsBy } from "@/lib/scoring/box";
+import { aggregate, emptyBatting, emptyPitching } from "@/lib/scoring/stats";
 import { supabase } from "@/lib/supabase";
 import { loadRoster, type RosterPlayer } from "@/lib/teams";
 import { must } from "@/lib/use-load";
@@ -197,9 +198,17 @@ export function recordStats(ctx: GameContext, state: GameState) {
       final: true,
     },
   ]);
+  const errs = errorsBy(state);
+  // 只有守備失誤、沒有打擊或投球紀錄的人也要存
+  for (const pid of errs.keys())
+    if (!totals.has(pid))
+      totals.set(pid, { pid, team: "", bat: emptyBatting(), pit: emptyPitching() });
   return [...totals.values()]
     .filter((x) => !isSlot(x.pid) && ctx.players[x.pid])
-    .map((x) => ({ player_id: x.pid, batting: x.bat, pitching: x.pit }));
+    .map((x) => {
+      const e = errs.get(x.pid) ?? 0;
+      return { player_id: x.pid, batting: x.bat, pitching: x.pit, fielding: e ? { e } : {} };
+    });
 }
 
 // ───────────── 記分員：本機佇列＋自動同步（球場沒網路也能繼續記） ─────────────
