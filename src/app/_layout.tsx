@@ -87,6 +87,7 @@ function AppStack() {
         <Stack.Screen name="announcements" options={{ title: t('announce.title') }} />
         <Stack.Screen name="announcement/edit" options={{ title: '' }} />
         <Stack.Screen name="notifications" options={{ title: t('notify.title') }} />
+        <Stack.Screen name="change-password" options={{ title: t('me.changePassword') }} />
       </Stack>
       {loading ? (
         // 讀取登入狀態或個人資料時蓋一層，不卸下頁面（卸下會讓登入流程中的轉頁失效）
