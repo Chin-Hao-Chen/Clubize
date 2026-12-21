@@ -174,8 +174,30 @@ export class SupabaseRepository implements ClubRepository {
     await rpc('set_rsvp', { p_event_id: eventId, p_player_id: playerId, p_rsvp: statusToRsvp(status), p_reason: status === 'absent' ? reason : null });
   }
 
+  /**
+   * 點名一位球員：存成整場的點名紀錄（save_roll），活動會標記為「已點名」，
+   * 名單在當下固定，才會算進出席率。
+   */
   async setCheckIn(eventId: string, playerId: string, present: boolean) {
-    await rpc('set_check_in', { p_event_id: eventId, p_player_id: playerId, p_present: present });
+    // 一次只存一筆：教練連續點好幾位時，後一筆會讀到前一筆存好的結果，不會互相蓋掉
+    const run = this.rollQueue.then(() => this.saveCheckIn(eventId, playerId, present));
+    this.rollQueue = run.catch(() => undefined);
+    return run;
+  }
+
+  private rollQueue: Promise<unknown> = Promise.resolve();
+
+  private async saveCheckIn(eventId: string, playerId: string, present: boolean) {
+    const teams = await must<{ team_id: string }[]>(supabase.from('event_teams').select('team_id').eq('event_id', eventId));
+    const roster = teams.length
+      ? await must<{ player_id: string }[]>(supabase.from('effective_rosters').select('player_id').in('team_id', teams.map((x) => x.team_id)))
+      : [];
+    // 只留現在還在名單上的球員：已離隊的球員會讓整筆點名被資料庫拒絕
+    const onTeam = new Set(roster.map((r) => r.player_id));
+    const now = new Set((await this.listAttendance(eventId)).filter((a) => a.checkedIn && onTeam.has(a.playerId)).map((a) => a.playerId));
+    if (present) now.add(playerId);
+    else now.delete(playerId);
+    await rpc('save_roll', { p_event_id: eventId, p_present: [...now] });
   }
 
   private minutes(i: EventInput): number | null {
@@ -186,19 +208,26 @@ export class SupabaseRepository implements ClubRepository {
     await rpc('set_event_meet', { p_event_id: eventId, p_meet_at: i.meetAt, p_meet_point: i.meetPoint });
   }
 
-  async createEvent(i: EventInput): Promise<string> {
+  /** 建立活動；starts 給多個時間就是每週重複，一次建好。回傳第一個活動的 id。 */
+  async createEvent(i: EventInput, starts: string[] = [i.startsAt]): Promise<string> {
     const ids = (await rpc('create_events', {
       p_club_id: this.clubId,
       p_kind: i.kind,
       p_title: i.title,
       p_team_ids: i.teamIds,
-      p_starts: [i.startsAt],
+      p_starts: starts,
       p_minutes: this.minutes(i),
       p_venue_id: i.venueId,
-      p_notes: null,
+      p_notes: i.notes,
     })) as string[];
     // 活動已建立：集合時間存不進去也回傳 id，免得使用者再按一次儲存建立重複的活動
-    if (i.meetAt || i.meetPoint) await this.saveMeet(ids[0], i).catch(() => undefined);
+    if (i.meetAt || i.meetPoint) {
+      const offset = i.meetAt ? Date.parse(i.startsAt) - Date.parse(i.meetAt) : null;
+      for (const [k, id] of ids.entries()) {
+        const meetAt = offset === null ? null : new Date(Date.parse(starts[k] ?? i.startsAt) - offset).toISOString();
+        await this.saveMeet(id, { ...i, meetAt }).catch(() => undefined);
+      }
+    }
     return ids[0];
   }
 
@@ -214,7 +243,7 @@ export class SupabaseRepository implements ClubRepository {
       p_starts_at: i.startsAt,
       p_ends_at: i.endsAt,
       p_venue_id: i.venueId,
-      p_notes: prev.notes,
+      p_notes: i.notes,
     });
     await this.saveMeet(eventId, i);
   }
@@ -225,6 +254,26 @@ export class SupabaseRepository implements ClubRepository {
 
   async deleteEvent(eventId: string) {
     await must(supabase.from('events').delete().eq('id', eventId));
+  }
+
+  async createVenue(name: string): Promise<string> {
+    const v = await must<{ id: string }>(supabase.from('venues').insert({ club_id: this.clubId, name: name.trim() }).select('id').single());
+    return v.id;
+  }
+
+  async createTeam(name: string): Promise<string> {
+    return (await rpc('create_team', { p_club_id: this.clubId, p_name: name.trim(), p_short_name: null, p_color: null })) as string;
+  }
+
+  async getAttendanceRate(playerId: string, year: number) {
+    const rows = await must<{ expected: number; present: number }[]>(
+      supabase.from('player_attendance').select('expected, present').eq('player_id', playerId).eq('year', year),
+    );
+    return rows.reduce((a, r) => ({ expected: a.expected + r.expected, present: a.present + r.present }), { expected: 0, present: 0 });
+  }
+
+  async leaveClub() {
+    await rpc('remove_member', { p_club_id: this.clubId, p_user_id: this.userId });
   }
 
   async listVenues(): Promise<Venue[]> {
@@ -340,7 +389,7 @@ export class SupabaseRepository implements ClubRepository {
   }
   async addPlayer(teamId: string, i: NewPlayerInput): Promise<string> {
     const id = (await rpc('add_player', {
-      p_team_id: teamId, p_first_name: i.firstName, p_last_name: i.lastName, p_birth_year: null, p_bats: null, p_throws: null, p_jersey: i.jersey,
+      p_team_id: teamId, p_first_name: i.firstName, p_last_name: i.lastName, p_birth_year: null, p_bats: i.bats ?? null, p_throws: i.throws ?? null, p_jersey: i.jersey,
     })) as string;
     if (i.position) await this.updateRosterEntry(teamId, id, i.jersey, i.position);
     return id;

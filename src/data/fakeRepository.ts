@@ -94,10 +94,13 @@ export class FakeRepository implements ClubRepository {
   async setCheckIn(eventId: string, playerId: string, present: boolean) {
     this.upsertAttendance(eventId, playerId, { checkedIn: present });
   }
-  async createEvent(input: EventInput) {
-    const id = `e${++this.seq}`;
-    this.data.events.push(this.toEvent(id, input, false));
-    return id;
+  async createEvent(input: EventInput, starts: string[] = [input.startsAt]) {
+    const ids = starts.map((startsAt) => {
+      const id = `e${++this.seq}`;
+      this.data.events.push(this.toEvent(id, { ...input, startsAt }, false));
+      return id;
+    });
+    return ids[0];
   }
   async updateEvent(id: string, input: EventInput) {
     const e = await this.getEvent(id);
@@ -105,7 +108,7 @@ export class FakeRepository implements ClubRepository {
   }
   private toEvent(id: string, i: EventInput, cancelled: boolean): ClubEvent {
     const venue = this.data.venues.find((v) => v.id === i.venueId) ?? null;
-    return { id, clubId: this.clubId, teamIds: i.teamIds, kind: i.kind, title: i.title, startsAt: i.startsAt, endsAt: i.endsAt, meetAt: i.meetAt, meetPoint: i.meetPoint, venue, gameId: null, cancelled };
+    return { id, clubId: this.clubId, teamIds: i.teamIds, kind: i.kind, title: i.title, startsAt: i.startsAt, endsAt: i.endsAt, meetAt: i.meetAt, meetPoint: i.meetPoint, venue, gameId: null, cancelled, notes: i.notes };
   }
   async setEventCancelled(id: string, cancelled: boolean) {
     (await this.getEvent(id)).cancelled = cancelled;
@@ -212,7 +215,7 @@ export class FakeRepository implements ClubRepository {
     const id = `new-player-${++this.seq}`;
     this.data.players.push({
       id, teamId, teamIds: [teamId], firstName: input.firstName, lastName: input.lastName,
-      jerseyNumber: input.jersey === null ? null : String(input.jersey), position: input.position, bats: null, throws: null, userId: null,
+      jerseyNumber: input.jersey === null ? null : String(input.jersey), position: input.position, bats: input.bats ?? null, throws: input.throws ?? null, userId: null,
     });
     return id;
   }
@@ -259,5 +262,26 @@ export class FakeRepository implements ClubRepository {
     if (this.members.find((x) => x.userId === this.data.me.userId)?.role === 'admin' && this.members.filter((x) => x.role === 'admin').length === 1) {
       throw new Error('last admin');
     }
+  }
+
+  async createTeam(name: string) {
+    const id = `new-team-${++this.seq}`;
+    this.data.teams.push({ ...this.data.teams[0], id, name: name.trim(), shortName: null, playerCount: 0, archived: false });
+    return id;
+  }
+  async createVenue(name: string) {
+    const id = `new-venue-${++this.seq}`;
+    this.data.venues.push({ id, name: name.trim(), address: null });
+    return id;
+  }
+  async getAttendanceRate(_playerId: string, _year: number) {
+    return { expected: 0, present: 0 };
+  }
+  async leaveClub() {
+    const me = this.data.me.userId;
+    if (this.members.find((x) => x.userId === me)?.role === 'admin' && this.members.filter((x) => x.role === 'admin').length === 1) {
+      throw new Error('last admin');
+    }
+    this.data.members = this.members.filter((x) => x.userId !== me);
   }
 }

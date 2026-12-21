@@ -26,7 +26,7 @@ export default function MeScreen() {
   const { colors, preference, setPreference } = useTheme();
   const { t, t2, lang } = useLang();
   const { session, profile, saveName, signOut } = useAuth();
-  const { clubs, current, select } = useClubs();
+  const { clubs, current, select, refresh } = useClubs();
   const me = useMe();
   const teams = useTeams();
   const methods = signInMethods(session?.user);
@@ -38,6 +38,7 @@ export default function MeScreen() {
   const unlink = useClubAction((repo, playerId: string) => repo.unlinkMe(playerId));
   const cancelReq = useClubAction((repo, id: string) => repo.cancelChildLink(id));
   const del = useClubAction((repo, _v: void) => repo.deleteMyAccount());
+  const leave = useClubAction((repo, _v: void) => repo.leaveClub());
 
   const tryIt = async (f: () => Promise<unknown>) => {
     try {
@@ -51,6 +52,18 @@ export default function MeScreen() {
   const askUnlink = async (playerName: string, playerId: string) => {
     if (await confirmAction(t('addChild.unlinkTitle', { name: playerName }), t('addChild.unlinkBody'), t('addChild.unlink'), t('common.cancel'))) {
       await tryIt(() => unlink.mutateAsync(playerId));
+    }
+  };
+  const askLeave = async () => {
+    if (!current) return;
+    if (await confirmAction(t('me.leaveTitle', { club: current.name }), t('me.leaveBody'), t('me.leaveConfirm'), t('common.cancel'))) {
+      try {
+        await leave.mutateAsync();
+        await refresh();
+      } catch (e) {
+        const msg = e instanceof Error ? e.message : String(e);
+        showError(t('common.error'), /last admin/.test(msg) ? t('members.lastAdmin') : msg);
+      }
     }
   };
   const askDelete = async () => {
@@ -194,6 +207,12 @@ export default function MeScreen() {
         ) : null}
         <Row title={t('privacy.title')} onPress={() => router.push('/privacy')} left={<Ionicons name="shield-checkmark-outline" size={20} color={colors.accentText} />} />
         <Divider />
+        {current ? (
+          <>
+            <Row title={t('me.leaveClub')} subtitle={current.name} onPress={askLeave} chevron={false} left={<Ionicons name="exit-outline" size={20} color={colors.danger} />} />
+            <Divider />
+          </>
+        ) : null}
         <Row title={t('me.signOut')} onPress={signOut} chevron={false} left={<Ionicons name="log-out-outline" size={20} color={colors.danger} />} />
         <Divider />
         <Row title={t('me.deleteAccount')} onPress={askDelete} chevron={false} left={<Ionicons name="trash-outline" size={20} color={colors.danger} />} />

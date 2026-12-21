@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { ChoiceChips, MultiChips, TextField } from '@/components/form';
 import { Button, Card, SectionHeader, T } from '@/components/ui';
 import { useClubAction, useMembers, useTeamStaff } from '@/data/queries';
-import type { Player } from '@/data/types';
+import type { Bats, Player, Throws } from '@/data/types';
 import { useLang } from '@/i18n/useLang';
 import { confirmAction, showError } from '@/lib/confirm';
 import { parseJersey } from '@/lib/members';
@@ -74,14 +74,19 @@ export function AddPlayerForm({ teamId, onDone }: { teamId: string; onDone: () =
   const [last, setLast] = useState('');
   const [jersey, setJersey] = useState('');
   const [position, setPosition] = useState<string | null>(null);
+  const [bats, setBats] = useState<Bats | 'none'>('none');
+  const [throws, setThrows] = useState<Throws | 'none'>('none');
   const add = useClubAction((repo, v: { jersey: number | null }) =>
-    repo.addPlayer(teamId, { firstName: first.trim(), lastName: last.trim(), jersey: v.jersey, position }));
+    repo.addPlayer(teamId, {
+      firstName: first.trim(), lastName: last.trim(), jersey: v.jersey, position,
+      bats: bats === 'none' ? null : bats, throws: throws === 'none' ? null : throws,
+    }));
   const parsed = parseJersey(jersey);
 
   const save = async () => {
     if (!parsed.ok) return;
     if (await attempt(() => add.mutateAsync({ jersey: parsed.value }), t('common.error'))) {
-      setFirst(''); setLast(''); setJersey(''); setPosition(null);
+      setFirst(''); setLast(''); setJersey(''); setPosition(null); setBats('none'); setThrows('none');
       onDone();
     }
   };
@@ -95,6 +100,18 @@ export function AddPlayerForm({ teamId, onDone }: { teamId: string; onDone: () =
       </View>
       <TextField label={t('roster.jersey')} value={jersey} onChangeText={setJersey} keyboardType="number-pad" maxLength={2} error={parsed.ok ? null : t('roster.badJersey')} />
       <ChoiceChips label={t('roster.position')} options={positions} value={position} onChange={setPosition} />
+      <ChoiceChips<Bats | 'none'>
+        label={t('roster.bats')}
+        options={[{ key: 'R', label: t('roster.right') }, { key: 'L', label: t('roster.left') }, { key: 'S', label: t('roster.switch') }, { key: 'none', label: t('roster.unset') }]}
+        value={bats}
+        onChange={setBats}
+      />
+      <ChoiceChips<Throws | 'none'>
+        label={t('roster.throws')}
+        options={[{ key: 'R', label: t('roster.right') }, { key: 'L', label: t('roster.left') }, { key: 'none', label: t('roster.unset') }]}
+        value={throws}
+        onChange={setThrows}
+      />
       <Button label={t('roster.add')} icon="person-add-outline" onPress={save} disabled={!first.trim() || !parsed.ok || add.isPending} />
     </View>
   );
