@@ -3,6 +3,7 @@ import { router, Stack } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Card, Divider, Empty, ErrorView, Loading, Screen, T } from '@/components/ui';
+import { RequireRepo } from '@/data/DataProvider';
 import { useMarkNotificationsRead, useNotifications } from '@/data/queries';
 import { useLang } from '@/i18n/useLang';
 import { showError } from '@/lib/confirm';
@@ -12,7 +13,7 @@ import { radius, space } from '@/theme/palette';
 import { useTheme } from '@/theme/ThemeProvider';
 
 /** 通知：新的在上面；點一則標成已讀並打開對應頁面；右上角「全部已讀」。 */
-export default function NotificationsScreen() {
+function NotificationsScreen() {
   const { colors } = useTheme();
   const { t2, lang } = useLang();
   const list = useNotifications();
@@ -82,3 +83,12 @@ const styles = StyleSheet.create({
   icon: { width: 40, height: 40, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
   dot: { width: 10, height: 10, borderRadius: 5, marginTop: 6 },
 });
+
+/** 還沒載入俱樂部時（冷啟動直接開這頁）先顯示載入中。 */
+export default function NotificationsScreenRoute() {
+  return (
+    <RequireRepo fallback={<Loading />}>
+      <NotificationsScreen />
+    </RequireRepo>
+  );
+}

@@ -5,7 +5,7 @@ import type { EventScope, PostFilter } from './repository';
 import type { EventInput, PostInput, RsvpStatus } from './types';
 
 /** React Query 包裝。key 以俱樂部 id 開頭，切換俱樂部時不共用快取。 */
-const useKey = () => useRepo().clubId;
+const useKey = () => useRepo().scope;
 
 export function useClub() {
   const repo = useRepo();

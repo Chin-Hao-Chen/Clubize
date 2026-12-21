@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { RequireRepo } from '@/data/DataProvider';
 import { useState } from 'react';
 import { View } from 'react-native';
 
@@ -10,7 +11,7 @@ import { useLang } from '@/i18n/useLang';
 import { canCoach } from '@/lib/roles';
 
 /** 公告列表：全部、全俱樂部、我的球隊。 */
-export default function NewsListScreen() {
+function NewsListScreen() {
   const { t } = useLang();
   const me = useMe();
   const [filter, setFilter] = useState<PostFilter>('all');
@@ -48,5 +49,14 @@ export default function NewsListScreen() {
         </Card>
       )}
     </Screen>
+  );
+}
+
+/** 還沒載入俱樂部時（冷啟動直接開這頁）先顯示載入中。 */
+export default function NewsListScreenRoute() {
+  return (
+    <RequireRepo fallback={<Loading />}>
+      <NewsListScreen />
+    </RequireRepo>
   );
 }

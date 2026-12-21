@@ -12,8 +12,13 @@ const now = new Date('2026-12-21T10:00:00Z');
 const none = { canReply: false, canCheckIn: false, canEdit: false };
 
 describe('eventActions', () => {
-  it('allows nothing on a cancelled event, even for staff', () => {
-    expect(eventActions(ev({ cancelled: true }), me({ role: 'staff', children: [kid] }), now)).toEqual(none);
+  it('allows no reply or check-in on a cancelled event, even for staff', () => {
+    expect(eventActions(ev({ cancelled: true }), me({ children: [kid] }), now)).toEqual(none);
+    expect(eventActions(ev({ cancelled: true }), me({ role: 'staff', children: [kid] }), now)).toMatchObject({ canReply: false, canCheckIn: false });
+  });
+
+  it('still lets staff open a cancelled event to restore or delete it', () => {
+    expect(eventActions(ev({ cancelled: true }), me({ role: 'staff' }), now).canEdit).toBe(true);
   });
 
   it("lets a parent reply for a child on the event's team, but not check in or edit", () => {

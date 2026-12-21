@@ -22,6 +22,10 @@ const notFound = (what: string) => new Error(`${what} not found`);
 export class FakeRepository implements ClubRepository {
   private seq = 0;
   constructor(private data: FakeData) {}
+  get scope() {
+    return `${this.data.me.userId}:${this.clubId}`;
+  }
+
   get clubId() {
     return this.data.club.id;
   }

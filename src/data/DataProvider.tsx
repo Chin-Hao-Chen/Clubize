@@ -33,6 +33,14 @@ export function DataProvider({ children, repo: injected }: { children: ReactNode
   );
 }
 
+/**
+ * 需要俱樂部資料的畫面包在這裡面：還沒載入俱樂部時（例如冷啟動直接開活動連結）先顯示 fallback，
+ * 而不是讓 useRepo() 丟錯；轉頁由 _layout 的 decideRoute 處理。
+ */
+export function RequireRepo({ children, fallback }: { children: ReactNode; fallback: ReactNode }) {
+  return useContext(RepoContext) ? <>{children}</> : <>{fallback}</>;
+}
+
 /** 只在已選定俱樂部的畫面裡使用。 */
 export function useRepo(): ClubRepository {
   const repo = useContext(RepoContext);

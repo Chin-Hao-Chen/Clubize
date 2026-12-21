@@ -1,4 +1,5 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { RequireRepo } from '@/data/DataProvider';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, View } from 'react-native';
 
@@ -17,7 +18,7 @@ const KINDS: EventKind[] = ['practice', 'game', 'other'];
 const NO_VENUE = 'none';
 
 /** 新增或修改活動：球隊（可多隊）、種類、標題、日期時間、集合時間地點、球場。 */
-export default function EditEventScreen() {
+function EditEventScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const event = useEvent(id ?? '');
   const me = useMe();
@@ -189,5 +190,14 @@ function EventForm({ existing }: { existing?: ClubEvent }) {
         ) : null}
       </Screen>
     </KeyboardAvoidingView>
+  );
+}
+
+/** 還沒載入俱樂部時（冷啟動直接開這頁）先顯示載入中。 */
+export default function EditEventScreenRoute() {
+  return (
+    <RequireRepo fallback={<Loading />}>
+      <EditEventScreen />
+    </RequireRepo>
   );
 }

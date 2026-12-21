@@ -3,13 +3,14 @@ import { View } from 'react-native';
 
 import { EventRow, openPlayer } from '@/components/domain';
 import { Avatar, Badge, Card, Divider, Empty, ErrorView, Loading, Row, Screen, SectionHeader, T } from '@/components/ui';
+import { RequireRepo } from '@/data/DataProvider';
 import { useEvents, usePlayers, useTeam } from '@/data/queries';
 import { useLang } from '@/i18n/useLang';
 import { logoInitial } from '@/lib/club-logo-initial';
 import { upcomingRange } from '@/lib/dates';
 
 /** 球隊頁：接下來 3 個活動與球員名單。 */
-export default function TeamScreen() {
+function TeamScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { t } = useLang();
   const team = useTeam(id);
@@ -60,5 +61,14 @@ export default function TeamScreen() {
         )}
       </Card>
     </Screen>
+  );
+}
+
+/** 還沒載入俱樂部時（冷啟動直接開這頁）先顯示載入中。 */
+export default function TeamScreenRoute() {
+  return (
+    <RequireRepo fallback={<Loading />}>
+      <TeamScreen />
+    </RequireRepo>
   );
 }

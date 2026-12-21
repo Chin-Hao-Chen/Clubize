@@ -1,5 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useLocalSearchParams } from 'expo-router';
+import { RequireRepo } from '@/data/DataProvider';
 import { useState } from 'react';
 import { Linking, Platform, Pressable, StyleSheet, Switch, View } from 'react-native';
 
@@ -19,7 +20,7 @@ import { useTheme } from '@/theme/ThemeProvider';
 const REASONS: AbsenceReason[] = ['sick', 'family', 'school', 'other'];
 
 /** 活動頁：時間、集合、地點；家長與球員回覆出席；教練看統計並點名。 */
-export default function EventScreen() {
+function EventScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { t, lang } = useLang();
   const event = useEvent(id);
@@ -257,3 +258,12 @@ const styles = StyleSheet.create({
   reason: { minHeight: 44, paddingHorizontal: space.lg, borderRadius: radius.pill, borderWidth: 1, justifyContent: 'center' },
   kpi: { flex: 1, borderRadius: radius.md, padding: space.sm, alignItems: 'center' },
 });
+
+/** 還沒載入俱樂部時（冷啟動直接開這頁）先顯示載入中。 */
+export default function EventScreenRoute() {
+  return (
+    <RequireRepo fallback={<Loading />}>
+      <EventScreen />
+    </RequireRepo>
+  );
+}

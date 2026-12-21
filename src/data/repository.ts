@@ -21,6 +21,8 @@ export type PostFilter = 'all' | 'club' | 'mine';
 /** 畫面需要的所有資料存取，範圍是一個俱樂部。正式版是 SupabaseRepository，測試用 FakeRepository。 */
 export interface ClubRepository {
   readonly clubId: string;
+  /** 快取範圍：登入者＋俱樂部。換人登入時快取不共用。 */
+  readonly scope: string;
 
   getClub(): Promise<Club>;
   getMe(): Promise<MyContext>;

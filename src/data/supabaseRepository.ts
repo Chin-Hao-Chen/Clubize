@@ -39,8 +39,6 @@ export type ClubInfo = { id: string; name: string; logoUrl: string | null; role:
 
 /** 對應新共享資料庫的資料存取。範圍是一個俱樂部、一位登入者。 */
 export class SupabaseRepository implements ClubRepository {
-  private meCache: Promise<MyContext> | null = null;
-
   constructor(
     private club: ClubInfo,
     private userId: string,
@@ -51,16 +49,17 @@ export class SupabaseRepository implements ClubRepository {
     return this.club.id;
   }
 
+  get scope() {
+    return `${this.userId}:${this.club.id}`;
+  }
+
   async getClub(): Promise<Club> {
     return { ...this.club };
   }
 
+  /** 每次都重讀（快取交給 React Query），下拉重新整理才看得到剛綁定的小孩。 */
   getMe(): Promise<MyContext> {
-    this.meCache ??= this.loadMe().catch((e) => {
-      this.meCache = null;
-      throw e;
-    });
-    return this.meCache;
+    return this.loadMe();
   }
 
   private async loadMe(): Promise<MyContext> {
@@ -190,12 +189,15 @@ export class SupabaseRepository implements ClubRepository {
       p_venue_id: i.venueId,
       p_notes: null,
     })) as string[];
-    if (i.meetAt || i.meetPoint) await this.saveMeet(ids[0], i);
+    // 活動已建立：集合時間存不進去也回傳 id，免得使用者再按一次儲存建立重複的活動
+    if (i.meetAt || i.meetPoint) await this.saveMeet(ids[0], i).catch(() => undefined);
     return ids[0];
   }
 
   async updateEvent(eventId: string, i: EventInput) {
     const prev: EventRow = await loadEvent(eventId);
+    // 先清掉舊的集合時間：活動提前時，舊集合時間會晚於新開始時間而違反資料庫檢查
+    if (prev.meet_at) await rpc('set_event_meet', { p_event_id: eventId, p_meet_at: null, p_meet_point: prev.meet_point ?? null });
     await rpc('update_event', {
       p_event_id: eventId,
       p_kind: i.kind,

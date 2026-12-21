@@ -5,7 +5,7 @@ import { KeyboardAvoidingView, Platform, StyleSheet, View } from 'react-native';
 
 import { MultiChips, SwitchRow, TextField } from '@/components/form';
 import { Button, Card, ErrorView, Loading, Screen, T } from '@/components/ui';
-import { useRepo } from '@/data/DataProvider';
+import { useRepo, RequireRepo } from '@/data/DataProvider';
 import { useDeletePost, useMe, usePost, useSavePost, useTeams } from '@/data/queries';
 import type { Post, PostInput } from '@/data/types';
 import { useLang } from '@/i18n/useLang';
@@ -16,7 +16,7 @@ import { radius } from '@/theme/palette';
 import { useTheme } from '@/theme/ThemeProvider';
 
 /** 寫或修改公告：對象（全俱樂部或指定球隊）、標題、內容、圖片、置頂。 */
-export default function EditPostScreen() {
+function EditPostScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const post = usePost(id ?? '');
   const me = useMe();
@@ -160,3 +160,12 @@ function PostForm({ existing }: { existing?: Post }) {
 const styles = StyleSheet.create({
   preview: { width: '100%', aspectRatio: 16 / 9, borderRadius: radius.md },
 });
+
+/** 還沒載入俱樂部時（冷啟動直接開這頁）先顯示載入中。 */
+export default function EditPostScreenRoute() {
+  return (
+    <RequireRepo fallback={<Loading />}>
+      <EditPostScreen />
+    </RequireRepo>
+  );
+}

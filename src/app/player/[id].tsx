@@ -2,12 +2,13 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import { View } from 'react-native';
 
 import { Avatar, Card, Empty, ErrorView, Loading, Screen, T } from '@/components/ui';
+import { RequireRepo } from '@/data/DataProvider';
 import { usePlayer, useTeam } from '@/data/queries';
 import { useLang } from '@/i18n/useLang';
 import { logoInitial } from '@/lib/club-logo-initial';
 
 /** 球員頁：背號、姓名、球隊、守備位置、打擊／投球習慣。成績在比賽記分接上後顯示。 */
-export default function PlayerScreen() {
+function PlayerScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { t } = useLang();
   const player = usePlayer(id);
@@ -44,5 +45,14 @@ export default function PlayerScreen() {
 
       <T variant="caption">{t('player.privacy')}</T>
     </Screen>
+  );
+}
+
+/** 還沒載入俱樂部時（冷啟動直接開這頁）先顯示載入中。 */
+export default function PlayerScreenRoute() {
+  return (
+    <RequireRepo fallback={<Loading />}>
+      <PlayerScreen />
+    </RequireRepo>
   );
 }
