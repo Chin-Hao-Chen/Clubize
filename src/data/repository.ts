@@ -43,7 +43,8 @@ export interface ClubRepository {
   getAttendanceSummary(eventId: string): Promise<AttendanceSummary>;
   setRsvp(eventId: string, playerId: string, status: RsvpStatus, reason: string | null): Promise<void>;
   setCheckIn(eventId: string, playerId: string, present: boolean): Promise<void>;
-  createEvent(input: EventInput): Promise<string>;
+  /** starts 給多個開始時間就是每週重複；回傳第一個活動的 id。 */
+  createEvent(input: EventInput, starts?: string[]): Promise<string>;
   updateEvent(eventId: string, input: EventInput): Promise<void>;
   setEventCancelled(eventId: string, cancelled: boolean): Promise<void>;
   deleteEvent(eventId: string): Promise<void>;
@@ -76,6 +77,13 @@ export interface ClubRepository {
   /** 核准回傳球員 id；拒絕回傳 null。 */
   decideChildLink(id: string, approve: boolean, jersey: number | null): Promise<string | null>;
   deleteMyAccount(): Promise<void>;
+  // ---------- 補齊 main 版功能 ----------
+  createTeam(name: string): Promise<string>;
+  createVenue(name: string): Promise<string>;
+  /** 今年已點名、未取消的練習：應到與實到次數。 */
+  getAttendanceRate(playerId: string, year: number): Promise<{ expected: number; present: number }>;
+  /** 自己退出目前的俱樂部（唯一管理員會被拒絕：last admin）。 */
+  leaveClub(): Promise<void>;
 
   listNotifications(): Promise<AppNotification[]>;
   markNotificationRead(id: string): Promise<void>;

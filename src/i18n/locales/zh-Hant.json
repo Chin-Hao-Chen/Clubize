@@ -71,7 +71,9 @@
     "headCoach": "總教練：{{name}}",
     "schedule": "球隊行程",
     "roster": "球員名單",
-    "mine": "我的球隊"
+    "mine": "我的球隊",
+    "add": "新增球隊",
+    "name": "隊名"
   },
   "player": {
     "title": "球員",
@@ -85,7 +87,10 @@
     "noStats": "還沒有成績紀錄。",
     "statsNote": "比賽記分後，成績會自動出現在這裡。",
     "privacy": "公開資料只顯示背號、守備位置，以及家長同意公開的照片。生日和聯絡方式只有該隊教練和家長看得到。",
-    "batsThrows": "{{bats}}打／{{throws}}投"
+    "batsThrows": "{{bats}}打／{{throws}}投",
+    "attendance": "今年練習出席率",
+    "attendanceValue": "{{rate}}%（{{present}}／{{expected}}）",
+    "attendanceNone": "今年還沒有點名紀錄"
   },
   "positions": {
     "P": "投手",
@@ -97,7 +102,8 @@
     "LF": "左外野手",
     "CF": "中外野手",
     "RF": "右外野手",
-    "UT": "工具人"
+    "UT": "工具人",
+    "DH": "指定打擊"
   },
   "hand": {
     "R": "右",
@@ -193,7 +199,11 @@
     "signInOrCreate": "登入或建立帳號",
     "clubAdmin": "俱樂部管理員",
     "parentOf": "{{names}} 的家長",
-    "deleteLastAdmin": "你是這個俱樂部唯一的管理員，請先把管理員交給別人。"
+    "deleteLastAdmin": "你是這個俱樂部唯一的管理員，請先把管理員交給別人。",
+    "leaveClub": "退出這個俱樂部",
+    "leaveTitle": "要退出 {{club}} 嗎？",
+    "leaveBody": "你會看不到這個俱樂部的行程和公告。之後可以用邀請碼再加入。",
+    "leaveConfirm": "退出"
   },
   "auth": {
     "title": "登入",
@@ -304,7 +314,15 @@
     "notAllowed": "只有俱樂部管理員和該隊教練可以這樣做。",
     "venue": "球場",
     "noVenue": "不指定",
-    "teamsHint": "可選多隊；都不選代表全俱樂部。"
+    "teamsHint": "可選多隊；都不選代表全俱樂部。",
+    "notes": "備註",
+    "notesHint": "例如：記得帶手套、穿白色球衣",
+    "repeatWeekly": "每週重複",
+    "repeatUntil": "重複到哪一天",
+    "repeatCount_one": "會建立 {{count}} 個活動",
+    "repeatCount_other": "會建立 {{count}} 個活動（最多 52 個）",
+    "newVenue": "＋新增球場",
+    "newVenueName": "球場名稱"
   },
   "members": {
     "title": "成員",
@@ -343,7 +361,13 @@
     "remove": "移出名單",
     "removeTitle": "要把 {{name}} 移出這隊嗎？",
     "removeBody": "成績與出席紀錄會保留。",
-    "badJersey": "背號是 0 到 99 的數字。"
+    "badJersey": "背號是 0 到 99 的數字。",
+    "bats": "打擊",
+    "throws": "投球",
+    "right": "右",
+    "left": "左",
+    "switch": "左右開弓",
+    "unset": "不填"
   },
   "requests": {
     "title": "新增小孩待核准",

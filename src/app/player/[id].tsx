@@ -3,16 +3,19 @@ import { View } from 'react-native';
 
 import { Avatar, Card, Empty, ErrorView, Loading, Screen, T } from '@/components/ui';
 import { RequireRepo } from '@/data/DataProvider';
-import { usePlayer, useTeams } from '@/data/queries';
+import { useAttendanceRate, usePlayer, useTeams } from '@/data/queries';
 import { useLang } from '@/i18n/useLang';
+import { attendanceRate } from '@/lib/calendar';
 import { logoInitial } from '@/lib/club-logo-initial';
 
-/** 球員頁：背號、姓名、球隊、守備位置、打擊／投球習慣。成績在比賽記分接上後顯示。 */
+/** 球員頁：背號、姓名、球隊、守備位置、打擊／投球習慣、今年練習出席率。成績在比賽記分接上後顯示。 */
 function PlayerScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { t } = useLang();
   const player = usePlayer(id);
   const teams = useTeams();
+  const year = new Date().getFullYear();
+  const att = useAttendanceRate(id, year);
 
   if (player.isLoading) return <Loading />;
   if (player.error) return <ErrorView error={player.error} onRetry={player.refetch} />;
@@ -35,6 +38,17 @@ function PlayerScreen() {
             ) : null}
           </View>
         </View>
+      </Card>
+
+      <Card>
+        <T variant="smallStrong">{t('player.attendance')}</T>
+        {att.data && att.data.expected > 0 ? (
+          <T variant="title">
+            {t('player.attendanceValue', { rate: attendanceRate(att.data.expected, att.data.present) ?? 0, present: att.data.present, expected: att.data.expected })}
+          </T>
+        ) : (
+          <T variant="small">{t('player.attendanceNone')}</T>
+        )}
       </Card>
 
       <Card>

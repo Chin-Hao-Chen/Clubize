@@ -33,6 +33,10 @@ describe('toClubEvent', () => {
     expect(toClubEvent(row()).cancelled).toBe(false);
     expect(toClubEvent(row({ cancelled_at: '2026-12-20T10:00:00Z' })).cancelled).toBe(true);
   });
+  it('keeps the event notes', () => {
+    expect(toClubEvent(row({ notes: '記得帶手套' })).notes).toBe('記得帶手套');
+    expect(toClubEvent(row({ notes: null })).notes).toBeNull();
+  });
   it('maps venue and meeting details', () => {
     const e = toClubEvent(row());
     expect(e.venue).toEqual({ id: 'v1', name: 'Vidy' });

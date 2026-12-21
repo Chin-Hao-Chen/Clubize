@@ -101,6 +101,8 @@ export type ClubEvent = {
   venue: Venue | null;
   gameId: string | null;
   cancelled: boolean;
+  /** 活動備註。 */
+  notes?: string | null;
 };
 
 export type RsvpStatus = 'going' | 'absent' | 'maybe';
@@ -156,6 +158,8 @@ export type EventInput = {
   meetAt: string | null;
   meetPoint: string | null;
   venueId: string | null;
+  /** 活動備註（例如「記得帶手套」）。 */
+  notes: string | null;
 };
 
 export type PostInput = {
@@ -196,4 +200,4 @@ export type ChildRequest = {
 
 export type ChildPick = { playerId: string } | { firstName: string; lastName: string };
 
-export type NewPlayerInput = { firstName: string; lastName: string; jersey: number | null; position: string | null };
+export type NewPlayerInput = { firstName: string; lastName: string; jersey: number | null; position: string | null; bats?: Bats | null; throws?: Throws | null };

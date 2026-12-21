@@ -81,7 +81,9 @@
     "headCoach": "Entraîneur principal : {{name}}",
     "schedule": "Calendrier de l'équipe",
     "roster": "Effectif",
-    "mine": "Mon équipe"
+    "mine": "Mon équipe",
+    "add": "Ajouter une équipe",
+    "name": "Nom de l’équipe"
   },
   "player": {
     "title": "Joueur",
@@ -95,7 +97,10 @@
     "noStats": "Aucune statistique enregistrée.",
     "statsNote": "Les coachs saisissent les statistiques après chaque match ; elles s'affichent ici automatiquement.",
     "privacy": "Le profil public n'affiche que le numéro, la position et les photos approuvées par un parent. La date de naissance et les coordonnées ne sont visibles que par les coachs et les parents de l'équipe.",
-    "batsThrows": "Frappe {{bats}} / Lance {{throws}}"
+    "batsThrows": "Frappe {{bats}} / Lance {{throws}}",
+    "attendance": "Présence aux entraînements cette année",
+    "attendanceValue": "{{rate}} % ({{present}}/{{expected}})",
+    "attendanceNone": "Pas encore d’appel cette année"
   },
   "positions": {
     "P": "Lanceur",
@@ -107,7 +112,8 @@
     "LF": "Champ gauche",
     "CF": "Champ centre",
     "RF": "Champ droit",
-    "UT": "Polyvalent"
+    "UT": "Polyvalent",
+    "DH": "Frappeur désigné"
   },
   "hand": {
     "R": "D",
@@ -205,7 +211,11 @@
     "signInOrCreate": "Se connecter ou créer un compte",
     "clubAdmin": "Admin du club",
     "parentOf": "Parent de {{names}}",
-    "deleteLastAdmin": "Vous êtes le seul administrateur d'un club. Nommez quelqu'un d'autre avant de supprimer votre compte."
+    "deleteLastAdmin": "Vous êtes le seul administrateur d'un club. Nommez quelqu'un d'autre avant de supprimer votre compte.",
+    "leaveClub": "Quitter ce club",
+    "leaveTitle": "Quitter {{club}} ?",
+    "leaveBody": "Vous ne verrez plus le calendrier ni les actualités du club. Vous pourrez revenir avec un code d’invitation.",
+    "leaveConfirm": "Quitter"
   },
   "auth": {
     "title": "Connexion",
@@ -316,7 +326,15 @@
     "notAllowed": "Seuls les admins du club et les entraîneurs de l'équipe peuvent faire cela.",
     "venue": "Terrain",
     "noVenue": "Aucun",
-    "teamsHint": "Une ou plusieurs équipes ; aucune = tout le club."
+    "teamsHint": "Une ou plusieurs équipes ; aucune = tout le club.",
+    "notes": "Remarques",
+    "notesHint": "p. ex. apporter son gant, maillot blanc",
+    "repeatWeekly": "Répéter chaque semaine",
+    "repeatUntil": "Répéter jusqu’au",
+    "repeatCount_one": "Crée {{count}} événement",
+    "repeatCount_other": "Crée {{count}} événements (52 max.)",
+    "newVenue": "+ Nouveau terrain",
+    "newVenueName": "Nom du terrain"
   },
   "members": {
     "title": "Membres",
@@ -355,7 +373,13 @@
     "remove": "Retirer de l'équipe",
     "removeTitle": "Retirer {{name}} de l'équipe ?",
     "removeBody": "Les statistiques et présences sont conservées.",
-    "badJersey": "Les numéros vont de 0 à 99."
+    "badJersey": "Les numéros vont de 0 à 99.",
+    "bats": "Frappe",
+    "throws": "Lance",
+    "right": "Droite",
+    "left": "Gauche",
+    "switch": "Les deux",
+    "unset": "Non renseigné"
   },
   "requests": {
     "title": "Demandes d'enfants",

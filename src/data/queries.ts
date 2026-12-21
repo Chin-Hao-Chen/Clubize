@@ -99,7 +99,8 @@ export function useSaveEvent() {
   const repo = useRepo();
   const done = useInvalidateEvents();
   return useMutation({
-    mutationFn: (v: { eventId: string | null; input: EventInput }) => (v.eventId ? repo.updateEvent(v.eventId, v.input).then(() => v.eventId!) : repo.createEvent(v.input)),
+    mutationFn: (v: { eventId: string | null; input: EventInput; starts?: string[] }) =>
+      v.eventId ? repo.updateEvent(v.eventId, v.input).then(() => v.eventId!) : repo.createEvent(v.input, v.starts),
     onSuccess: done,
   });
 }
@@ -159,6 +160,11 @@ export function useMarkNotificationsRead() {
     mutationFn: (id: string | 'all') => (id === 'all' ? repo.markAllNotificationsRead() : repo.markNotificationRead(id)),
     onSuccess: () => qc.invalidateQueries({ queryKey: [key, 'notifications'] }),
   });
+}
+
+export function useAttendanceRate(playerId: string, year: number) {
+  const repo = useRepo();
+  return useQuery({ queryKey: [useKey(), 'attendanceRate', playerId, year], queryFn: () => repo.getAttendanceRate(playerId, year), enabled: !!playerId });
 }
 
 // ---------- 成員與角色（第 2 批） ----------
