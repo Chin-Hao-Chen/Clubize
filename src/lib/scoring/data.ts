@@ -19,6 +19,7 @@ import {
 } from "@/lib/scoring/queue";
 import { type GameRules } from "@/lib/scoring/rules";
 import { errorsBy } from "@/lib/scoring/box";
+import { GAME_SELECT, type GameRow } from "@/lib/scoring/game-row";
 import { aggregate, emptyBatting, emptyPitching } from "@/lib/scoring/stats";
 import { supabase } from "@/lib/supabase";
 import { loadRoster, type RosterPlayer } from "@/lib/teams";
@@ -26,7 +27,6 @@ import { must } from "@/lib/use-load";
 
 export type { RosterPlayer };
 export { GAME_LIST_SELECT, GAME_SELECT, type GameRow } from "@/lib/scoring/game-row";
-import { GAME_SELECT, type GameRow } from "@/lib/scoring/game-row";
 
 // 記錄的賽前設定：雙方打序與守位、局數；沒有名單的一方用「第 N 棒」代替（slots）
 export type RecordSetup = {
