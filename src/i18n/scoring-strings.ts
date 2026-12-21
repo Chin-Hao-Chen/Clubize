@@ -121,6 +121,8 @@ export const scoringEn = {
     stats: "Stats",
   },
   games: {
+    pickOneTeam: "Pick one of our teams for the game.",
+    titleAuto: "Leave empty: “vs opponent”",
     boxScore: "Box score",
     playByPlay: "Play-by-play",
     viewGame: "Game page",
@@ -311,6 +313,8 @@ export const scoringFr = {
     stats: "Statistiques",
   },
   games: {
+    pickOneTeam: "Choisissez une de nos équipes pour le match.",
+    titleAuto: "Vide : « vs adversaire »",
     boxScore: "Feuille de match",
     playByPlay: "Jeu par jeu",
     viewGame: "Page du match",
@@ -501,6 +505,8 @@ export const scoringDe = {
     stats: "Statistik",
   },
   games: {
+    pickOneTeam: "Wähle eines unserer Teams für das Spiel.",
+    titleAuto: "Leer lassen: „vs Gegner“",
     boxScore: "Box Score",
     playByPlay: "Spielverlauf",
     viewGame: "Spielseite",
@@ -691,6 +697,8 @@ export const scoringZhHant = {
     stats: "數據",
   },
   games: {
+    pickOneTeam: "比賽請選一支我方球隊。",
+    titleAuto: "留空會自動寫成「vs 對手」",
     boxScore: "攻守紀錄表",
     playByPlay: "文字紀錄",
     viewGame: "比賽頁",

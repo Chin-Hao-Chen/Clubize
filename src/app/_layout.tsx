@@ -93,6 +93,7 @@ function AppStack() {
         <Stack.Screen name="team/[id]" options={{ title: '' }} />
         <Stack.Screen name="player/[id]" options={{ title: t('player.title') }} />
         <Stack.Screen name="event/[id]" options={{ title: t('event.title') }} />
+        <Stack.Screen name="game/[id]" options={{ title: t2('games.viewGame'), headerStyle: { backgroundColor: '#0A0A0A' }, headerTintColor: '#F0F0F0' }} />
         <Stack.Screen name="event/edit" options={{ title: t('editor.eventTitle') }} />
         <Stack.Screen name="news/index" options={{ title: t('news.title') }} />
         <Stack.Screen name="news/[id]" options={{ title: t('news.title') }} />

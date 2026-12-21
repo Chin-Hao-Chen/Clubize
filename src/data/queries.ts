@@ -102,6 +102,8 @@ function useInvalidateEvents() {
   return () => {
     qc.invalidateQueries({ queryKey: [key, 'events'] });
     qc.invalidateQueries({ queryKey: [key, 'event'] });
+    qc.invalidateQueries({ queryKey: [key, 'games'] });
+    qc.invalidateQueries({ queryKey: [key, 'guestTeams'] });
   };
 }
 
