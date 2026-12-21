@@ -56,10 +56,13 @@ export default function MeScreen() {
   const askLeave = async () => {
     if (!current) return;
     if (await confirmAction(t('me.leaveTitle', { club: current.name }), t('me.leaveBody'), t('me.leaveConfirm'), t('common.cancel'))) {
-      await tryIt(async () => {
+      try {
         await leave.mutateAsync();
         await refresh();
-      });
+      } catch (e) {
+        const msg = e instanceof Error ? e.message : String(e);
+        showError(t('common.error'), /last admin/.test(msg) ? t('members.lastAdmin') : msg);
+      }
     }
   };
   const askDelete = async () => {

@@ -8,13 +8,14 @@ const rpcErrors: Record<string, Error> = {};
 const rpcArgs: Record<string, Record<string, unknown>[]> = {};
 const mockAttendance: { rows: { event_id: string; player_id: string; rsvp: string | null; reason: string | null; checked_in: boolean }[] } = { rows: [] };
 
+const mockTables: Record<string, unknown[]> = {};
 jest.mock('@/lib/supabase', () => {
   const chain = (table: string): unknown =>
     new Proxy(
       {},
       {
         get: (_t, prop) => {
-          if (prop === 'then') return (ok: (v: unknown) => unknown) => Promise.resolve({ data: [], error: null }).then(ok);
+          if (prop === 'then') return (ok: (v: unknown) => unknown) => Promise.resolve({ data: mockTables[table] ?? [], error: null }).then(ok);
           return () => chain(table);
         },
       },
@@ -34,6 +35,12 @@ jest.mock('@/lib/events', () => ({
   rpc: async (name: string, args: Record<string, unknown>) => {
     calls.push(`${name}:${JSON.stringify(args.p_meet_at ?? args.p_starts_at ?? null)}`);
     (rpcArgs[name] ??= []).push(args);
+    // 模擬資料庫：save_roll 之後，出席紀錄就是剛存的那份
+    if (name === 'save_roll') {
+      await new Promise((r) => setTimeout(r, 5));
+      const present = args.p_present as string[];
+      for (const row of mockAttendance.rows) row.checked_in = present.includes(row.player_id);
+    }
     if (rpcErrors[name]) throw rpcErrors[name];
     return rpcResults[name];
   },
@@ -53,6 +60,7 @@ beforeEach(() => {
   calls.length = 0;
   for (const k of Object.keys(rpcArgs)) delete rpcArgs[k];
   mockAttendance.rows = [];
+  for (const k of Object.keys(mockTables)) delete mockTables[k];
   for (const k of Object.keys(rpcErrors)) delete rpcErrors[k];
 });
 
@@ -123,6 +131,8 @@ describe('SupabaseRepository batch 2c', () => {
   });
 
   it('saves a check-in as a whole roll call, so it counts toward attendance', async () => {
+    mockTables.event_teams = [{ team_id: 't1' }];
+    mockTables.effective_rosters = [{ player_id: 'a' }, { player_id: 'b' }];
     mockAttendance.rows = [
       { event_id: 'e1', player_id: 'a', rsvp: 'yes', reason: null, checked_in: true },
       { event_id: 'e1', player_id: 'b', rsvp: 'yes', reason: null, checked_in: false },
@@ -147,5 +157,31 @@ describe('SupabaseRepository batch 2c', () => {
   it('reads this year\'s practice attendance, zero when there is none', async () => {
     await expect(repo().getAttendanceRate('p1', 2026)).resolves.toEqual({ expected: 0, present: 0 });
     expect(calls).toContain('from:player_attendance');
+  });
+
+  it('keeps every check-in when the coach taps several players quickly', async () => {
+    mockTables.event_teams = [{ team_id: 't1' }];
+    mockTables.effective_rosters = [{ player_id: 'a' }, { player_id: 'b' }, { player_id: 'c' }];
+    mockAttendance.rows = ['a', 'b', 'c'].map((id) => ({ event_id: 'e1', player_id: id, rsvp: null, reason: null, checked_in: false }));
+    const r = repo();
+    await Promise.all([r.setCheckIn('e1', 'a', true), r.setCheckIn('e1', 'b', true), r.setCheckIn('e1', 'c', true)]);
+    expect(rpcArgs.save_roll.at(-1)!.p_present).toEqual(['a', 'b', 'c']);
+  });
+
+  it('leaves out players who are no longer on the team, so the roll call still saves', async () => {
+    mockTables.event_teams = [{ team_id: 't1' }];
+    mockTables.effective_rosters = [{ player_id: 'b' }];
+    mockAttendance.rows = [
+      { event_id: 'e1', player_id: 'gone', rsvp: 'yes', reason: null, checked_in: true },
+      { event_id: 'e1', player_id: 'b', rsvp: 'yes', reason: null, checked_in: false },
+    ];
+    await repo().setCheckIn('e1', 'b', true);
+    expect(rpcArgs.save_roll[0].p_present).toEqual(['b']);
+  });
+
+  it('keeps the meet point of a new event that has no meet time', async () => {
+    rpcResults.create_events = ['m1'];
+    await repo().createEvent({ ...input, meetAt: null, meetPoint: '一壘側' });
+    expect(rpcArgs.set_event_meet[0]).toMatchObject({ p_meet_at: null, p_meet_point: '一壘側' });
   });
 });

@@ -179,7 +179,22 @@ export class SupabaseRepository implements ClubRepository {
    * 名單在當下固定，才會算進出席率。
    */
   async setCheckIn(eventId: string, playerId: string, present: boolean) {
-    const now = new Set((await this.listAttendance(eventId)).filter((a) => a.checkedIn).map((a) => a.playerId));
+    // 一次只存一筆：教練連續點好幾位時，後一筆會讀到前一筆存好的結果，不會互相蓋掉
+    const run = this.rollQueue.then(() => this.saveCheckIn(eventId, playerId, present));
+    this.rollQueue = run.catch(() => undefined);
+    return run;
+  }
+
+  private rollQueue: Promise<unknown> = Promise.resolve();
+
+  private async saveCheckIn(eventId: string, playerId: string, present: boolean) {
+    const teams = await must<{ team_id: string }[]>(supabase.from('event_teams').select('team_id').eq('event_id', eventId));
+    const roster = teams.length
+      ? await must<{ player_id: string }[]>(supabase.from('effective_rosters').select('player_id').in('team_id', teams.map((x) => x.team_id)))
+      : [];
+    // 只留現在還在名單上的球員：已離隊的球員會讓整筆點名被資料庫拒絕
+    const onTeam = new Set(roster.map((r) => r.player_id));
+    const now = new Set((await this.listAttendance(eventId)).filter((a) => a.checkedIn && onTeam.has(a.playerId)).map((a) => a.playerId));
     if (present) now.add(playerId);
     else now.delete(playerId);
     await rpc('save_roll', { p_event_id: eventId, p_present: [...now] });
@@ -206,10 +221,10 @@ export class SupabaseRepository implements ClubRepository {
       p_notes: i.notes,
     })) as string[];
     // 活動已建立：集合時間存不進去也回傳 id，免得使用者再按一次儲存建立重複的活動
-    if (i.meetAt) {
-      const offset = Date.parse(i.startsAt) - Date.parse(i.meetAt);
+    if (i.meetAt || i.meetPoint) {
+      const offset = i.meetAt ? Date.parse(i.startsAt) - Date.parse(i.meetAt) : null;
       for (const [k, id] of ids.entries()) {
-        const meetAt = new Date(Date.parse(starts[k] ?? i.startsAt) - offset).toISOString();
+        const meetAt = offset === null ? null : new Date(Date.parse(starts[k] ?? i.startsAt) - offset).toISOString();
         await this.saveMeet(id, { ...i, meetAt }).catch(() => undefined);
       }
     }
