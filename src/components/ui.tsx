@@ -28,7 +28,10 @@ export function Screen({
   standalone,
   headerRight,
   titleIcon,
+  centerTitle,
 }: {
+  // 置中的頁首內容（首頁的俱樂部 logo）：取代左邊的大標題文字，右邊仍可放 headerRight
+  centerTitle?: ReactNode;
   // 標題左邊的小圖（例如俱樂部 logo）
   titleIcon?: ReactNode;
   // 沒有導覽列的頁面（登入等）：避開狀態列與瀏海，內容再往下一點
@@ -44,7 +47,13 @@ export function Screen({
   return (
     <View style={[styles.fill, { backgroundColor: theme.background }]}>
       <SafeAreaView style={styles.fill} edges={tab || standalone ? ['top'] : []}>
-        {title ? (
+        {centerTitle ? (
+          <View style={[styles.pageHeader, { paddingTop: tab && Platform.OS === 'web' ? 72 : Spacing.two }]}>
+            <View style={{ flex: 1 }} />
+            <View style={{ flexShrink: 1, alignItems: 'center' }}>{centerTitle}</View>
+            <View style={{ flex: 1, alignItems: 'flex-end' }}>{headerRight}</View>
+          </View>
+        ) : title ? (
           // 草野球式頁首：粗體大標題固定在最上方，頭像在右上角與標題同一行（放在捲動區外，手機上不會跑位）
           <View style={[styles.pageHeader, { paddingTop: tab && Platform.OS === 'web' ? 72 : Spacing.two }]}>
             {titleIcon}
@@ -55,7 +64,7 @@ export function Screen({
           </View>
         ) : null}
         <ScrollView
-          contentContainerStyle={[styles.content, { paddingTop: title ? 0 : standalone ? Spacing.five : tab ? (Platform.OS === 'web' ? 80 : Spacing.two) : Spacing.two }]}>
+          contentContainerStyle={[styles.content, { paddingTop: title || centerTitle ? 0 : standalone ? Spacing.five : tab ? (Platform.OS === 'web' ? 80 : Spacing.two) : Spacing.two }]}>
           {title && subtitle ? (
             <ThemedText type="small" themeColor="textSecondary">
               {subtitle}
