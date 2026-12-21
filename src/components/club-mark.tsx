@@ -1,9 +1,9 @@
 import { Image } from 'expo-image';
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import { logoInitial } from '@/lib/club-logo-initial';
-import { fitInCircle, overflowMargin } from '@/lib/logo-fit';
+import { fitInCircle, headerTitleWidth, overflowMargin } from '@/lib/logo-fit';
 import { fontSize } from '@/theme/palette';
 import { useTheme } from '@/theme/ThemeProvider';
 
@@ -15,8 +15,9 @@ export const HOME_HEADER_HEIGHT = 76;
 /** 首頁頂欄正中央：只放俱樂部 logo；沒有 logo 時放名稱，太長先縮小字再用「…」。 */
 export function ClubHeaderTitle({ name, url }: Club) {
   const { colors } = useTheme();
+  const { width } = useWindowDimensions();
   return (
-    <View style={styles.center} accessible accessibilityRole="header" accessibilityLabel={name}>
+    <View style={[styles.center, { maxWidth: headerTitleWidth(width) }]} accessible accessibilityRole="header" accessibilityLabel={name}>
       {url ? (
         <Image source={{ uri: url }} style={styles.headerLogo} contentFit="contain" transition={150} />
       ) : (
@@ -59,6 +60,6 @@ export function ClubCircle({ name, url, size, rowSize }: Club & { size: number; 
 const styles = StyleSheet.create({
   center: { alignItems: 'center', justifyContent: 'center' },
   headerLogo: { width: 200, height: 64 },
-  headerName: { fontWeight: '700', fontSize: fontSize.xl - 2 },
+  headerName: { maxWidth: '100%', fontWeight: '700', fontSize: fontSize.xl - 2 },
   tile: { backgroundColor: '#FFFFFF', borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden' },
 });

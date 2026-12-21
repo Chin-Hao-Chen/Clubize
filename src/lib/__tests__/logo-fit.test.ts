@@ -1,4 +1,4 @@
-import { fitInCircle, overflowMargin } from '@/lib/logo-fit';
+import { fitInCircle, headerTitleWidth, overflowMargin } from '@/lib/logo-fit';
 
 const diagonal = (r: { width: number; height: number }) => Math.hypot(r.width, r.height);
 
@@ -23,5 +23,12 @@ describe('overflowMargin', () => {
   it('is zero when the circle already fits', () => {
     expect(overflowMargin(40, 40)).toBe(0);
     expect(overflowMargin(30, 40)).toBe(0);
+  });
+});
+
+describe('headerTitleWidth', () => {
+  it('leaves room for the bell on both sides so a long name stays centered', () => {
+    expect(headerTitleWidth(402)).toBe(402 - 2 * 64);
+    expect(headerTitleWidth(320)).toBe(320 - 2 * 64);
   });
 });

@@ -12,3 +12,11 @@ export function fitInCircle(ratio: number, diameter: number): { width: number; h
 export function overflowMargin(size: number, rowSize: number): number {
   return size > rowSize ? (rowSize - size) / 2 : 0;
 }
+
+/** 頂欄右邊的通知鈴鐺（含邊距）占的寬度。 */
+const BELL = 64;
+
+/** 首頁頂欄標題的最大寬度：左右各留一個鈴鐺的位置，長名稱才不會把鈴鐺擠出畫面，也能保持置中。 */
+export function headerTitleWidth(screenWidth: number): number {
+  return screenWidth - 2 * BELL;
+}

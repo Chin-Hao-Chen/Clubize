@@ -25,6 +25,13 @@ describe('ClubHeaderTitle', () => {
   });
 });
 
+describe('ClubHeaderTitle with a long name', () => {
+  it('limits its width so the bell is not pushed off screen', () => {
+    const html = renderToStaticMarkup(<ClubHeaderTitle name="Association Lausannoise de Baseball et Softball" url={null} />);
+    expect(html).toMatch(/max-width:/);
+  });
+});
+
 describe('ClubCircle', () => {
   it('shows the logo when there is one', () => {
     expect(renderToStaticMarkup(<ClubCircle name="Lausanne Mariners" url={URL} size={76} rowSize={56} />)).toContain(URL);
