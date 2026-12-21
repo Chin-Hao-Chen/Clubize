@@ -78,7 +78,7 @@ function GameScreen() {
 
   return (
     <ScrollView style={[styles.page, { backgroundColor: settingUp ? theme.background : p.bg }]} contentContainerStyle={[styles.pad, { gap: 14 }]}>
-      <Stack.Screen options={{ title: t('games.vs', { away: names[0], home: names[1] }), headerStyle: { backgroundColor: p.bg }, headerTintColor: p.text }} />
+      <Stack.Screen options={{ title: t('games.vs', { away: names[0], home: names[1] }) }} />
       <SBText dim={!settingUp} style={[{ textAlign: 'center', fontSize: 13 }, settingUp && { color: theme.textSecondary }]}>
         {meta}
       </SBText>
