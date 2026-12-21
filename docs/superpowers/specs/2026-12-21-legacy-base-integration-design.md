@@ -1,7 +1,7 @@
 # Clubize：以舊版為底整合新版 設計文件
 
 日期：2026-12-21
-狀態：等 Chin-Hao 確認
+狀態：等 Chin-Hao 確認（加入方式、新增小孩、請假原因已決定）
 示意畫面：https://claude.ai/artifact/2PtQ43P1RFfdH8qBPBvkEJ
 
 ## 1. 為什麼要做
@@ -37,7 +37,7 @@ Chin-Hao 比較喜歡舊版（`legacy-v1` 分支）的整體版面與操作流�
 
 - 開發與驗收在 Chin-Hao Mac 上的 iPhone 模擬器與 Expo Go（SDK 58），不加入需要開發者帳號或 development build 的套件。
 - 依專案規則：先寫會失敗的測試（TDD）；完成前實際跑過流程，包含資料庫權限測試（`supabase/tests/permissions`）；每次 PR 合併進 `main` 後自動更新模擬器。
-- 資料庫只能「加」不能破壞共享結構；任何新表或欄位都要有 RLS 與權限測試。
+- 資料庫不能破壞共享結構；權限只能收緊不能放寬；任何新表、欄位或權限變更都要有 RLS 與權限測試。
 
 ## 6. 做法比較（已選 A）
 
@@ -75,7 +75,8 @@ Chin-Hao 比較喜歡舊版（`legacy-v1` 分支）的整體版面與操作流�
 | 活動的集合時間與地點 | `events` 沒有 | 加 `meet_at`、`meet_point` 欄位 |
 | 公告需確認已讀、已讀統計 | 只有 `announcements_seen_at` | 新增 `announcement_reads` 與「需確認」欄位 |
 | 每隊負責教練 | 無 | 新增 `team_staff`（顯示用） |
-| 家長新增小孩 | 只能由教練綁定 | 新增「綁定請求」表，教練核准後呼叫既有 `add_guardian` |
+| 家長新增小孩 | 只能由教練綁定 | 新增「綁定請求」表：家長先從球隊名單選自己的小孩，名單上沒有才手動輸入新的；兩種都要教練核准。核准「選既有球員」時呼叫既有 `add_guardian`；核准「新小孩」時建立球員與該隊名單紀錄後再綁定（Chin-Hao 2026-12-21 決定） |
+| 請假原因 | 所有成員都讀得到 `attendance` 全部欄位 | 收緊：所有成員看得到每人出席狀態，請假原因只有球員本人、家長與教練／管理員看得到；改 `attendance` 讀取方式並補權限測試（Chin-Hao 2026-12-21 決定） |
 | 球員大頭照（第 5 批） | 無 | 私有 Storage bucket＋未滿 18 歲需家長同意 |
 
 舊版的 `join_requests`、`club_fans`、`push_tokens`、柔道相關表不搬。
