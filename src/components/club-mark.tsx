@@ -9,8 +9,8 @@ import { useTheme } from '@/theme/ThemeProvider';
 
 type Club = { name: string; url: string | null | undefined };
 
-/** 首頁頂欄的高度（不含狀態列），放得下 56 高的 logo。 */
-export const HOME_HEADER_HEIGHT = 72;
+/** 首頁頂欄的高度（不含狀態列），放得下 64 高的 logo（上傳的圖常有透明留邊，實際圖案約 56 高）。 */
+export const HOME_HEADER_HEIGHT = 76;
 
 /** 首頁頂欄正中央：只放俱樂部 logo；沒有 logo 時放名稱，太長先縮小字再用「…」。 */
 export function ClubHeaderTitle({ name, url }: Club) {
@@ -58,7 +58,7 @@ export function ClubCircle({ name, url, size, rowSize }: Club & { size: number; 
 
 const styles = StyleSheet.create({
   center: { alignItems: 'center', justifyContent: 'center' },
-  headerLogo: { width: 200, height: 56 },
+  headerLogo: { width: 200, height: 64 },
   headerName: { fontWeight: '700', fontSize: fontSize.xl - 2 },
   tile: { backgroundColor: '#FFFFFF', borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden' },
 });
