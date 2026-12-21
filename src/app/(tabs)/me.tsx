@@ -90,7 +90,7 @@ export default function MeScreen() {
               <Row
                 left={<Avatar url={null} text={c.jerseyNumber ?? logoInitial(c.firstName)} />}
                 title={`${c.firstName} ${c.lastName}`.trim()}
-                subtitle={teamName(c.teamId)}
+                subtitle={c.teamIds.map(teamName).filter(Boolean).join('、')}
                 onPress={() => openPlayer(c.id)}
               />
             </View>

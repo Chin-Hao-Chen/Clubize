@@ -1,7 +1,7 @@
 import type { ClubEvent, MyContext, Player } from '@/data/types';
 import { eventActions } from '@/lib/event-actions';
 
-const kid: Player = { id: 'kid', teamId: 't12', firstName: 'Luca', lastName: 'M', jerseyNumber: '7', position: null, bats: null, throws: null, userId: null };
+const kid: Player = { id: 'kid', teamId: 't12', teamIds: ['t12', 't20'], firstName: 'Luca', lastName: 'M', jerseyNumber: '7', position: null, bats: null, throws: null, userId: null };
 const me = (over: Partial<MyContext> = {}): MyContext => ({ userId: 'u1', displayName: 'P', role: 'member', children: [], ownPlayers: [], ...over });
 const ev = (over: Partial<ClubEvent> = {}): ClubEvent => ({
   id: 'e1', clubId: 'c1', teamIds: ['t12'], kind: 'practice', title: 'Practice',
@@ -27,6 +27,10 @@ describe('eventActions', () => {
 
   it('lets a player reply for themself', () => {
     expect(eventActions(ev({ teamIds: ['t15', 't12'] }), me({ ownPlayers: [kid] }), now).canReply).toBe(true);
+  });
+
+  it("lets a parent reply for a child's second team", () => {
+    expect(eventActions(ev({ teamIds: ['t20'] }), me({ children: [kid] }), now).canReply).toBe(true);
   });
 
   it('lets staff and admins check in and edit', () => {

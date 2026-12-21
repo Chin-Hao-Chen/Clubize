@@ -7,7 +7,7 @@ export function eventActions(e: ClubEvent, me: MyContext, now: Date): { canReply
   if (e.cancelled) return { canReply: false, canCheckIn: false, canEdit: coach };
   const over = new Date(e.endsAt ?? e.startsAt).getTime() <= now.getTime();
   return {
-    canReply: !over && myPlayers(me).some((p) => e.teamIds.includes(p.teamId)),
+    canReply: !over && myPlayers(me).some((p) => p.teamIds.some((t) => e.teamIds.includes(t))),
     canCheckIn: coach,
     canEdit: coach,
   };

@@ -33,7 +33,7 @@ function EventScreen() {
   const e = event.data!;
   const actions = eventActions(e, me.data!, new Date());
   const eventTeams = (teams.data ?? []).filter((x) => e.teamIds.includes(x.id));
-  const mine = myPlayers(me.data!).filter((p) => e.teamIds.includes(p.teamId));
+  const mine = myPlayers(me.data!).filter((p) => p.teamIds.some((t) => e.teamIds.includes(t)));
   const venue = e.venue;
 
   return (

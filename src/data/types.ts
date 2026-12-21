@@ -32,7 +32,10 @@ export const POSITIONS: Position[] = ['P', 'C', '1B', '2B', '3B', 'SS', 'LF', 'C
 
 export type Player = {
   id: string;
+  /** 這筆資料所屬的球隊（在名單畫面就是那一隊）。 */
   teamId: string;
+  /** 球員在這個俱樂部所在的所有球隊（一人多隊）。 */
+  teamIds: string[];
   firstName: string;
   lastName: string;
   jerseyNumber: string | null;
@@ -162,3 +165,35 @@ export type PostInput = {
   pinned: boolean;
   imagePath: string | null;
 };
+
+/** 俱樂部成員（成員管理畫面用）。 */
+export type Member = {
+  userId: string;
+  name: string;
+  role: Role;
+  /** 教練職員的職稱，例如「總教練」。 */
+  title: string | null;
+  /** 綁定為本人的球員。 */
+  playerIds: string[];
+  /** 綁定為家長的球員。 */
+  childIds: string[];
+};
+
+export type ChildRequestStatus = 'pending' | 'approved' | 'declined' | 'cancelled';
+
+/** 家長的新增小孩請求：選名單上的球員（playerId），或輸入新名字。 */
+export type ChildRequest = {
+  id: string;
+  teamId: string;
+  playerId: string | null;
+  firstName: string | null;
+  lastName: string | null;
+  status: ChildRequestStatus;
+  requestedBy: string;
+  requesterName: string;
+  createdAt: string;
+};
+
+export type ChildPick = { playerId: string } | { firstName: string; lastName: string };
+
+export type NewPlayerInput = { firstName: string; lastName: string; jersey: number | null; position: string | null };
