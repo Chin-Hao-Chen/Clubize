@@ -101,6 +101,7 @@ function AppStack() {
         <Stack.Screen name="members/index" options={{ title: t('members.title') }} />
         <Stack.Screen name="members/[id]" options={{ title: t('members.title') }} />
         <Stack.Screen name="requests" options={{ title: t('requests.title') }} />
+        <Stack.Screen name="add-child" options={{ title: t('addChild.title') }} />
         <Stack.Screen name="privacy" options={{ title: t('privacy.title') }} />
       </Stack>
       {loading ? (

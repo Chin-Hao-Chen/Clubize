@@ -193,7 +193,7 @@
     "signInOrCreate": "登入或建立帳號",
     "clubAdmin": "俱樂部管理員",
     "parentOf": "{{names}} 的家長",
-    "deleteLastAdmin": "你是俱樂部唯一的管理員，請先把管理員交給別人，才能刪除帳號。"
+    "deleteLastAdmin": "你是這個俱樂部唯一的管理員，請先把管理員交給別人。"
   },
   "auth": {
     "title": "登入",
