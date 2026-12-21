@@ -27,6 +27,7 @@ export function Screen({
   tab,
   standalone,
   headerRight,
+  headerLeft,
   titleIcon,
   centerTitle,
 }: {
@@ -37,6 +38,8 @@ export function Screen({
   // 沒有導覽列的頁面（登入等）：避開狀態列與瀏海，內容再往下一點
   standalone?: boolean;
   headerRight?: ReactNode;
+  // 置中頁首的左側（首頁的選單按鈕）
+  headerLeft?: ReactNode;
   title?: string;
   subtitle?: string;
   hero?: ReactNode;
@@ -49,7 +52,7 @@ export function Screen({
       <SafeAreaView style={styles.fill} edges={tab || standalone ? ['top'] : []}>
         {centerTitle ? (
           <View style={[styles.pageHeader, { paddingTop: tab && Platform.OS === 'web' ? 72 : Spacing.two }]}>
-            <View style={{ flex: 1 }} />
+            <View style={{ flex: 1, alignItems: 'flex-start' }}>{headerLeft}</View>
             <View style={{ flexShrink: 1, alignItems: 'center' }}>{centerTitle}</View>
             <View style={{ flex: 1, alignItems: 'flex-end' }}>{headerRight}</View>
           </View>
