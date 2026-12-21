@@ -58,7 +58,7 @@ async function androidChannel(N: NotificationsModule) {
       name: 'Club',
       importance: N.AndroidImportance.HIGH,
       vibrationPattern: [0, 250, 250, 250],
-      lightColor: '#13294B',
+      lightColor: '#111111',
     });
   }
 }
