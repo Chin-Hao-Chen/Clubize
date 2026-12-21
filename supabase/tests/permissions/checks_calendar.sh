@@ -76,4 +76,15 @@ t s3 1 "$(su_ "insert into storage.objects (bucket_id, name) values ('announceme
 t s3 "$C3/a.jpg" "with a as (select save_announcement(null,'$C3','Hi','B',false,array[]::uuid[],'$C3/a.jpg') id) select save_announcement((select id from a),'$C3','X','B',false,array[]::uuid[]); select image_path from announcements"
 t g3 fail "select save_announcement(null,'$C3','Hi','B',false,array[]::uuid[])"
 
+# 集合時間與地點：教練與管理員可以設定，必須早於開始；成員看得到
+MEET="'2026-12-20 17:30+01'"
+t s3 '17:30|一壘側' "select set_event_meet('$E3',$MEET,'一壘側'); select to_char(meet_at at time zone 'Europe/Zurich','HH24:MI')||'|'||meet_point from events where id='$E3'"
+t a3 ok "select set_event_meet('$E3',$MEET,null)"
+t g3 fail "select set_event_meet('$E3',$MEET,'x')"
+t x fail "select set_event_meet('$E3',$MEET,'x')"
+t s3 fail "select set_event_meet('$E3','2026-12-20 18:30+01','x')"
+t s3 fail "select set_event_meet('$E3',$MEET,repeat('x',101))"
+t s3 t "select set_event_meet('$E3',null,null); select meet_at is null and meet_point is null from events where id='$E3'"
+t g3 '一壘側' "$(as s3); select set_event_meet('$E3',$MEET,'一壘側'); $(as g3); select meet_point from events where id='$E3'"
+
 echo "calendar: $pass passed, $fail failed"; [[ $fail == 0 ]]

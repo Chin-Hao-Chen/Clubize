@@ -50,7 +50,7 @@ export type AttendanceRow = {
 export type MyPlayer = { id: string; name: string; teamIds: string[]; self: boolean };
 
 export const EVENT_SELECT =
-  'id, club_id, kind, title, starts_at, ends_at, cancelled_at, notes, series_id, roll_taken_at, venue:venues(id, name), event_teams(team_id, teams(name)), game_id, game:games(id, status, kind, competition, home_team_id, away_team_id, home_score, away_score, home:teams!games_home_team_id_fkey(name), away:teams!games_away_team_id_fkey(name))';
+  'id, club_id, kind, title, starts_at, ends_at, meet_at, meet_point, cancelled_at, notes, series_id, roll_taken_at, venue:venues(id, name), event_teams(team_id, teams(name)), game_id, game:games(id, status, kind, competition, home_team_id, away_team_id, home_score, away_score, home:teams!games_home_team_id_fkey(name), away:teams!games_away_team_id_fkey(name))';
 
 export const KIND_ICON = { practice: 'fitness-outline', game: 'baseball-outline', other: 'calendar-outline' } as const;
 
