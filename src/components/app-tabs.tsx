@@ -4,7 +4,7 @@ import { Colors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useI18n } from '@/i18n';
 
-// 底部四個分頁（草野球式：黑色選中、黃色指示）
+// 底部五個分頁（草野球式：黑色選中、黃色指示）
 export default function AppTabs() {
   const scheme = useColorScheme();
   const colors = Colors[scheme === 'dark' ? 'dark' : 'light'];
@@ -31,6 +31,10 @@ export default function AppTabs() {
       <NativeTabs.Trigger name="club">
         <NativeTabs.Trigger.Label>{t('tabs.club')}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="shield.fill" md="shield" />
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="me">
+        <NativeTabs.Trigger.Label>{t('tabs.me')}</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf="person.crop.circle" md="account_circle" />
       </NativeTabs.Trigger>
     </NativeTabs>
   );
