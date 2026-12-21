@@ -22,7 +22,7 @@ const REASONS: AbsenceReason[] = ['sick', 'family', 'school', 'other'];
 /** 活動頁：時間、集合、地點；家長與球員回覆出席；教練看統計並點名。 */
 function EventScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { t, lang } = useLang();
+  const { t, t2, lang } = useLang();
   const event = useEvent(id);
   const me = useMe();
   const teams = useTeams();
@@ -63,6 +63,10 @@ function EventScreen() {
         ) : null}
         {e.notes ? <Detail icon="document-text-outline" label={t('editor.notes')} value={e.notes} /> : null}
       </Card>
+
+      {e.gameId && !e.cancelled ? (
+        <Button label={t2('games.openGame')} icon="baseball-outline" onPress={() => router.push({ pathname: '/game/[id]', params: { id: e.gameId! } })} />
+      ) : null}
 
       {mine.map((p) => <RsvpCard key={p.id} event={e} player={p} enabled={actions.canReply} />)}
 

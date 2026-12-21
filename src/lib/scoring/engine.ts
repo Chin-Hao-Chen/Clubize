@@ -15,7 +15,7 @@ export type PlayKey =
 export type RunnerMove = { base: 1 | 2 | 3; dest: number }; // dest：0 出局、1-3 壘包、4 得分
 export type GameEvent =
   | { t: 'pitch'; k: 'ball' | 'strike' | 'foul' }
-  | { t: 'play'; k: PlayKey; batter: number | null; runners: RunnerMove[] }
+  | { t: 'play'; k: PlayKey; batter: number | null; runners: RunnerMove[]; fielder?: string | null } // fielder：失誤的守備員
   | { t: 'sub'; kind: 'pit'; side: Side; pid: string }
   | { t: 'sub'; kind: 'ph' | 'pr'; side: Side; slot: number; pid: string }
   | { t: 'sub'; kind: 'pos'; side: Side; pid: string; pos: Pos }
@@ -32,7 +32,8 @@ export type StoredEvent = { seq: number; ev: GameEvent };
 export type LineupInput = { order: string[]; bench: string[]; def: Record<string, Pos>; pitcher: string | null };
 
 // lu 前 n 位是打序，其餘是替補
-export type TeamState = { lu: string[]; n: number; def: Record<string, Pos | ''>; pit: string | null; gone: string[]; dh: boolean };
+// slots：每一棒依序上場過的人（先發、代打、代跑、替補）；hist：每個人實際守過的位置（依序）；entry：代打或代跑上場的人
+export type TeamState = { lu: string[]; n: number; def: Record<string, Pos | ''>; pit: string | null; gone: string[]; dh: boolean; slots: string[][]; hist: Record<string, Pos[]>; entry: Record<string, 'ph' | 'pr'> };
 
 // 一個打席或跑壘事件的結果，數據計算都從這裡來
 export type PlayRec = {
@@ -53,6 +54,7 @@ export type PlayRec = {
   er: number;
   rb: number; // 事件發生前壘上的跑者數
   pa: boolean;
+  fielder: string | null; // 失誤的守備員（只有失誤上壘才有）
 };
 
 export type LogEntry =
@@ -127,6 +129,17 @@ export const PLAY_GROUPS: Record<'hit' | 'out' | 'onbase' | 'run', PlayKey[]> = 
 };
 export const HITS: PlayKey[] = ['h1', 'h2', 'h3', 'hr'];
 
+// 記下守方目前在場上每個人的守位（守過的位置依序累積，包含指定打擊）
+function trackField(t: TeamState) {
+  const onField = t.lu.slice(0, t.n).concat(t.dh && t.pit ? [t.pit] : []);
+  for (const id of onField) {
+    const pos: Pos | '' = t.def[id] || (t.dh && id === t.pit ? 'P' : '');
+    if (!pos) continue;
+    const h = (t.hist[id] ??= []);
+    if (h[h.length - 1] !== pos) h.push(pos);
+  }
+}
+
 export function initialState(lineups: [LineupInput, LineupInput], innings: number): GameState {
   const team = (l: LineupInput): TeamState => {
     const dh = Object.values(l.def).includes('DH');
@@ -134,8 +147,10 @@ export function initialState(lineups: [LineupInput, LineupInput], innings: numbe
     const def: Record<string, Pos | ''> = { ...l.def };
     const pit = dh ? l.pitcher : (l.order.find((p) => l.def[p] === 'P') ?? null);
     if (dh && pit && !lu.includes(pit)) lu.push(pit);
-    return { lu, n: Math.max(l.order.length, 1), def, pit, gone: [], dh };
+    return { lu, n: Math.max(l.order.length, 1), def, pit, gone: [], dh, slots: l.order.map((p) => [p]), hist: {}, entry: {} };
   };
+  const teams: [TeamState, TeamState] = [team(lineups[0]), team(lineups[1])];
+  teams.forEach(trackField);
   return {
     innings,
     inning: 1,
@@ -151,7 +166,7 @@ export function initialState(lineups: [LineupInput, LineupInput], innings: numbe
     score: [0, 0],
     over: false,
     endReason: null,
-    teams: [team(lineups[0]), team(lineups[1])],
+    teams,
     pc: {},
     plays: [],
     log: [],
@@ -214,7 +229,7 @@ function addPitch(s: GameState) {
   s.pc[id] = (s.pc[id] ?? 0) + 1;
 }
 
-function commitPlay(s: GameState, seq: number, k: PlayKey, batterDest: number | null, moves: RunnerMove[]) {
+function commitPlay(s: GameState, seq: number, k: PlayKey, batterDest: number | null, moves: RunnerMove[], fielder: string | null = null) {
   const t = battingSide(s);
   const rule = RULES[k];
   if ((rule.pa && k !== 'ibb') || k === 'wp') addPitch(s);
@@ -244,6 +259,7 @@ function commitPlay(s: GameState, seq: number, k: PlayKey, batterDest: number | 
       if (p) scored.push(p);
     } else nb[r.dest - 1] = r.who;
   }
+  outs = Math.min(outs, 3 - s.outs); // 一局最多 3 個出局
   const sb: string[] = [];
   const cs: string[] = [];
   if (k === 'sb') for (const m of moves) if (m.dest > m.base) { const p = pid(s.bases[m.base - 1]); if (p) sb.push(p); }
@@ -269,6 +285,7 @@ function commitPlay(s: GameState, seq: number, k: PlayKey, batterDest: number | 
     er: k === 'err' ? 0 : runs,
     rb: before,
     pa: !!rule.pa,
+    fielder: k === 'err' ? fielder : null,
   });
   s.log.unshift({ seq, kind: 'play', k, inning: s.inning, top: s.top, batter, runs });
 
@@ -321,6 +338,7 @@ function swapIn(t: TeamState, slot: number, pid: string) {
   if (!old || j < 0) return null;
   t.lu[slot] = pid;
   t.lu[j] = old;
+  if (slot < t.n) t.slots[slot]?.push(pid);
   transferPos(t, old, pid);
   return old;
 }
@@ -337,6 +355,7 @@ function applySub(s: GameState, seq: number, e: Extract<GameEvent, { t: 'sub' }>
         t.def[e.pid] = 'P';
       } else {
         t.lu[io] = e.pid;
+        t.slots[io]?.push(e.pid);
         if (inw >= 0) t.lu[inw] = old;
         else t.lu.push(old);
         t.def[e.pid] = 'P';
@@ -354,6 +373,7 @@ function applySub(s: GameState, seq: number, e: Extract<GameEvent, { t: 'sub' }>
     const slot = e.kind === 'ph' ? e.slot : (s.bases[e.slot - 1] ?? -1);
     if (slot < 0) return;
     const old = swapIn(t, slot, e.pid);
+    if (old) t.entry[e.pid] = e.kind;
     s.log.unshift({ seq, kind: 'sub', sub: e.kind, side: e.side, a: old, b: e.pid });
   } else if (e.kind === 'pos') {
     const starters = t.lu.slice(0, t.n);
@@ -383,6 +403,7 @@ export function applyEvent(s: GameState, { seq, ev }: StoredEvent): void {
     return;
   }
   if (s.over) return; // 比賽結束後的事件不再計入
+  if (ev.t === 'pitch' || ev.t === 'play') trackField(s.teams[fieldingSide(s)]);
   if (ev.t === 'pitch') {
     if (ev.k === 'ball') {
       if (s.balls + 1 >= 4) {
@@ -402,7 +423,7 @@ export function applyEvent(s: GameState, { seq, ev }: StoredEvent): void {
       if (s.strikes < 2) s.strikes++;
       addPitch(s);
     }
-  } else if (ev.t === 'play') commitPlay(s, seq, ev.k, RULES[ev.k].pa ? ev.batter : null, ev.runners);
+  } else if (ev.t === 'play') commitPlay(s, seq, ev.k, RULES[ev.k].pa ? ev.batter : null, ev.runners, ev.fielder ?? null);
   else applySub(s, seq, ev);
 }
 

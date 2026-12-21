@@ -98,17 +98,17 @@
     "attendanceNone": "No roll calls yet this year"
   },
   "positions": {
-    "P": "Pitcher",
-    "C": "Catcher",
-    "1B": "First base",
-    "2B": "Second base",
-    "3B": "Third base",
-    "SS": "Shortstop",
-    "LF": "Left field",
-    "CF": "Centre field",
-    "RF": "Right field",
+    "P": "P",
+    "C": "C",
+    "1B": "1B",
+    "2B": "2B",
+    "3B": "3B",
+    "SS": "SS",
+    "LF": "LF",
+    "CF": "CF",
+    "RF": "RF",
     "UT": "Utility",
-    "DH": "Designated hitter"
+    "DH": "DH"
   },
   "hand": {
     "R": "R",

@@ -6,8 +6,8 @@ import { KeyboardAvoidingView, Platform, View } from 'react-native';
 import { eventKindKey } from '@/components/domain';
 import { ChoiceChips, MultiChips, SwitchRow, TextField } from '@/components/form';
 import { Button, Card, ErrorView, Loading, Screen, T } from '@/components/ui';
-import { useClubAction, useDeleteEvent, useEvent, useMe, useSaveEvent, useSetEventCancelled, useTeams, useVenues } from '@/data/queries';
-import type { ClubEvent, EventInput, EventKind } from '@/data/types';
+import { useClubAction, useDeleteEvent, useEvent, useGuestTeams, useMe, useSaveEvent, useSetEventCancelled, useTeams, useVenues } from '@/data/queries';
+import type { ClubEvent, EventInput, EventKind, GameInput } from '@/data/types';
 import { useLang } from '@/i18n/useLang';
 import { confirmAction, showError } from '@/lib/confirm';
 import { clubDateKey, clubParts, clubWallTimeToIso, formatDateInput, parseDateInput, parseTime } from '@/lib/dates';
@@ -18,22 +18,25 @@ import { useTheme } from '@/theme/ThemeProvider';
 const KINDS: EventKind[] = ['practice', 'game', 'other'];
 const NO_VENUE = 'none';
 const NEW_VENUE = 'new';
+const NEW_OPPONENT = 'new';
 
 /** 新增或修改活動：球隊（可多隊）、種類、標題、日期時間、集合時間地點、球場（可當場新增）、備註；新增練習與活動時可每週重複。 */
 function EditEventScreen() {
-  const { id } = useLocalSearchParams<{ id?: string }>();
+  const { id, kind } = useLocalSearchParams<{ id?: string; kind?: string }>();
   const event = useEvent(id ?? '');
+  const guests = useGuestTeams();
   const me = useMe();
   const teams = useTeams();
   const venues = useVenues();
-  if ((id && event.isLoading) || me.isLoading || teams.isLoading || venues.isLoading) return <Loading />;
+  if ((id && event.isLoading) || me.isLoading || teams.isLoading || venues.isLoading || guests.isLoading) return <Loading />;
   if (id && event.error) return <ErrorView error={event.error} onRetry={event.refetch} />;
-  return <EventForm key={id ?? 'new'} existing={id ? event.data : undefined} />;
+  return <EventForm key={id ?? 'new'} existing={id ? event.data : undefined} initialKind={kind === 'game' ? 'game' : undefined} />;
 }
 
-function EventForm({ existing }: { existing?: ClubEvent }) {
+function EventForm({ existing, initialKind }: { existing?: ClubEvent; initialKind?: EventKind }) {
   const { colors } = useTheme();
-  const { t } = useLang();
+  const { t, t2 } = useLang();
+  const guests = useGuestTeams();
   const me = useMe();
   const teams = useTeams();
   const venues = useVenues();
@@ -43,7 +46,17 @@ function EventForm({ existing }: { existing?: ClubEvent }) {
 
   const start = existing ? clubParts(existing.startsAt) : null;
   const [teamIds, setTeamIds] = useState<string[]>(existing?.teamIds ?? []);
-  const [kind, setKind] = useState<EventKind>(existing?.kind ?? 'practice');
+  const [kind, setKind] = useState<EventKind>(existing?.kind ?? initialKind ?? 'practice');
+  // 比賽：我方球隊、對手、主客場、正式／友誼；開始記分後只能改時間地點
+  const eg = existing?.game ?? null;
+  const ourSide: 'home' | 'away' | null = eg ? (existing!.teamIds.includes(eg.homeTeamId) ? 'home' : 'away') : null;
+  const [weAre, setWeAre] = useState<'home' | 'away'>(ourSide ?? 'home');
+  const [opp, setOpp] = useState<string>(eg ? (ourSide === 'home' ? eg.awayTeamId : eg.homeTeamId) : '');
+  const [oppName, setOppName] = useState('');
+  const [gameKind, setGameKind] = useState<'official' | 'friendly'>(eg?.kind ?? 'friendly');
+  const [competition, setCompetition] = useState(eg?.competition ?? '');
+  const locked = !!eg && eg.status !== 'scheduled' && eg.status !== 'cancelled';
+  const isGame = kind === 'game';
   const [title, setTitle] = useState(existing?.title ?? '');
   const [date, setDate] = useState(start ? formatDateInput(start.date) : '');
   const [startTime, setStartTime] = useState(start?.time ?? '');
@@ -67,7 +80,9 @@ function EventForm({ existing }: { existing?: ClubEvent }) {
   const dateKeys = dateKey ? weeklyDateKeys(dateKey, untilKey) : [];
 
   const errors = {
-    title: !title.trim() ? t('editor.required') : null,
+    title: !title.trim() && !isGame ? t('editor.required') : null,
+    team: isGame && teamIds.length !== 1 ? t2('games.pickOneTeam') : null,
+    opponent: isGame && (!opp || (opp === NEW_OPPONENT && !oppName.trim())) ? t('editor.required') : null,
     date: !dateKey ? (date ? t('form.badDate') : t('editor.required')) : null,
     start: !startHm ? (startTime ? t('form.badTime') : t('editor.required')) : null,
     end: endTime.trim() && !endHm ? t('form.badTime') : endHm && startHm && endHm <= startHm ? t('editor.endBeforeStart') : null,
@@ -102,6 +117,15 @@ function EventForm({ existing }: { existing?: ClubEvent }) {
       meetPoint: meetPoint.trim() || null,
       venueId: venue,
       notes: notes.trim() || null,
+      game: isGame
+        ? ({
+            opponentId: opp === NEW_OPPONENT ? null : opp,
+            opponentName: oppName.trim(),
+            weAre,
+            gameKind,
+            competition: competition.trim() || null,
+          } satisfies GameInput)
+        : undefined,
     };
     save.mutate(
       { eventId: existing?.id ?? null, input, starts: dateKeys.map((k) => clubWallTimeToIso(k, startHm)) },
@@ -136,26 +160,85 @@ function EventForm({ existing }: { existing?: ClubEvent }) {
 
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
-      <Stack.Screen options={{ title: existing ? t('editor.editEvent') : t('editor.newEvent') }} />
+      <Stack.Screen options={{ title: existing ? t('editor.editEvent') : isGame ? t2('games.createGame') : t('editor.newEvent') }} />
       <Screen>
         <Card>
-          <MultiChips
-            label={t('editor.team')}
-            options={(teams.data ?? []).filter((x) => !x.archived).map((x) => ({ key: x.id, label: x.name }))}
-            value={teamIds}
-            onChange={setTeamIds}
-            hint={t('editor.teamsHint')}
+          <ChoiceChips
+            label={t('editor.type')}
+            options={(existing?.kind === 'game' ? (['game'] as EventKind[]) : existing ? KINDS.filter((k) => k !== 'game') : KINDS).map((k) => ({ key: k, label: t(eventKindKey(k)) }))}
+            value={kind}
+            onChange={(k) => {
+              setKind(k);
+              if (k === 'game' && teamIds.length > 1) setTeamIds(teamIds.slice(0, 1));
+            }}
           />
-          <ChoiceChips label={t('editor.type')} options={KINDS.map((k) => ({ key: k, label: t(eventKindKey(k)) }))} value={kind} onChange={setKind} />
+          {isGame ? (
+            <ChoiceChips
+              label={t2('games.ourTeam')}
+              options={(teams.data ?? []).filter((x) => !x.archived).map((x) => ({ key: x.id, label: x.name }))}
+              value={teamIds[0] ?? null}
+              onChange={(k) => !locked && setTeamIds([k])}
+              hint={show(errors.team) ?? undefined}
+            />
+          ) : (
+            <MultiChips
+              label={t('editor.team')}
+              options={(teams.data ?? []).filter((x) => !x.archived).map((x) => ({ key: x.id, label: x.name }))}
+              value={teamIds}
+              onChange={setTeamIds}
+              hint={t('editor.teamsHint')}
+            />
+          )}
           <TextField
             label={t('editor.titleField')}
             value={title}
             onChangeText={setTitle}
-            placeholder={t('editor.eventTitlePlaceholder')}
+            placeholder={isGame ? t2('games.titleAuto') : t('editor.eventTitlePlaceholder')}
             error={show(errors.title)}
             maxLength={120}
           />
         </Card>
+
+        {isGame ? (
+          <Card>
+            {locked ? <T variant="small">{t2('games.lockedStarted')}</T> : null}
+            <ChoiceChips
+              label={t2('games.opponent')}
+              options={[
+                ...(guests.data ?? []).map((g) => ({ key: g.id, label: g.name })),
+                ...(eg && !(guests.data ?? []).some((g) => g.id === opp) ? [{ key: opp, label: (ourSide === 'home' ? eg.awayName : eg.homeName) ?? t2('games.opponent') }] : []),
+                ...(locked ? [] : [{ key: NEW_OPPONENT, label: t2('games.newOpponent') }]),
+              ]}
+              value={opp || null}
+              onChange={(k) => !locked && setOpp(k)}
+              hint={show(opp ? null : errors.opponent) ?? undefined}
+            />
+            {opp === NEW_OPPONENT ? (
+              <TextField label={t2('games.opponentName')} value={oppName} onChangeText={setOppName} maxLength={60} error={show(errors.opponent)} />
+            ) : null}
+            <ChoiceChips
+              label={t2('games.weAre')}
+              options={[
+                { key: 'home', label: t('event.home') },
+                { key: 'away', label: t('event.away') },
+              ]}
+              value={weAre}
+              onChange={(k) => !locked && setWeAre(k)}
+            />
+            <ChoiceChips
+              label={t2('games.gameType')}
+              options={[
+                { key: 'friendly', label: t2('games.friendly') },
+                { key: 'official', label: t2('games.official') },
+              ]}
+              value={gameKind}
+              onChange={(k) => !locked && setGameKind(k)}
+            />
+            {gameKind === 'official' ? (
+              <TextField label={t2('games.competition')} value={competition} onChangeText={setCompetition} placeholder={t2('games.competitionHint')} maxLength={60} />
+            ) : null}
+          </Card>
+        ) : null}
 
         <Card>
           <TextField

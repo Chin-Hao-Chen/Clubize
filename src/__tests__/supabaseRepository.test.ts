@@ -185,3 +185,61 @@ describe('SupabaseRepository batch 2c', () => {
     expect(rpcArgs.set_event_meet[0]).toMatchObject({ p_meet_at: null, p_meet_point: '一壘側' });
   });
 });
+
+describe('SupabaseRepository games (batch 3)', () => {
+  const game: EventInput = {
+    ...input, kind: 'game', title: '', teamIds: ['t1'], meetAt: null, meetPoint: null,
+    game: { opponentId: 'opp', opponentName: '', weAre: 'away', gameKind: 'official', competition: 'NLB 2027' },
+  };
+
+  it('creates a game event through save_game_event with our team, opponent and side', async () => {
+    rpcResults.save_game_event = 'ev1';
+    await expect(repo().createEvent(game)).resolves.toBe('ev1');
+    expect(rpcArgs.create_events).toBeUndefined();
+    expect(rpcArgs.save_game_event[0]).toMatchObject({
+      p_event_id: null, p_club_id: 'c1', p_team_id: 't1', p_opponent_id: 'opp', p_we_are: 'away', p_kind: 'official', p_competition: 'NLB 2027',
+    });
+  });
+
+  it('creates a guest club and team first when the opponent is new', async () => {
+    rpcResults.create_guest_club = 'gc1';
+    rpcResults.create_team = 'gt1';
+    rpcResults.save_game_event = 'ev2';
+    await repo().createEvent({ ...game, game: { ...game.game!, opponentId: null, opponentName: ' Bern Bears ' } });
+    expect(rpcArgs.create_guest_club[0]).toMatchObject({ p_name: 'Bern Bears', p_for_club: 'c1' });
+    expect(rpcArgs.create_team[0]).toMatchObject({ p_club_id: 'gc1', p_name: 'Bern Bears' });
+    expect(rpcArgs.save_game_event[0]).toMatchObject({ p_opponent_id: 'gt1' });
+  });
+
+  it('sends no competition for a friendly game', async () => {
+    rpcResults.save_game_event = 'ev3';
+    await repo().createEvent({ ...game, game: { ...game.game!, gameKind: 'friendly' } });
+    expect(rpcArgs.save_game_event[0].p_competition).toBeNull();
+  });
+
+  it('updates a game event through save_game_event instead of update_event', async () => {
+    rpcResults.save_game_event = 'e1';
+    await repo().updateEvent('e1', game);
+    expect(rpcArgs.update_event).toBeUndefined();
+    expect(rpcArgs.save_game_event[0]).toMatchObject({ p_event_id: 'e1' });
+  });
+
+  it('puts the old meet time back when saving the game fails', async () => {
+    rpcErrors.save_game_event = new Error('game started');
+    await expect(repo().updateEvent('e1', game)).rejects.toThrow('game started');
+    expect(calls.filter((c) => c.startsWith('set_event_meet'))).toEqual(['set_event_meet:null', 'set_event_meet:"2026-12-23T09:30:00Z"']);
+  });
+
+  it('reports a failed meet time when editing a game', async () => {
+    rpcResults.save_game_event = 'e1';
+    let n = 0;
+    const r = repo();
+    const orig = (r as unknown as { saveMeet: (...a: unknown[]) => Promise<void> }).saveMeet.bind(r);
+    (r as unknown as { saveMeet: (...a: unknown[]) => Promise<void> }).saveMeet = async (...a: unknown[]) => {
+      n++;
+      if (n === 1) throw new Error('meet failed');
+      return orig(...a);
+    };
+    await expect(r.updateEvent('e1', { ...game, meetAt: '2026-12-23T08:30:00Z' })).rejects.toThrow('meet failed');
+  });
+});

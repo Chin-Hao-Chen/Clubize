@@ -284,4 +284,13 @@ export class FakeRepository implements ClubRepository {
     }
     this.data.members = this.members.filter((x) => x.userId !== me);
   }
+  async listGuestTeams() {
+    return [];
+  }
+  async listGames() {
+    return [];
+  }
+  async getPlayerStats(_playerId: string) {
+    return [];
+  }
 }

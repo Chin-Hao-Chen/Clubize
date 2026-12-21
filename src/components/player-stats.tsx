@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { Card, Empty, Segmented, T } from '@/components/ui';
 import { usePlayerStats } from '@/data/queries';
@@ -60,7 +60,7 @@ export function BaseballPlayerStats({ playerId }: { playerId: string }) {
         <Card><Empty text={t('player.noStats')} /></Card>
       )}
 
-      <T variant="caption">{t('player.statsNote')}</T>
+      {seasons.length ? null : <T variant="caption">{t('player.statsNote')}</T>}
     </>
   );
 }
@@ -124,6 +124,9 @@ function StatTable({ title, columns, rows }: { title: string; columns: string[];
   const cell = (text: string, i: number, bold?: boolean, header?: boolean) => (
     <Text
       key={i}
+      numberOfLines={1}
+      adjustsFontSizeToFit
+      minimumFontScale={0.75}
       style={[
         styles.cell,
         i === 0 && styles.firstCell,
@@ -135,16 +138,15 @@ function StatTable({ title, columns, rows }: { title: string; columns: string[];
   return (
     <Card>
       <T variant="heading">{title}</T>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-        <View>
-          <View style={[styles.tr, { borderBottomColor: colors.line }]}>{columns.map((c, i) => cell(c, i, false, true))}</View>
-          {rows.map((r) => (
-            <View key={r.key} style={[styles.tr, { borderBottomColor: colors.line2 }]}>
-              {r.cells.map((c, i) => cell(c, i, r.bold))}
-            </View>
-          ))}
-        </View>
-      </ScrollView>
+      {/* 一個畫面放得下整張表：第一欄稍寬，其餘平分 */}
+      <View>
+        <View style={[styles.tr, { borderBottomColor: colors.line }]}>{columns.map((c, i) => cell(c, i, false, true))}</View>
+        {rows.map((r) => (
+          <View key={r.key} style={[styles.tr, { borderBottomColor: colors.line2 }]}>
+            {r.cells.map((c, i) => cell(c, i, r.bold))}
+          </View>
+        ))}
+      </View>
     </Card>
   );
 }
@@ -184,7 +186,7 @@ const styles = StyleSheet.create({
   tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   tile: { width: '23%', flexGrow: 1, borderRadius: radius.md, padding: space.sm, alignItems: 'center', gap: 2 },
   tr: { flexDirection: 'row', borderBottomWidth: StyleSheet.hairlineWidth },
-  cell: { width: 44, paddingVertical: 8, textAlign: 'right', fontSize: 14, fontVariant: ['tabular-nums'] },
-  firstCell: { width: 58, textAlign: 'left' },
+  cell: { flex: 1, minWidth: 0, paddingVertical: 8, paddingLeft: 4, textAlign: 'right', fontSize: 13, fontVariant: ['tabular-nums'] },
+  firstCell: { flex: 1.3, paddingLeft: 0, textAlign: 'left' },
 });
 

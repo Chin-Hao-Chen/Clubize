@@ -2,6 +2,11 @@
 
 export const scoringEn = {
   score: {
+    topShort: "Top",
+    bottomShort: "Bottom",
+    errBy: "Who made the error?",
+    errSkip: "Not sure",
+    box: { errNoFielder: "{n} more error(s) without a fielder recorded", pos: "Pos", ab: "AB", h: "H", rbi: "RBI", hr: "HR", e: "E", ip: "IP", k: "K", bb: "BB", r: "R", er: "ER", batters: "Batters", pitchers: "Pitchers" },
     start: "Score this game",
     resume: "Continue scoring",
     locked: "Someone else is scoring this game.",
@@ -80,7 +85,7 @@ export const scoringEn = {
     liveTitle: "Live",
     plays: { h1: "Single", h2: "Double", h3: "Triple", hr: "Home run", k: "Strikeout", go: "Groundout", fo: "Flyout", sf: "Sacrifice", dp: "Double play", tp: "Triple play", kd: "Dropped 3rd strike", bb: "Walk", ibb: "Intentional walk", hbp: "Hit by pitch", err: "Reached on error", fc: "Fielder's choice", sb: "Stolen base", cs: "Caught stealing", wp: "Wild pitch / passed ball", pk: "Picked off" },
     pos: { P: "P", C: "C", "1B": "1B", "2B": "2B", "3B": "3B", SS: "SS", LF: "LF", CF: "CF", RF: "RF", DH: "DH" },
-    posLong: { P: "Pitcher", C: "Catcher", "1B": "First base", "2B": "Second base", "3B": "Third base", SS: "Shortstop", LF: "Left field", CF: "Center field", RF: "Right field", DH: "Designated hitter" },
+    posLong: { P: "P", C: "C", "1B": "1B", "2B": "2B", "3B": "3B", SS: "SS", LF: "LF", CF: "CF", RF: "RF", DH: "DH" },
     line: { r: "R", h: "H", e: "E" },
     stat: { ip: "IP", h: "H", k: "K", bb: "BB", r: "R", ab: "AB", rbi: "RBI" },
   },
@@ -116,6 +121,12 @@ export const scoringEn = {
     stats: "Stats",
   },
   games: {
+    lineupsBeingSet: "The scorer is setting the lineups. The live score shows up once they are set.",
+    pickOneTeam: "Pick one of our teams for the game.",
+    titleAuto: "Leave empty: “vs opponent”",
+    boxScore: "Box score",
+    playByPlay: "Play-by-play",
+    viewGame: "Game page",
     noRosterTitle: "No roster",
     noRosterHint: "This team has no roster in Clubize. Batters are shown as Batter 1, 2, 3… Choose how many bat.",
     create: "New game",
@@ -184,6 +195,11 @@ export const scoringEn = {
 
 export const scoringFr = {
   score: {
+    topShort: "Début",
+    bottomShort: "Fin",
+    errBy: "Qui a commis l'erreur ?",
+    errSkip: "Je ne sais pas",
+    box: { errNoFielder: "{n} autre(s) erreur(s) sans joueur indiqué", pos: "Pos", ab: "AB", h: "CS", rbi: "PP", hr: "CC", e: "E", ip: "ML", k: "RB", bb: "BB", r: "P", er: "PM", batters: "Frappeurs", pitchers: "Lanceurs" },
     start: "Tenir la feuille de match",
     resume: "Continuer la feuille",
     locked: "Quelqu'un d'autre tient déjà la feuille de ce match.",
@@ -261,8 +277,8 @@ export const scoringFr = {
     nowBatting: "Au bâton",
     liveTitle: "En direct",
     plays: { h1: "Simple", h2: "Double", h3: "Triple", hr: "Coup de circuit", k: "Retrait sur prises", go: "Roulant retiré", fo: "Ballon retiré", sf: "Sacrifice", dp: "Double jeu", tp: "Triple jeu", kd: "3e prise non captée", bb: "But sur balles", ibb: "But sur balles intentionnel", hbp: "Atteint par un lancer", err: "Sur base sur erreur", fc: "Choix défensif", sb: "But volé", cs: "Retiré en tentative de vol", wp: "Mauvais lancer / balle passée", pk: "Retiré au coussin" },
-    pos: { P: "L", C: "R", "1B": "1B", "2B": "2B", "3B": "3B", SS: "AC", LF: "CG", CF: "CC", RF: "CD", DH: "FD" },
-    posLong: { P: "Lanceur", C: "Receveur", "1B": "Première base", "2B": "Deuxième base", "3B": "Troisième base", SS: "Arrêt-court", LF: "Champ gauche", CF: "Champ centre", RF: "Champ droit", DH: "Frappeur désigné" },
+    pos: { P: "P", C: "C", "1B": "1B", "2B": "2B", "3B": "3B", SS: "SS", LF: "LF", CF: "CF", RF: "RF", DH: "DH" },
+    posLong: { P: "P", C: "C", "1B": "1B", "2B": "2B", "3B": "3B", SS: "SS", LF: "LF", CF: "CF", RF: "RF", DH: "DH" },
     line: { r: "P", h: "CS", e: "E" },
     stat: { ip: "MN", h: "CS", k: "RP", bb: "BB", r: "P", ab: "AB", rbi: "PP" },
   },
@@ -298,6 +314,12 @@ export const scoringFr = {
     stats: "Statistiques",
   },
   games: {
+    lineupsBeingSet: "Le marqueur prépare les alignements. Le score en direct apparaît ensuite.",
+    pickOneTeam: "Choisissez une de nos équipes pour le match.",
+    titleAuto: "Vide : « vs adversaire »",
+    boxScore: "Feuille de match",
+    playByPlay: "Jeu par jeu",
+    viewGame: "Page du match",
     noRosterTitle: "Pas d'effectif",
     noRosterHint: "Cette équipe n'a pas d'effectif dans Clubize. Les frappeurs s'affichent comme Frappeur 1, 2, 3… Choisissez combien frappent.",
     create: "Nouveau match",
@@ -366,6 +388,11 @@ export const scoringFr = {
 
 export const scoringDe = {
   score: {
+    topShort: "Oben",
+    bottomShort: "Unten",
+    errBy: "Wer hat den Fehler gemacht?",
+    errSkip: "Weiß nicht",
+    box: { errNoFielder: "{n} weitere(r) Fehler ohne Feldspieler", pos: "Pos", ab: "AB", h: "H", rbi: "RBI", hr: "HR", e: "E", ip: "IP", k: "K", bb: "BB", r: "R", er: "ER", batters: "Schlagmänner", pitchers: "Pitcher" },
     start: "Spiel scoren",
     resume: "Weiter scoren",
     locked: "Jemand anderes scort dieses Spiel bereits.",
@@ -444,7 +471,7 @@ export const scoringDe = {
     liveTitle: "Live",
     plays: { h1: "Single", h2: "Double", h3: "Triple", hr: "Homerun", k: "Strikeout", go: "Groundout", fo: "Flyout", sf: "Sacrifice", dp: "Double Play", tp: "Triple Play", kd: "Dropped Third Strike", bb: "Walk", ibb: "Absichtlicher Walk", hbp: "Hit by Pitch", err: "Error", fc: "Fielder's Choice", sb: "Gestohlene Base", cs: "Caught Stealing", wp: "Wild Pitch / Passed Ball", pk: "Pickoff" },
     pos: { P: "P", C: "C", "1B": "1B", "2B": "2B", "3B": "3B", SS: "SS", LF: "LF", CF: "CF", RF: "RF", DH: "DH" },
-    posLong: { P: "Pitcher", C: "Catcher", "1B": "First Base", "2B": "Second Base", "3B": "Third Base", SS: "Shortstop", LF: "Left Field", CF: "Center Field", RF: "Right Field", DH: "Designated Hitter" },
+    posLong: { P: "P", C: "C", "1B": "1B", "2B": "2B", "3B": "3B", SS: "SS", LF: "LF", CF: "CF", RF: "RF", DH: "DH" },
     line: { r: "R", h: "H", e: "E" },
     stat: { ip: "IP", h: "H", k: "K", bb: "BB", r: "R", ab: "AB", rbi: "RBI" },
   },
@@ -480,6 +507,12 @@ export const scoringDe = {
     stats: "Statistik",
   },
   games: {
+    lineupsBeingSet: "Der Scorer stellt die Aufstellungen auf. Danach erscheint der Live-Spielstand.",
+    pickOneTeam: "Wähle eines unserer Teams für das Spiel.",
+    titleAuto: "Leer lassen: „vs Gegner“",
+    boxScore: "Box Score",
+    playByPlay: "Spielverlauf",
+    viewGame: "Spielseite",
     noRosterTitle: "Kein Kader",
     noRosterHint: "Dieses Team hat keinen Kader in Clubize. Schlagleute erscheinen als Schlagmann 1, 2, 3… Wähle, wie viele schlagen.",
     create: "Neues Spiel",
@@ -548,6 +581,11 @@ export const scoringDe = {
 
 export const scoringZhHant = {
   score: {
+    topShort: "局上",
+    bottomShort: "局下",
+    errBy: "誰失誤？",
+    errSkip: "不指定",
+    box: { errNoFielder: "另有 {n} 次失誤沒有記是誰", pos: "守位", ab: "打數", h: "安打", rbi: "打點", hr: "全壘打", e: "失誤", ip: "局數", k: "三振", bb: "保送", r: "失分", er: "責失", batters: "打者", pitchers: "投手" },
     start: "開始記分",
     resume: "繼續記分",
     locked: "另一位教練正在記這場比賽。",
@@ -625,8 +663,8 @@ export const scoringZhHant = {
     nowBatting: "目前打者",
     liveTitle: "即時",
     plays: { h1: "一壘安打", h2: "二壘安打", h3: "三壘安打", hr: "全壘打", k: "三振", go: "滾地出局", fo: "飛球出局", sf: "犧牲打", dp: "雙殺", tp: "三殺", kd: "不死三振", bb: "四壞保送", ibb: "故意四壞", hbp: "觸身球", err: "失誤上壘", fc: "野手選擇", sb: "盜壘", cs: "盜壘失敗", wp: "暴投／捕逸", pk: "牽制出局" },
-    pos: { P: "投", C: "捕", "1B": "一", "2B": "二", "3B": "三", SS: "游", LF: "左", CF: "中", RF: "右", DH: "指" },
-    posLong: { P: "投手", C: "捕手", "1B": "一壘手", "2B": "二壘手", "3B": "三壘手", SS: "游擊手", LF: "左外野手", CF: "中外野手", RF: "右外野手", DH: "指定打擊" },
+    pos: { P: "P", C: "C", "1B": "1B", "2B": "2B", "3B": "3B", SS: "SS", LF: "LF", CF: "CF", RF: "RF", DH: "DH" },
+    posLong: { P: "P", C: "C", "1B": "1B", "2B": "2B", "3B": "3B", SS: "SS", LF: "LF", CF: "CF", RF: "RF", DH: "DH" },
     line: { r: "R", h: "H", e: "E" },
     stat: { ip: "局數", h: "被安", k: "三振", bb: "保送", r: "失分", ab: "打數", rbi: "打點" },
   },
@@ -662,6 +700,12 @@ export const scoringZhHant = {
     stats: "數據",
   },
   games: {
+    lineupsBeingSet: "記錄員正在排先發名單，排好後就能看即時比分。",
+    pickOneTeam: "比賽請選一支我方球隊。",
+    titleAuto: "留空會自動寫成「vs 對手」",
+    boxScore: "攻守紀錄表",
+    playByPlay: "文字紀錄",
+    viewGame: "比賽頁",
     noRosterTitle: "沒有名單",
     noRosterHint: "這支球隊在 Clubize 沒有名單，打者會顯示為第 1、2、3… 棒。請選擇打序人數。",
     create: "建立比賽",

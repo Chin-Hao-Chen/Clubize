@@ -316,8 +316,11 @@ export function Segmented<T extends string>({
   onChange,
   wrap,
   scroll,
+  equal,
 }: {
   options: { value: T; label: string; color?: string }[];
+  // 每個按鈕一樣大（例如守備位置）
+  equal?: boolean;
   value: T | null;
   onChange: (v: T) => void;
   wrap?: boolean;
@@ -336,6 +339,7 @@ export function Segmented<T extends string>({
         onPress={() => onChange(o.value)}
         style={[
           chip ? styles.chip : styles.segment,
+          equal && styles.equalChip,
           chip && { backgroundColor: on ? theme.brand : theme.backgroundElement, borderColor: on ? theme.brand : theme.border },
           !chip && on && { backgroundColor: o.color ?? theme.brand },
         ]}>
@@ -393,6 +397,7 @@ const styles = StyleSheet.create({
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   chipScroll: { marginHorizontal: -(Spacing.three + 4), flexGrow: 0 },
   chipScrollContent: { flexDirection: 'row', gap: 6, paddingHorizontal: Spacing.three + 4 },
+  equalChip: { width: '23%', flexGrow: 0, alignItems: 'center', paddingHorizontal: 4 },
   chip: { paddingHorizontal: 12, paddingVertical: 9, borderRadius: Radius.sm, borderWidth: Line },
 });
 

@@ -9,6 +9,7 @@ import type {
   Club,
   ClubEvent,
   EventInput,
+  GameListItem,
   Member,
   MyContext,
   NewPlayerInput,
@@ -16,6 +17,7 @@ import type {
   Post,
   PostInput,
   RsvpStatus,
+  SeasonStats,
   Team,
   Venue,
 } from './types';
@@ -84,6 +86,13 @@ export interface ClubRepository {
   getAttendanceRate(playerId: string, year: number): Promise<{ expected: number; present: number }>;
   /** 自己退出目前的俱樂部（唯一管理員會被拒絕：last admin）。 */
   leaveClub(): Promise<void>;
+  // ---------- 第 3 批：比賽 ----------
+  /** 代管的訪客球隊（當作對手）。 */
+  listGuestTeams(): Promise<{ id: string; name: string }[]>;
+  /** 俱樂部球隊參加的比賽（不含取消），新的在前。 */
+  listGames(): Promise<GameListItem[]>;
+  /** 球員每季成績（只算每場的正式記錄）。 */
+  getPlayerStats(playerId: string): Promise<SeasonStats[]>;
 
   listNotifications(): Promise<AppNotification[]>;
   markNotificationRead(id: string): Promise<void>;

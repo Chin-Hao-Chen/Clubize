@@ -71,8 +71,7 @@
       "**/__tests__/**/*.test.ts?(x)"
     ],
     "testPathIgnorePatterns": [
-      "/node_modules/",
-      "/src/legacy-port/"
+      "/node_modules/"
     ],
     "globalSetup": "<rootDir>/jest/global-setup.js"
   }
