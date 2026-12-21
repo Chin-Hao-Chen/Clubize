@@ -1,9 +1,9 @@
 import type { Lang } from '../data/types';
 
-/** Clubs are in Switzerland; schedule times are shown in club time whatever the phone's zone. */
-export const CLUB_TIME_ZONE = 'Europe/Zurich';
+/** 俱樂部在台灣；行程時間一律以台灣時間顯示，不受手機時區影響。 */
+export const CLUB_TIME_ZONE = 'Asia/Taipei';
 
-const LOCALES: Record<Lang, string> = { en: 'en-GB', fr: 'fr-CH', de: 'de-CH', ja: 'ja-JP' };
+const LOCALES: Record<Lang, string> = { 'zh-Hant': 'zh-TW', en: 'en-GB', fr: 'fr-CH', de: 'de-CH' };
 export const localeFor = (lang: Lang) => LOCALES[lang];
 
 /** YYYY-MM-DD of a date, as seen in the club's time zone. */
@@ -54,7 +54,7 @@ export const formatWeekday = (iso: string, lang: Lang) => fmt(lang, { weekday: '
 export const formatTime = (iso: string, lang: Lang) => fmt(lang, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(iso));
 export const formatFullDate = (iso: string, lang: Lang) =>
   fmt(lang, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(iso));
-/** Swiss-style numeric date, e.g. 20.12.2026 (or 2026/12/20 in Japanese). */
+/** Numeric date, e.g. 20.12.2026 (or 2026/12/20 in 繁體中文). */
 export const formatNumericDate = (iso: string, lang: Lang) =>
   fmt(lang, { day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date(iso));
 
@@ -69,7 +69,7 @@ const RELATIVE_FALLBACK: Record<Lang, { now: string } & Record<Exclude<Unit, 'se
   en: { now: 'just now', minute: (n) => `${n} min ago`, hour: (n) => `${n} h ago`, day: (n) => (n === 1 ? 'yesterday' : `${n} days ago`) },
   fr: { now: "à l'instant", minute: (n) => `il y a ${n} min`, hour: (n) => `il y a ${n} h`, day: (n) => (n === 1 ? 'hier' : `il y a ${n} jours`) },
   de: { now: 'gerade eben', minute: (n) => `vor ${n} Min.`, hour: (n) => `vor ${n} Std.`, day: (n) => (n === 1 ? 'gestern' : `vor ${n} Tagen`) },
-  ja: { now: 'たった今', minute: (n) => `${n}分前`, hour: (n) => `${n}時間前`, day: (n) => (n === 1 ? '昨日' : `${n}日前`) },
+  'zh-Hant': { now: '剛剛', minute: (n) => `${n} 分鐘前`, hour: (n) => `${n} 小時前`, day: (n) => (n === 1 ? '昨天' : `${n} 天前`) },
 };
 
 function relative(value: number, unit: Unit, lang: Lang): string {

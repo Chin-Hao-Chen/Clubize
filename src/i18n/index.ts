@@ -6,7 +6,7 @@ import { getLocales } from 'expo-localization';
 import { createInstance } from 'i18next';
 import { initReactI18next } from 'react-i18next';
 
-import { LANGS, type Lang, type Localized } from '@/data/types';
+import { LANGS, type Lang } from '@/data/types';
 
 import de from './locales/de.json';
 import en from './locales/en.json';
@@ -49,31 +49,4 @@ export async function setLanguage(lang: Lang): Promise<void> {
 export function currentLang(): Lang {
   return isLang(i18n.language) ? i18n.language : 'en';
 }
-
-/** Picks the user's language from multi-language content, falling back to English. */
-export function pickLocalized(value: Localized | null | undefined, lang: Lang): string {
-  if (!value) return '';
-  return value[lang] ?? value.en;
-}
-
-/** True when content has no translation in the user's language (and English is shown instead). */
-export function isFallback(value: Localized | null | undefined, lang: Lang): boolean {
-  return !!value && lang !== 'en' && !value[lang];
-}
-
 export default i18n;
-
-/**
- * Writes text typed in one language into a localized value. English is required, so a
- * new value gets the text as English too; when editing, English follows along only if it
- * was a copy of this language's text.
- */
-export function withLocalized(prev: Localized | null | undefined, lang: Lang, text: string): Localized {
-  if (!prev) return lang === 'en' ? { en: text } : { en: text, [lang]: text };
-  // The field was shown in English and left as it was: no translation was written.
-  if (lang !== 'en' && prev[lang] === undefined && text === prev.en) return prev;
-  const next: Localized = { ...prev, [lang]: text };
-  // A first translation never replaces the English original.
-  if (lang !== 'en' && prev[lang] !== undefined && prev.en === prev[lang]) next.en = text;
-  return next;
-}

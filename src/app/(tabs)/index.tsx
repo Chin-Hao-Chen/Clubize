@@ -1,59 +1,44 @@
 import { router } from 'expo-router';
+import { useMemo } from 'react';
 import { View } from 'react-native';
 
-import { DemoBanner, EventRow, openEvent, PostRow } from '@/components/domain';
+import { EventRow, openEvent, PostRow } from '@/components/domain';
 import { Button, Card, Chip, Divider, Empty, ErrorView, Loading, Screen, SectionHeader, T } from '@/components/ui';
-import { useRepo } from '@/data/DataProvider';
-import {
-  useAttendance,
-  useAttendanceSummary,
-  useEvents,
-  useJoinRequests,
-  useMe,
-  usePermissions,
-  usePosts,
-  useReadReceipt,
-  useTeams,
-} from '@/data/queries';
-import { myPlayers, type ClubEvent, type Player, type Team } from '@/data/types';
+import { useAttendance, useAttendanceSummary, useEvents, useMe, usePosts, useTeams } from '@/data/queries';
+import type { ClubEvent, Player } from '@/data/types';
 import { useLang } from '@/i18n/useLang';
-import { formatTime } from '@/lib/dates';
+import { addDays, clubDateKey, formatTime } from '@/lib/dates';
+import { homeCards } from '@/lib/home-cards';
 import { useTheme } from '@/theme/ThemeProvider';
 
-/** Home: role cards (parent / coach) first, then the latest news. */
+/** 首頁：每位小孩（或本人）的下一個活動、教練待辦，再來是最新公告。 */
 export default function HomeScreen() {
-  const repo = useRepo();
   const { t } = useLang();
   const me = useMe();
   const teams = useTeams();
-  const from = useNowIso();
-  const events = useEvents({ kind: 'mine' }, { from });
+  const range = useUpcomingRange();
+  const events = useEvents({ kind: 'mine' }, range);
   const posts = usePosts('all', { limit: 3 });
 
   if (me.isLoading || events.isLoading) return <Loading />;
   if (me.error) return <ErrorView error={me.error} onRetry={me.refetch} />;
+  if (events.error) return <ErrorView error={events.error} onRetry={events.refetch} />;
 
   const refresh = () => {
     me.refetch();
     events.refetch();
     posts.refetch();
   };
-  const nextFor = (teamId: string) => events.data?.find((e) => e.teamId === teamId && e.status !== 'cancelled');
+  const list = events.data ?? [];
+  const cards = me.data ? homeCards(me.data, list) : { children: [], coach: false };
+  const nextClubEvent = list.find((e) => !e.cancelled) ?? null;
 
   return (
     <Screen onRefresh={refresh}>
-      {repo.mode === 'demo' ? <DemoBanner /> : null}
+      {cards.coach ? <CoachCard event={nextClubEvent} /> : null}
 
-      {me.data && me.data.access !== 'member' ? <JoinCard guest={me.data.access === 'guest'} /> : null}
-
-      <StaffActions />
-
-      {(me.data ? myPlayers(me.data) : []).map((child) => (
-        <ChildCard key={child.id} child={child} event={nextFor(child.teamId)} />
-      ))}
-
-      {me.data?.staffTeamIds.map((teamId) => (
-        <CoachCard key={teamId} team={teams.data?.find((x) => x.id === teamId)} event={nextFor(teamId)} />
+      {cards.children.map(({ player, event }) => (
+        <ChildCard key={player.id} child={player} event={event} />
       ))}
 
       <Card>
@@ -70,11 +55,11 @@ export default function HomeScreen() {
         )}
       </Card>
 
-      {!(me.data && myPlayers(me.data).length) && !me.data?.staffTeamIds.length ? (
+      {cards.children.length === 0 && !cards.coach ? (
         <Card>
-          <SectionHeader title={t('schedule.upcoming')} />
-          {events.data?.length ? (
-            events.data.slice(0, 3).map((e) => <EventRow key={e.id} event={e} teams={teams.data} />)
+          <SectionHeader title={t('schedule.upcoming')} actionLabel={t('common.seeAll')} onAction={() => router.push('/schedule')} />
+          {list.length ? (
+            list.slice(0, 3).map((e) => <EventRow key={e.id} event={e} teams={teams.data} />)
           ) : (
             <Empty text={t('home.nothingUpcoming')} />
           )}
@@ -84,18 +69,19 @@ export default function HomeScreen() {
   );
 }
 
-/** Start of the current hour, so the query key stays stable between renders. */
-function useNowIso() {
+/** 從這個整點起算 60 天；以整點為準，讓查詢鍵在重繪之間不變。 */
+function useUpcomingRange() {
   const d = new Date();
   d.setMinutes(0, 0, 0);
-  return d.toISOString();
+  const from = d.toISOString();
+  return useMemo(() => ({ from, to: new Date(`${addDays(clubDateKey(new Date(from)), 60)}T00:00:00Z`).toISOString() }), [from]);
 }
 
-function ChildCard({ child, event }: { child: Player; event: ClubEvent | undefined }) {
-  const { t, L, lang } = useLang();
+function ChildCard({ child, event }: { child: Player; event: ClubEvent | null }) {
+  const { t, lang } = useLang();
   const attendance = useAttendance(event?.id);
   const mine = attendance.data?.find((a) => a.playerId === child.id);
-  const name = `${child.firstName} ${child.lastName}`;
+  const name = `${child.firstName} ${child.lastName}`.trim();
   return (
     <Card>
       <T variant="small">{t('home.nextFor', { name })}</T>
@@ -103,7 +89,7 @@ function ChildCard({ child, event }: { child: Player; event: ClubEvent | undefin
         <>
           <EventRow event={event} />
           {event.meetAt ? (
-            <T variant="small">{`${t('event.meet')}: ${formatTime(event.meetAt, lang)}${event.meetPoint ? ` · ${L(event.meetPoint)}` : ''}`}</T>
+            <T variant="small">{`${t('event.meet')}：${formatTime(event.meetAt, lang)}${event.meetPoint ? ` · ${event.meetPoint}` : ''}`}</T>
           ) : null}
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
             <Chip
@@ -120,47 +106,24 @@ function ChildCard({ child, event }: { child: Player; event: ClubEvent | undefin
   );
 }
 
-function CoachCard({ team, event }: { team: Team | undefined; event: ClubEvent | undefined }) {
+/** 教練與管理員：下一個活動還有幾人沒回覆，以及新增活動、發公告。 */
+function CoachCard({ event }: { event: ClubEvent | null }) {
   const { colors } = useTheme();
-  const { t, L } = useLang();
-  const summary = useAttendanceSummary(event?.id, true);
-  const notices = usePosts('mine');
-  const notice = notices.data?.find((p) => p.teamId === team?.id && p.requiresAck);
-  const receipt = useReadReceipt(notice?.id);
-  if (!team) return null;
-  const unread = receipt.data ? receipt.data.audience - receipt.data.readBy : null;
-  return (
-    <Card>
-      <T variant="heading">{t('home.coachTodo', { team: L(team.name) })}</T>
-      <View style={{ flexDirection: 'row', gap: 12 }}>
-        <Kpi value={summary.data?.noReply} label={t('home.noReplyCount', { count: summary.data?.noReply ?? 0 })} color={colors.accentText} />
-        {unread !== null ? <Kpi value={unread} label={t('home.unreadCount', { count: unread })} color={colors.accentText} /> : null}
-      </View>
-      {event ? <Button label={t('home.viewAttendance')} variant="secondary" icon="people-outline" onPress={() => openEvent(event.id)} /> : null}
-    </Card>
-  );
-}
-
-function Kpi({ value, label, color }: { value: number | undefined; label: string; color: string }) {
-  const { colors } = useTheme();
-  return (
-    <View style={{ flex: 1, backgroundColor: colors.line2, borderRadius: 12, padding: 12, gap: 2 }}>
-      <T variant="title" color={color}>{value ?? '–'}</T>
-      <T variant="caption">{label}</T>
-    </View>
-  );
-}
-
-/** Coaches and club admins: add to the schedule, post, and decide on join requests. */
-function StaffActions() {
   const { t } = useLang();
-  const perms = usePermissions();
-  const requests = useJoinRequests(perms.canApprove);
-  if (!perms.canCreate) return null;
-  const pending = requests.data?.length ?? 0;
+  const summary = useAttendanceSummary(event?.id, !!event);
   return (
     <Card>
-      <T variant="heading">{perms.isClubAdmin ? t('home.adminTools') : t('home.coachTools')}</T>
+      <T variant="heading">{t('home.coachTools')}</T>
+      {event ? (
+        <>
+          <EventRow event={event} />
+          <View style={{ backgroundColor: colors.line2, borderRadius: 12, padding: 12, gap: 2 }}>
+            <T variant="title" color={colors.accentText}>{summary.data?.noReply ?? '–'}</T>
+            <T variant="caption">{t('home.noReplyCount', { count: summary.data?.noReply ?? 0 })}</T>
+          </View>
+          <Button label={t('home.viewAttendance')} variant="secondary" icon="people-outline" onPress={() => openEvent(event.id)} />
+        </>
+      ) : null}
       <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
         <View style={{ flexGrow: 1, flexBasis: 140 }}>
           <Button label={t('editor.newEvent')} icon="calendar-outline" variant="secondary" onPress={() => router.push('/event/edit')} />
@@ -169,27 +132,6 @@ function StaffActions() {
           <Button label={t('editor.newPost')} icon="create-outline" variant="secondary" onPress={() => router.push('/news/edit')} />
         </View>
       </View>
-      <Button
-        label={pending ? t('home.approvalsPending', { count: pending }) : t('approvals.title')}
-        icon="person-add-outline"
-        variant={pending ? 'primary' : 'secondary'}
-        onPress={() => router.push('/approvals')}
-      />
-      {perms.isClubAdmin ? (
-        <Button label={t('members.title')} icon="people-outline" variant="secondary" onPress={() => router.push('/members')} />
-      ) : null}
-    </Card>
-  );
-}
-
-/** Fans and guests see public content; this invites them to join the club. */
-function JoinCard({ guest }: { guest: boolean }) {
-  const { t } = useLang();
-  return (
-    <Card>
-      <T variant="heading">{t('home.joinTitle')}</T>
-      <T variant="small">{guest ? t('home.joinGuest') : t('home.joinFan')}</T>
-      <Button label={t('home.joinButton')} icon="person-add-outline" onPress={() => router.push('/join')} />
     </Card>
   );
 }

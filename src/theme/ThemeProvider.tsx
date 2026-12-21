@@ -65,3 +65,8 @@ export function useTheme(): ThemeContextValue {
   if (!ctx) throw new Error('useTheme must be used inside ThemeProvider');
   return ctx;
 }
+
+/** 不在 ThemeProvider 裡時回 null（給新版搬來的元件判斷深淺色用）。 */
+export function useThemeSchemeOrNull(): 'light' | 'dark' | null {
+  return useContext(ThemeContext)?.scheme ?? null;
+}
