@@ -54,14 +54,14 @@ export default function ClubManageScreen() {
   if (!current || !clubId || !admin) return null;
   const date = (iso: string) => new Date(iso).toLocaleDateString(locale, { day: 'numeric', month: 'short' });
 
-  // 換 logo 或移除：uri 為 null 代表移除；取消選圖時什麼都不做
+  // 換 logo 或移除：logo 為 null 代表移除；取消選圖時什麼都不做
   async function changeLogo(remove: boolean) {
     setError(null);
-    const uri = remove ? null : await pickClubLogo().catch((e: Error) => (setError(e.message), null));
-    if (!remove && !uri) return;
+    const logo = remove ? null : await pickClubLogo().catch((e: Error) => (setError(e.message), null));
+    if (!remove && !logo) return;
     setBusy('logo');
     try {
-      await setClubLogo(clubId!, uri, current!.logoPath);
+      await setClubLogo(clubId!, logo, current!.logoPath);
       await refresh();
     } catch (e) {
       setError((e as Error).message);
