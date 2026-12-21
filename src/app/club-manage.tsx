@@ -8,11 +8,10 @@ import { Button, Card, ErrorText, Field, Screen, Section } from '@/components/v2
 import { useI18n } from '@/i18n/v2';
 import { pickClubLogo, setClubLogo } from '@/lib/club-logo';
 import { useClubs } from '@/lib/clubs';
-import { clubDescriptionInput, CLUB_DESCRIPTION_MAX } from '@/lib/club-description';
 import { canManage } from '@/lib/roles';
 import { supabase } from '@/lib/supabase';
 
-// 俱樂部設定（只有管理員）：名稱、簡介、logo。邀請成員在「成員」頁
+// 俱樂部設定（只有管理員）：名稱、logo。邀請成員在「成員」頁
 export default function ClubManageScreen() {
   const { t } = useI18n();
   const { current, refresh } = useClubs();
@@ -21,7 +20,6 @@ export default function ClubManageScreen() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [name, setName] = useState<string | null>(null);
-  const [description, setDescription] = useState<string | null>(null);
 
 
   // 呼叫資料庫函式；成功後重新整理，失敗顯示錯誤
@@ -71,33 +69,6 @@ export default function ClubManageScreen() {
                 await refresh();
               })
             }
-          />
-        </Card>
-      </Section>
-
-      <Section title={t('club.description')}>
-        <Card>
-          <Field
-            label={t('club.descriptionHint')}
-            value={description ?? current.description ?? ''}
-            onChangeText={setDescription}
-            multiline
-            maxLength={CLUB_DESCRIPTION_MAX}
-            style={{ minHeight: 120, textAlignVertical: 'top' }}
-          />
-          <Button
-            label={t('common.save')}
-            variant="secondary"
-            disabled={description === null || (description.trim() || null) === (current.description ?? null)}
-            busy={busy === 'description'}
-            onPress={() => {
-              const input = clubDescriptionInput(description ?? '');
-              if (!input.ok) return setError(t('club.descriptionTooLong'));
-              run('description', () => supabase.from('clubs').update({ description: input.value }).eq('id', clubId), async () => {
-                setDescription(null);
-                await refresh();
-              });
-            }}
           />
         </Card>
       </Section>

@@ -23,7 +23,7 @@ export function DataProvider({ children, repo: injected }: { children: ReactNode
   const repo = useMemo<ClubRepository | null>(() => {
     if (injected) return injected;
     if (!userId || !current) return null;
-    return new SupabaseRepository({ id: current.id, name: current.name, logoUrl: current.logoUrl, description: current.description, role: current.role }, userId, name);
+    return new SupabaseRepository({ id: current.id, name: current.name, logoUrl: current.logoUrl, role: current.role }, userId, name);
   }, [injected, userId, current, name]);
 
   return (
