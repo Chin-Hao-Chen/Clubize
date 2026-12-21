@@ -188,7 +188,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 36,
     paddingHorizontal: space.md, borderRadius: radius.pill, borderWidth: 1,
   },
-  equalChip: { width: '22%', flexGrow: 1, justifyContent: 'center', paddingHorizontal: space.xs },
+  equalChip: { width: '23%', flexGrow: 0, justifyContent: 'center', paddingHorizontal: space.xs },
   switchRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 48 },
   checkRow: { flexDirection: 'row', alignItems: 'flex-start', gap: space.sm, paddingVertical: space.xs },
 });

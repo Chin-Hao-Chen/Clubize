@@ -82,6 +82,12 @@ test('完成比賽時個人失誤一起存', () => {
   expect(rows.find((r) => r.player_id === 'h1')?.fielding).toEqual({});
 });
 
+test('指定打擊列在守位裡', () => {
+  const dh: LineupInput = { order: ['d1', 'd2'], bench: [], def: { d1: 'C', d2: 'DH' }, pitcher: 'dp' };
+  const s = replay([dh, lineup('h')], 7, [{ seq: 1, ev: { t: 'pitch', k: 'ball' } }, { seq: 2, ev: { t: 'pitch', k: 'ball' } }]);
+  expect(boxScore(s, 0).batters.find((x) => x.pid === 'd2')?.pos).toEqual(['DH']);
+});
+
 test('一個打席記到的出局數不會讓一局超過 3 個出局', () => {
   const s = run(['k', 'k', 'bb', { t: 'play', k: 'go', batter: 0, runners: [{ base: 1, dest: 0 }] }]);
   expect(boxScore(s, 1).pitchers[0].o).toBe(3);

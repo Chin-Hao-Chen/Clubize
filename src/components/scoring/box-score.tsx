@@ -18,7 +18,7 @@ export function BoxScore({ ctx, state }: { ctx: GameContext; state: GameState })
         {title}
       </SBText>
       {cols.map((c, i) => (
-        <SBText key={c} dim style={[styles.cell, styles.h, i === 0 && cols.length === 6 && styles.pos]} numberOfLines={1}>
+        <SBText key={c} dim style={[styles.cell, styles.h, i === 0 && cols.length === 6 && styles.pos]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
           {c}
         </SBText>
       ))}
@@ -40,9 +40,14 @@ export function BoxScore({ ctx, state }: { ctx: GameContext; state: GameState })
                   {b.sub ? '' : `${b.slot + 1}. `}
                   {label(b.pid)}
                 </SBText>
-                {cells([[b.entry?.toUpperCase(), ...b.pos].filter(Boolean).join('-') || '–', b.ab, b.h, b.rbi, b.hr, b.e])}
+                {cells([[b.entry?.toUpperCase(), ...b.pos].filter(Boolean).join('-') || (b.sub ? '–' : t('sandlot.eh')), b.ab, b.h, b.rbi, b.hr, b.e])}
               </View>
             ))}
+            {state.errors[side] > batters.reduce((n, b) => n + b.e, 0) ? (
+              <SBText dim style={{ fontSize: 12, paddingTop: 4 }}>
+                {t('score.box.errNoFielder', { n: state.errors[side] - batters.reduce((n, b) => n + b.e, 0) })}
+              </SBText>
+            ) : null}
             <View style={{ height: 8 }} />
             {head(t('score.box.pitchers'), ['ip', 'k', 'bb', 'r', 'er'].map((k) => t(`score.box.${k}`)))}
             {pitchers.map((p) => (
@@ -65,6 +70,6 @@ const styles = StyleSheet.create({
   head: { borderBottomWidth: 1, borderBottomColor: SB.line },
   h: { fontSize: 12 },
   name: { flex: 1, paddingRight: 4 },
-  cell: { width: 34, textAlign: 'center', fontVariant: ['tabular-nums'] },
-  pos: { width: 58 },
+  cell: { width: 36, textAlign: 'center', fontVariant: ['tabular-nums'] },
+  pos: { width: 54 },
 });

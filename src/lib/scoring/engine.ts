@@ -129,12 +129,12 @@ export const PLAY_GROUPS: Record<'hit' | 'out' | 'onbase' | 'run', PlayKey[]> = 
 };
 export const HITS: PlayKey[] = ['h1', 'h2', 'h3', 'hr'];
 
-// 記下守方目前在場上每個人的守位（守過的位置依序累積；指定打擊不算守備）
+// 記下守方目前在場上每個人的守位（守過的位置依序累積，包含指定打擊）
 function trackField(t: TeamState) {
   const onField = t.lu.slice(0, t.n).concat(t.dh && t.pit ? [t.pit] : []);
   for (const id of onField) {
     const pos: Pos | '' = t.def[id] || (t.dh && id === t.pit ? 'P' : '');
-    if (!pos || pos === 'DH') continue;
+    if (!pos) continue;
     const h = (t.hist[id] ??= []);
     if (h[h.length - 1] !== pos) h.push(pos);
   }

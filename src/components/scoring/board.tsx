@@ -27,9 +27,12 @@ export function Scoreboard({ names, score, snap, status }: { names: [string, str
   const live = !snap.over && status === null;
   const team = (side: 0 | 1) => (
     <View style={styles.team}>
-      <SBText dim numberOfLines={2} style={{ textAlign: 'center' }}>
-        {t(side === 0 ? 'score.away' : 'score.home')} {names[side]}
-      </SBText>
+      {/* 隊名最多兩行，固定高度讓兩邊的比分對齊 */}
+      <View style={{ height: 38, justifyContent: 'flex-end' }}>
+        <SBText dim numberOfLines={2} style={{ textAlign: 'center' }}>
+          {t(side === 0 ? 'score.away' : 'score.home')} {names[side]}
+        </SBText>
+      </View>
       <Text style={styles.big}>{score[side]}</Text>
     </View>
   );

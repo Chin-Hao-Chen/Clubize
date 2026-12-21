@@ -397,7 +397,7 @@ const styles = StyleSheet.create({
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   chipScroll: { marginHorizontal: -(Spacing.three + 4), flexGrow: 0 },
   chipScrollContent: { flexDirection: 'row', gap: 6, paddingHorizontal: Spacing.three + 4 },
-  equalChip: { width: '22%', flexGrow: 1, alignItems: 'center', paddingHorizontal: 4 },
+  equalChip: { width: '23%', flexGrow: 0, alignItems: 'center', paddingHorizontal: 4 },
   chip: { paddingHorizontal: 12, paddingVertical: 9, borderRadius: Radius.sm, borderWidth: Line },
 });
 
