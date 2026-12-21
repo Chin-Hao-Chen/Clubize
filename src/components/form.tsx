@@ -73,12 +73,15 @@ export function ChoiceChips<K extends string>({
   value,
   onChange,
   hint,
+  equal,
 }: {
   label?: string;
   options: { key: K; label: string }[];
   value: K | null;
   onChange: (k: K) => void;
   hint?: string;
+  /** 每個按鈕一樣大（例如守備位置）。 */
+  equal?: boolean;
 }) {
   const { colors } = useTheme();
   const chips = (
@@ -93,11 +96,12 @@ export function ChoiceChips<K extends string>({
             accessibilityState={{ selected: on }}
             style={({ pressed }) => [
               styles.chip,
+              equal && styles.equalChip,
               { borderColor: on ? colors.navy : colors.line, backgroundColor: on ? colors.navy : colors.card },
               pressed && { opacity: 0.6 },
             ]}>
-            {on ? <Ionicons name="checkmark" size={14} color={colors.onNavy} /> : null}
-            <Text style={{ color: on ? colors.onNavy : colors.ink, fontSize: fontSize.sm, fontWeight: on ? '700' : '500' }}>{o.label}</Text>
+            {on && !equal ? <Ionicons name="checkmark" size={14} color={colors.onNavy} /> : null}
+            <Text numberOfLines={1} style={{ color: on ? colors.onNavy : colors.ink, fontSize: fontSize.sm, fontWeight: on ? '700' : '500' }}>{o.label}</Text>
           </Pressable>
         );
       })}
@@ -184,6 +188,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 36,
     paddingHorizontal: space.md, borderRadius: radius.pill, borderWidth: 1,
   },
+  equalChip: { width: '22%', flexGrow: 1, justifyContent: 'center', paddingHorizontal: space.xs },
   switchRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 48 },
   checkRow: { flexDirection: 'row', alignItems: 'flex-start', gap: space.sm, paddingVertical: space.xs },
 });

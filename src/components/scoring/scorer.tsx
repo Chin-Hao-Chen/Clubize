@@ -311,12 +311,14 @@ function RunnerSheet({ draft, state, ctx, onChange, onConfirm }: { draft: Draft 
   const opts = (from: number) => [0, ...[1, 2, 3, 4].filter((d) => d >= Math.max(from, 1))];
   const valid = movesValid(draft.batter, draft.runners);
   const fld = state.teams[fieldingSide(state)];
+  // 有指定打擊時投手不在打序裡，守位當成 P
+  const posOf = (id: string) => fld.def[id] || (fld.dh && id === fld.pit ? 'P' : '');
   // 守方目前在場上的人，依守位排列
   const fielders = fld.lu
     .slice(0, fld.n)
     .concat(fld.dh && fld.pit ? [fld.pit] : [])
-    .filter((id) => fld.def[id] && fld.def[id] !== 'DH')
-    .sort((a, b) => POSITIONS.indexOf(fld.def[a] as never) - POSITIONS.indexOf(fld.def[b] as never));
+    .filter((id) => posOf(id) && posOf(id) !== 'DH')
+    .sort((a, b) => POSITIONS.indexOf(posOf(a) as never) - POSITIONS.indexOf(posOf(b) as never));
   return (
     <Sheet visible title={t(`score.plays.${draft.k}`)} hint={t('score.sheetHint')} onClose={() => onChange(null)}>
       {draft.k === 'err' ? (
@@ -324,7 +326,7 @@ function RunnerSheet({ draft, state, ctx, onChange, onConfirm }: { draft: Draft 
           <ThemedText type="smallBold">{t('score.errBy')}</ThemedText>
           <Segmented
             wrap
-            options={[...fielders.map((id) => ({ value: id, label: `${t(`score.pos.${fld.def[id]}`)} ${playerLabel(ctx.players, id)}` })), { value: '', label: t('score.errSkip') }]}
+            options={[...fielders.map((id) => ({ value: id, label: `${posOf(id)} ${playerLabel(ctx.players, id)}` })), { value: '', label: t('score.errSkip') }]}
             value={draft.fielder ?? ''}
             onChange={(v) => onChange({ ...draft, fielder: v || null })}
           />
@@ -457,7 +459,7 @@ function SubSheet({
           </View>
           {editing === id ? (
             <>
-              <Segmented wrap options={POSITIONS.filter((p) => p !== 'DH' || tm.dh).map((p) => ({ value: p, label: t(`score.posLong.${p}`) }))} value={tm.def[id] || null} onChange={(p) => { push({ t: 'sub', kind: 'pos', side, pid: id, pos: p }); setEditing(null); }} />
+              <Segmented wrap equal options={POSITIONS.filter((p) => p !== 'DH' || tm.dh).map((p) => ({ value: p, label: t(`score.posLong.${p}`) }))} value={tm.def[id] || null} onChange={(p) => { push({ t: 'sub', kind: 'pos', side, pid: id, pos: p }); setEditing(null); }} />
               {bn.length ? <Segmented wrap options={opts(bn)} value={null} onChange={(b) => { push({ t: 'sub', kind: 'in', side, out: id, in: b }); setEditing(null); }} /> : null}
             </>
           ) : null}

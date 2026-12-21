@@ -2,7 +2,7 @@
 import { type GameState, type Pos, type Side } from '@/lib/scoring/engine';
 import { aggregate } from '@/lib/scoring/stats';
 
-export type BoxBatter = { pid: string; slot: number; sub: boolean; pos: Pos | ''; ab: number; h: number; rbi: number; hr: number; e: number };
+export type BoxBatter = { pid: string; slot: number; sub: boolean; pos: Pos[]; entry: 'ph' | 'pr' | null; ab: number; h: number; rbi: number; hr: number; e: number };
 export type BoxPitcher = { pid: string; o: number; k: number; bb: number; r: number; er: number };
 
 // 個人失誤：守方失誤上壘時記下的守備員
@@ -20,7 +20,7 @@ export function boxScore(s: GameState, side: Side): { batters: BoxBatter[]; pitc
   const batters: BoxBatter[] = team.slots.flatMap((list, slot) =>
     list.map((pid, i) => {
       const b = totals.get(pid)?.bat;
-      return { pid, slot, sub: i > 0, pos: team.def[pid] || team.was[pid] || '', ab: b?.ab ?? 0, h: b?.h ?? 0, rbi: b?.rbi ?? 0, hr: b?.hr ?? 0, e: errs.get(pid) ?? 0 };
+      return { pid, slot, sub: i > 0, pos: team.hist[pid] ?? [], entry: team.entry[pid] ?? null, ab: b?.ab ?? 0, h: b?.h ?? 0, rbi: b?.rbi ?? 0, hr: b?.hr ?? 0, e: errs.get(pid) ?? 0 };
     }),
   );
   // 投手依上場順序

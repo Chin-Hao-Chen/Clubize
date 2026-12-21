@@ -1,4 +1,5 @@
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback } from 'react';
 import { View } from 'react-native';
 
 import { Button, Card, Chip, Divider, Empty, ErrorView, Loading, Row, Screen, SectionHeader } from '@/components/ui';
@@ -15,6 +16,9 @@ export default function GamesScreen() {
   const games = useGames();
   const teams = useTeams();
   const me = useMe();
+  // 從比賽頁回來時重新讀取（比賽可能剛開始或剛結束）
+  const { refetch } = games;
+  useFocusEffect(useCallback(() => void refetch(), [refetch]));
 
   if (games.isLoading || teams.isLoading) return <Loading />;
   if (games.error) return <ErrorView error={games.error} onRetry={games.refetch} />;

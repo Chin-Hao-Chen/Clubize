@@ -266,11 +266,10 @@ export class SupabaseRepository implements ClubRepository {
       const guestClub = (await rpc('create_guest_club', { p_name: name, p_for_club: this.clubId })) as string;
       opponentId = (await rpc('create_team', { p_club_id: guestClub, p_name: name, p_short_name: null, p_color: null })) as string;
     }
-    if (eventId) {
-      const prev: EventRow = await loadEvent(eventId);
-      if (prev.meet_at) await rpc('set_event_meet', { p_event_id: eventId, p_meet_at: null, p_meet_point: prev.meet_point ?? null });
-    }
-    const id = (await rpc('save_game_event', {
+    // 先清掉舊的集合時間（比賽提前時舊集合時間會晚於新開始時間）；存比賽失敗就放回去
+    const prev: EventRow | null = eventId ? await loadEvent(eventId) : null;
+    if (eventId && prev?.meet_at) await rpc('set_event_meet', { p_event_id: eventId, p_meet_at: null, p_meet_point: prev.meet_point ?? null });
+    const save = rpc('save_game_event', {
       p_event_id: eventId,
       p_club_id: this.clubId,
       p_team_id: i.teamIds[0] ?? null,
@@ -283,8 +282,17 @@ export class SupabaseRepository implements ClubRepository {
       p_ends_at: i.endsAt,
       p_venue_id: i.venueId,
       p_notes: i.notes,
-    })) as string;
-    if (eventId || i.meetAt || i.meetPoint) await this.saveMeet(id, i).catch(() => undefined);
+    });
+    let id: string;
+    try {
+      id = (await save) as string;
+    } catch (e) {
+      if (eventId && prev?.meet_at) await rpc('set_event_meet', { p_event_id: eventId, p_meet_at: prev.meet_at, p_meet_point: prev.meet_point ?? null }).catch(() => undefined);
+      throw e;
+    }
+    // 修改時集合時間存不進去要告訴使用者；新增時比賽已建立，回傳 id 免得再按一次建立重複的比賽
+    if (eventId) await this.saveMeet(id, i);
+    else if (i.meetAt || i.meetPoint) await this.saveMeet(id, i).catch(() => undefined);
     return id;
   }
 

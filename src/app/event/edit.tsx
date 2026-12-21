@@ -51,11 +51,11 @@ function EventForm({ existing, initialKind }: { existing?: ClubEvent; initialKin
   const eg = existing?.game ?? null;
   const ourSide: 'home' | 'away' | null = eg ? (existing!.teamIds.includes(eg.homeTeamId) ? 'home' : 'away') : null;
   const [weAre, setWeAre] = useState<'home' | 'away'>(ourSide ?? 'home');
-  const [opp, setOpp] = useState<string>(eg ? (ourSide === 'home' ? eg.awayTeamId : eg.homeTeamId) : (guests.data?.[0]?.id ?? NEW_OPPONENT));
+  const [opp, setOpp] = useState<string>(eg ? (ourSide === 'home' ? eg.awayTeamId : eg.homeTeamId) : '');
   const [oppName, setOppName] = useState('');
   const [gameKind, setGameKind] = useState<'official' | 'friendly'>(eg?.kind ?? 'friendly');
   const [competition, setCompetition] = useState(eg?.competition ?? '');
-  const locked = !!eg && eg.status !== 'scheduled';
+  const locked = !!eg && eg.status !== 'scheduled' && eg.status !== 'cancelled';
   const isGame = kind === 'game';
   const [title, setTitle] = useState(existing?.title ?? '');
   const [date, setDate] = useState(start ? formatDateInput(start.date) : '');
@@ -82,7 +82,7 @@ function EventForm({ existing, initialKind }: { existing?: ClubEvent; initialKin
   const errors = {
     title: !title.trim() && !isGame ? t('editor.required') : null,
     team: isGame && teamIds.length !== 1 ? t2('games.pickOneTeam') : null,
-    opponent: isGame && opp === NEW_OPPONENT && !oppName.trim() ? t('editor.required') : null,
+    opponent: isGame && (!opp || (opp === NEW_OPPONENT && !oppName.trim())) ? t('editor.required') : null,
     date: !dateKey ? (date ? t('form.badDate') : t('editor.required')) : null,
     start: !startHm ? (startTime ? t('form.badTime') : t('editor.required')) : null,
     end: endTime.trim() && !endHm ? t('form.badTime') : endHm && startHm && endHm <= startHm ? t('editor.endBeforeStart') : null,
@@ -160,12 +160,12 @@ function EventForm({ existing, initialKind }: { existing?: ClubEvent; initialKin
 
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
-      <Stack.Screen options={{ title: existing ? t('editor.editEvent') : t('editor.newEvent') }} />
+      <Stack.Screen options={{ title: existing ? t('editor.editEvent') : isGame ? t2('games.createGame') : t('editor.newEvent') }} />
       <Screen>
         <Card>
           <ChoiceChips
             label={t('editor.type')}
-            options={(existing?.kind === 'game' ? (['game'] as EventKind[]) : KINDS).map((k) => ({ key: k, label: t(eventKindKey(k)) }))}
+            options={(existing?.kind === 'game' ? (['game'] as EventKind[]) : existing ? KINDS.filter((k) => k !== 'game') : KINDS).map((k) => ({ key: k, label: t(eventKindKey(k)) }))}
             value={kind}
             onChange={(k) => {
               setKind(k);
@@ -209,8 +209,9 @@ function EventForm({ existing, initialKind }: { existing?: ClubEvent; initialKin
                 ...(eg && !(guests.data ?? []).some((g) => g.id === opp) ? [{ key: opp, label: (ourSide === 'home' ? eg.awayName : eg.homeName) ?? t2('games.opponent') }] : []),
                 ...(locked ? [] : [{ key: NEW_OPPONENT, label: t2('games.newOpponent') }]),
               ]}
-              value={opp}
+              value={opp || null}
               onChange={(k) => !locked && setOpp(k)}
+              hint={show(opp ? null : errors.opponent) ?? undefined}
             />
             {opp === NEW_OPPONENT ? (
               <TextField label={t2('games.opponentName')} value={oppName} onChangeText={setOppName} maxLength={60} error={show(errors.opponent)} />

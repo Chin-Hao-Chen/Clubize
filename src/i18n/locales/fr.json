@@ -103,17 +103,17 @@
     "attendanceNone": "Pas encore d’appel cette année"
   },
   "positions": {
-    "P": "Lanceur",
-    "C": "Receveur",
-    "1B": "Première base",
-    "2B": "Deuxième base",
-    "3B": "Troisième base",
-    "SS": "Arrêt-court",
-    "LF": "Champ gauche",
-    "CF": "Champ centre",
-    "RF": "Champ droit",
+    "P": "P",
+    "C": "C",
+    "1B": "1B",
+    "2B": "2B",
+    "3B": "3B",
+    "SS": "SS",
+    "LF": "LF",
+    "CF": "CF",
+    "RF": "RF",
     "UT": "Polyvalent",
-    "DH": "Frappeur désigné"
+    "DH": "DH"
   },
   "hand": {
     "R": "D",

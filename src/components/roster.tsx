@@ -99,7 +99,7 @@ export function AddPlayerForm({ teamId, onDone }: { teamId: string; onDone: () =
         <View style={{ flex: 1 }}><TextField label={t('roster.lastName')} value={last} onChangeText={setLast} maxLength={40} /></View>
       </View>
       <TextField label={t('roster.jersey')} value={jersey} onChangeText={setJersey} keyboardType="number-pad" maxLength={2} error={parsed.ok ? null : t('roster.badJersey')} />
-      <ChoiceChips label={t('roster.position')} options={positions} value={position} onChange={setPosition} />
+      <ChoiceChips equal label={t('roster.position')} options={positions} value={position} onChange={setPosition} />
       <ChoiceChips<Bats | 'none'>
         label={t('roster.bats')}
         options={[{ key: 'R', label: t('roster.right') }, { key: 'L', label: t('roster.left') }, { key: 'S', label: t('roster.switch') }, { key: 'none', label: t('roster.unset') }]}
@@ -139,7 +139,7 @@ export function RosterEntryEditor({ teamId, player, onDone }: { teamId: string; 
   return (
     <View style={{ gap: 8, paddingBottom: 8 }}>
       <TextField label={t('roster.jersey')} value={jersey} onChangeText={setJersey} keyboardType="number-pad" maxLength={2} error={parsed.ok ? null : t('roster.badJersey')} />
-      <ChoiceChips label={t('roster.position')} options={positions} value={position} onChange={setPosition} />
+      <ChoiceChips equal label={t('roster.position')} options={positions} value={position} onChange={setPosition} />
       <View style={{ flexDirection: 'row', gap: 8 }}>
         <View style={{ flex: 1 }}><Button label={t('roster.remove')} variant="danger" onPress={remove} disabled={end.isPending} /></View>
         <View style={{ flex: 1 }}><Button label={t('roster.save')} onPress={save} disabled={!parsed.ok || update.isPending} /></View>

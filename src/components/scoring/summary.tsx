@@ -2,14 +2,20 @@ import { View } from 'react-native';
 
 import { SBText } from '@/components/scoring/board';
 import { useI18n } from '@/i18n/v2';
-import { playerLabel, type GameContext } from '@/lib/scoring/data';
+import { isSlot, playerLabel, type GameContext } from '@/lib/scoring/data';
 import type { GameState } from '@/lib/scoring/engine';
 import { decisions, reliefs } from '@/lib/scoring/stats';
 
 // 比賽總結：勝敗投、救援／中繼、全壘打（雙方成績看攻守紀錄表）
 export function GameSummary({ ctx, state }: { ctx: GameContext; state: GameState }) {
   const { t } = useI18n();
-  const label = (id: string | null | undefined) => playerLabel(ctx.players, id);
+  // 對手沒有名單時是「第 N 棒」，前面加隊名才看得懂
+  const label = (id: string | null | undefined) => {
+    const name = playerLabel(ctx.players, id);
+    if (!id || !isSlot(id)) return name;
+    const side = Number(id.split(':')[1]);
+    return `${(side === 0 ? ctx.game.away?.name : ctx.game.home?.name) ?? ''} ${name}`.trim();
+  };
   const d = decisions(state);
   const rel = reliefs(state);
   const hrs = state.plays.filter((p) => p.k === 'hr' && p.batter).map((p) => label(p.batter));

@@ -60,7 +60,7 @@ export function BaseballPlayerStats({ playerId }: { playerId: string }) {
         <Card><Empty text={t('player.noStats')} /></Card>
       )}
 
-      <T variant="caption">{t('player.statsNote')}</T>
+      {seasons.length ? null : <T variant="caption">{t('player.statsNote')}</T>}
     </>
   );
 }
@@ -184,7 +184,7 @@ const styles = StyleSheet.create({
   tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   tile: { width: '23%', flexGrow: 1, borderRadius: radius.md, padding: space.sm, alignItems: 'center', gap: 2 },
   tr: { flexDirection: 'row', borderBottomWidth: StyleSheet.hairlineWidth },
-  cell: { width: 44, paddingVertical: 8, textAlign: 'right', fontSize: 14, fontVariant: ['tabular-nums'] },
-  firstCell: { width: 58, textAlign: 'left' },
+  cell: { width: 56, paddingVertical: 8, paddingLeft: 8, textAlign: 'right', fontSize: 14, fontVariant: ['tabular-nums'] },
+  firstCell: { width: 64, paddingLeft: 0, textAlign: 'left' },
 });
 

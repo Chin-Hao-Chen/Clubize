@@ -17,14 +17,14 @@ export function BoxScore({ ctx, state }: { ctx: GameContext; state: GameState })
       <SBText dim style={[styles.name, styles.h]}>
         {title}
       </SBText>
-      {cols.map((c) => (
-        <SBText key={c} dim style={[styles.cell, styles.h]} numberOfLines={1}>
+      {cols.map((c, i) => (
+        <SBText key={c} dim style={[styles.cell, styles.h, i === 0 && cols.length === 6 && styles.pos]} numberOfLines={1}>
           {c}
         </SBText>
       ))}
     </View>
   );
-  const cells = (vals: (string | number)[]) => vals.map((v, i) => <SBText key={i} style={styles.cell}>{v}</SBText>);
+  const cells = (vals: (string | number)[]) => vals.map((v, i) => <SBText key={i} numberOfLines={1} style={[styles.cell, i === 0 && vals.length === 6 && styles.pos]}>{v}</SBText>);
 
   return (
     <View style={{ gap: 18 }}>
@@ -34,13 +34,13 @@ export function BoxScore({ ctx, state }: { ctx: GameContext; state: GameState })
           <View key={side} style={{ gap: 2 }}>
             <SBText style={{ fontSize: 16, fontWeight: '800', color: SB.lamp, marginBottom: 4 }}>{names[side]}</SBText>
             {head(t('score.box.batters'), ['pos', 'ab', 'h', 'rbi', 'hr', 'e'].map((k) => t(`score.box.${k}`)))}
-            {batters.map((b) => (
-              <View key={`${b.slot}-${b.pid}`} style={styles.row}>
-                <SBText numberOfLines={1} style={[styles.name, b.sub && { paddingLeft: 14, color: SB.dim }]}>
+            {batters.map((b, i) => (
+              <View key={`${b.slot}-${i}`} style={styles.row}>
+                <SBText numberOfLines={2} style={[styles.name, b.sub && { paddingLeft: 14, color: SB.dim }]}>
                   {b.sub ? '' : `${b.slot + 1}. `}
                   {label(b.pid)}
                 </SBText>
-                {cells([b.pos ? t(`score.pos.${b.pos}`) : '–', b.ab, b.h, b.rbi, b.hr, b.e])}
+                {cells([[b.entry?.toUpperCase(), ...b.pos].filter(Boolean).join('-') || '–', b.ab, b.h, b.rbi, b.hr, b.e])}
               </View>
             ))}
             <View style={{ height: 8 }} />
@@ -65,5 +65,6 @@ const styles = StyleSheet.create({
   head: { borderBottomWidth: 1, borderBottomColor: SB.line },
   h: { fontSize: 12 },
   name: { flex: 1, paddingRight: 4 },
-  cell: { width: 40, textAlign: 'center', fontVariant: ['tabular-nums'] },
+  cell: { width: 34, textAlign: 'center', fontVariant: ['tabular-nums'] },
+  pos: { width: 58 },
 });

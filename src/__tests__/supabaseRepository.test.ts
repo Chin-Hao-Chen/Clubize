@@ -223,4 +223,23 @@ describe('SupabaseRepository games (batch 3)', () => {
     expect(rpcArgs.update_event).toBeUndefined();
     expect(rpcArgs.save_game_event[0]).toMatchObject({ p_event_id: 'e1' });
   });
+
+  it('puts the old meet time back when saving the game fails', async () => {
+    rpcErrors.save_game_event = new Error('game started');
+    await expect(repo().updateEvent('e1', game)).rejects.toThrow('game started');
+    expect(calls.filter((c) => c.startsWith('set_event_meet'))).toEqual(['set_event_meet:null', 'set_event_meet:"2026-12-23T09:30:00Z"']);
+  });
+
+  it('reports a failed meet time when editing a game', async () => {
+    rpcResults.save_game_event = 'e1';
+    let n = 0;
+    const r = repo();
+    const orig = (r as unknown as { saveMeet: (...a: unknown[]) => Promise<void> }).saveMeet.bind(r);
+    (r as unknown as { saveMeet: (...a: unknown[]) => Promise<void> }).saveMeet = async (...a: unknown[]) => {
+      n++;
+      if (n === 1) throw new Error('meet failed');
+      return orig(...a);
+    };
+    await expect(r.updateEvent('e1', { ...game, meetAt: '2026-12-23T08:30:00Z' })).rejects.toThrow('meet failed');
+  });
 });

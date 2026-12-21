@@ -87,8 +87,8 @@ function GameScreen() {
       {/* 還沒開始記分 */}
       {!rec ? (
         <>
-          <Scoreboard names={names} score={[0, 0]} snap={snapshot(emptySnapState)} status={t(`gameStatus.${status}`)} />
-          {ctx.ourTeamId && coach ? (
+          <Scoreboard names={names} score={[ctx.game.away_score ?? 0, ctx.game.home_score ?? 0]} snap={snapshot(emptySnapState)} status={t(`gameStatus.${status}`)} />
+          {ctx.game.status !== 'scheduled' ? null : ctx.ourTeamId && coach ? (
             <View style={styles.row}>
               <SBButton variant="primary" height={56} label={t('games.startScoring')} busy={busy} onPress={() => call(() => supabase.rpc('start_record', { p_game_id: id, p_team_id: ctx.ourTeamId }))} />
             </View>
@@ -114,6 +114,9 @@ function GameScreen() {
           <LineupSetup ctx={ctx} onStarted={feed.reload} />
         </>
       ) : null}
+
+      {/* 記分員還在排先發名單 */}
+      {rec && rec.status === 'live' && !ctx.lineups && !isScorer ? notice(t('games.lineupsBeingSet')) : null}
 
       {/* 記分 */}
       {scoring ? <Scorer key={rec!.id} ctx={ctx} onDone={feed.reload} /> : null}

@@ -27,7 +27,7 @@ export function Scoreboard({ names, score, snap, status }: { names: [string, str
   const live = !snap.over && status === null;
   const team = (side: 0 | 1) => (
     <View style={styles.team}>
-      <SBText dim numberOfLines={1}>
+      <SBText dim numberOfLines={2} style={{ textAlign: 'center' }}>
         {t(side === 0 ? 'score.away' : 'score.home')} {names[side]}
       </SBText>
       <Text style={styles.big}>{score[side]}</Text>
@@ -80,7 +80,7 @@ export function LineScore({ names, snap, score, innings, final }: { names: [stri
           </SBText>
         ))}
       </View>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flex: 1 }}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flex: 1, overflow: 'hidden' }}>
         <View>
           <View style={styles.row}>
             {cols.map((i) => (
@@ -169,17 +169,17 @@ export function Diamond({ bases, labels, size = 96 }: { bases: boolean[]; labels
 const styles = StyleSheet.create({
   board: { borderWidth: 2, borderColor: SB.line, borderRadius: 14, padding: 16, gap: 14, backgroundColor: SB.panel },
   boardRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  team: { width: 120, alignItems: 'center', gap: 4 },
+  team: { flex: 1, alignItems: 'center', gap: 4 },
   big: { fontSize: 60, lineHeight: 64, fontWeight: '900', color: SB.lamp, fontVariant: ['tabular-nums'] },
-  inning: { alignItems: 'center', gap: 2 },
+  inning: { alignItems: 'center', gap: 2, width: 72 },
   box: { flexDirection: 'row', borderTopWidth: 1, borderColor: SB.line, paddingTop: 6 },
-  names: { width: 96 },
-  totals: {},
+  names: { width: 84 },
+  totals: { backgroundColor: SB.bg },
   row: { flexDirection: 'row' },
   th: { fontSize: 12, lineHeight: 16, fontWeight: '800', paddingVertical: 6, textAlign: 'center' },
   name: { fontSize: 14, lineHeight: 18, fontWeight: '800', paddingVertical: 7, paddingHorizontal: 4 },
   td: { fontSize: 16, lineHeight: 18, fontWeight: '700', paddingVertical: 7, fontVariant: ['tabular-nums'] },
-  c: { width: 30, textAlign: 'center' },
+  c: { width: 26, textAlign: 'center' },
   dot: { width: 16, height: 16, borderRadius: 8 },
   base: { position: 'absolute', borderWidth: 2, transform: [{ rotate: '45deg' }], alignItems: 'center', justifyContent: 'center' },
 });

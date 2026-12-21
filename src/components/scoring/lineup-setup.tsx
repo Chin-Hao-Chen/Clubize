@@ -189,7 +189,7 @@ export function LineupSetup({ ctx, onStarted }: { ctx: GameContext; onStarted: (
                 </Pressable>
               </View>
               {editing === id ? (
-                <Segmented wrap options={POSITIONS.map((p) => ({ value: p, label: t(`score.posLong.${p}`) }))} value={d.def[id] ?? null} onChange={(p) => setPos(id, p)} />
+                <Segmented wrap equal options={POSITIONS.map((p) => ({ value: p, label: t(`score.posLong.${p}`) }))} value={d.def[id] ?? null} onChange={(p) => setPos(id, p)} />
               ) : null}
             </View>
           ))}
