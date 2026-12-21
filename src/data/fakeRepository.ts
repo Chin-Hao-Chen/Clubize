@@ -1,8 +1,9 @@
 import type { AppNotification } from '@/lib/notification-text';
+import type { Role } from '@/lib/roles';
 
 import { summarize } from './mappers';
 import type { ClubRepository, EventScope, PostFilter } from './repository';
-import { myPlayers, type Attendance, type Club, type ClubEvent, type EventInput, type MyContext, type Player, type Post, type PostInput, type RsvpStatus, type Team, type Venue } from './types';
+import { myPlayers, type Attendance, type ChildPick, type ChildRequest, type Member, type NewPlayerInput, type Club, type ClubEvent, type EventInput, type MyContext, type Player, type Post, type PostInput, type RsvpStatus, type Team, type Venue } from './types';
 
 export type FakeData = {
   club: Club;
@@ -14,6 +15,9 @@ export type FakeData = {
   posts: Post[];
   venues: Venue[];
   notifications: AppNotification[];
+  members?: Member[];
+  teamStaff?: { teamId: string; userId: string }[];
+  childRequests?: ChildRequest[];
 };
 
 const notFound = (what: string) => new Error(`${what} not found`);
@@ -45,7 +49,7 @@ export class FakeRepository implements ClubRepository {
     return t;
   }
   async listPlayers(teamId: string) {
-    return this.data.players.filter((p) => p.teamId === teamId);
+    return this.data.players.filter((p) => p.teamIds.includes(teamId)).map((p) => ({ ...p, teamId }));
   }
   async getPlayer(id: string) {
     const p = this.data.players.find((x) => x.id === id);
@@ -54,7 +58,7 @@ export class FakeRepository implements ClubRepository {
   }
 
   async listEvents(scope: EventScope, opts: { from: string; to: string }) {
-    const mine = new Set(myPlayers(this.data.me).map((p) => p.teamId));
+    const mine = new Set(myPlayers(this.data.me).flatMap((p) => p.teamIds));
     return this.data.events
       .filter((e) => e.startsAt >= opts.from && e.startsAt < opts.to)
       .filter((e) => {
@@ -74,7 +78,7 @@ export class FakeRepository implements ClubRepository {
   }
   async getAttendanceSummary(eventId: string) {
     const e = await this.getEvent(eventId);
-    const roster = this.data.players.filter((p) => e.teamIds.includes(p.teamId)).map((p) => p.id);
+    const roster = this.data.players.filter((p) => p.teamIds.some((t) => e.teamIds.includes(t))).map((p) => p.id);
     return summarize(await this.listAttendance(eventId), roster);
   }
   private upsertAttendance(eventId: string, playerId: string, change: Partial<Attendance>) {
@@ -115,7 +119,7 @@ export class FakeRepository implements ClubRepository {
   }
 
   async listPosts(filter: PostFilter, opts?: { limit?: number }) {
-    const mine = new Set(myPlayers(this.data.me).map((p) => p.teamId));
+    const mine = new Set(myPlayers(this.data.me).flatMap((p) => p.teamIds));
     const list = this.data.posts.filter((p) => {
       if (filter === 'club') return p.teamIds.length === 0;
       if (filter === 'mine') return p.teamIds.length === 0 || p.teamIds.some((t) => mine.has(t));
@@ -150,5 +154,110 @@ export class FakeRepository implements ClubRepository {
   }
   async markAllNotificationsRead() {
     for (const n of this.data.notifications) n.read_at ??= new Date().toISOString();
+  }
+
+  // ---------- 成員與角色 ----------
+  private get members() {
+    return (this.data.members ??= []);
+  }
+  private get requests() {
+    return (this.data.childRequests ??= []);
+  }
+  async listMembers() {
+    return this.members;
+  }
+  async setMemberRole(userId: string, role: Role) {
+    const m = this.members.find((x) => x.userId === userId);
+    if (!m) throw notFound('member');
+    if (m.role === 'admin' && role !== 'admin' && this.members.filter((x) => x.role === 'admin').length === 1) throw new Error('last admin');
+    m.role = role;
+  }
+  async setMemberTitle(userId: string, title: string | null) {
+    const m = this.members.find((x) => x.userId === userId);
+    if (m) m.title = title;
+  }
+  async removeMember(userId: string) {
+    const m = this.members.find((x) => x.userId === userId);
+    if (m?.role === 'admin' && this.members.filter((x) => x.role === 'admin').length === 1) throw new Error('last admin');
+    this.data.members = this.members.filter((x) => x.userId !== userId);
+  }
+  async linkPlayerUser(playerId: string, userId: string | null) {
+    const p = await this.getPlayer(playerId);
+    p.userId = userId;
+  }
+  async addGuardian(playerId: string, userId: string) {
+    const m = this.members.find((x) => x.userId === userId);
+    if (m && !m.childIds.includes(playerId)) m.childIds.push(playerId);
+    if (userId === this.data.me.userId && !this.data.me.children.some((c) => c.id === playerId)) this.data.me.children.push(await this.getPlayer(playerId));
+  }
+  async removeGuardian(playerId: string, userId: string) {
+    const m = this.members.find((x) => x.userId === userId);
+    if (m) m.childIds = m.childIds.filter((id) => id !== playerId);
+    if (userId === this.data.me.userId) this.data.me.children = this.data.me.children.filter((c) => c.id !== playerId);
+  }
+  async unlinkMe(playerId: string) {
+    await this.removeGuardian(playerId, this.data.me.userId);
+    this.data.me.ownPlayers = this.data.me.ownPlayers.filter((p) => p.id !== playerId);
+  }
+  async listTeamStaff(teamId: string) {
+    return (this.data.teamStaff ?? [])
+      .filter((x) => x.teamId === teamId)
+      .map((x) => ({ userId: x.userId, name: this.data.members?.find((m) => m.userId === x.userId)?.name ?? '' }));
+  }
+  async setTeamStaff(teamId: string, userId: string, on: boolean) {
+    const list = (this.data.teamStaff ?? []).filter((x) => !(x.teamId === teamId && x.userId === userId));
+    this.data.teamStaff = on ? [...list, { teamId, userId }] : list;
+  }
+  async addPlayer(teamId: string, input: NewPlayerInput) {
+    const id = `new-player-${++this.seq}`;
+    this.data.players.push({
+      id, teamId, teamIds: [teamId], firstName: input.firstName, lastName: input.lastName,
+      jerseyNumber: input.jersey === null ? null : String(input.jersey), position: input.position, bats: null, throws: null, userId: null,
+    });
+    return id;
+  }
+  async updateRosterEntry(_teamId: string, playerId: string, jersey: number | null, position: string | null) {
+    const p = await this.getPlayer(playerId);
+    p.jerseyNumber = jersey === null ? null : String(jersey);
+    p.position = position;
+  }
+  async endRosterEntry(teamId: string, playerId: string) {
+    const p = await this.getPlayer(playerId);
+    p.teamIds = p.teamIds.filter((t) => t !== teamId);
+  }
+  async listChildRequests() {
+    return this.requests;
+  }
+  async requestChildLink(teamId: string, pick: ChildPick) {
+    const playerId = 'playerId' in pick ? pick.playerId : null;
+    const same = playerId && this.requests.find((r) => r.status === 'pending' && r.playerId === playerId && r.requestedBy === this.data.me.userId);
+    if (same) return same.id;
+    const id = `r${++this.seq}`;
+    this.requests.push({
+      id, teamId, playerId,
+      firstName: 'firstName' in pick ? pick.firstName : null,
+      lastName: 'lastName' in pick ? pick.lastName : null,
+      status: 'pending', requestedBy: this.data.me.userId, requesterName: this.data.me.displayName, createdAt: new Date().toISOString(),
+    });
+    return id;
+  }
+  async cancelChildLink(id: string) {
+    const r = this.requests.find((x) => x.id === id && x.status === 'pending');
+    if (!r) throw notFound('request');
+    r.status = 'cancelled';
+  }
+  async decideChildLink(id: string, approve: boolean, jersey: number | null) {
+    const r = this.requests.find((x) => x.id === id && x.status === 'pending');
+    if (!r) throw notFound('request');
+    r.status = approve ? 'approved' : 'declined';
+    if (!approve) return null;
+    const playerId = r.playerId ?? (await this.addPlayer(r.teamId, { firstName: r.firstName ?? '', lastName: r.lastName ?? '', jersey, position: null }));
+    await this.addGuardian(playerId, r.requestedBy);
+    return playerId;
+  }
+  async deleteMyAccount() {
+    if (this.members.find((x) => x.userId === this.data.me.userId)?.role === 'admin' && this.members.filter((x) => x.role === 'admin').length === 1) {
+      throw new Error('last admin');
+    }
   }
 }

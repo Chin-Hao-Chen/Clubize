@@ -3,7 +3,7 @@ import { View } from 'react-native';
 
 import { Avatar, Card, Empty, ErrorView, Loading, Screen, T } from '@/components/ui';
 import { RequireRepo } from '@/data/DataProvider';
-import { usePlayer, useTeam } from '@/data/queries';
+import { usePlayer, useTeams } from '@/data/queries';
 import { useLang } from '@/i18n/useLang';
 import { logoInitial } from '@/lib/club-logo-initial';
 
@@ -12,7 +12,7 @@ function PlayerScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { t } = useLang();
   const player = usePlayer(id);
-  const team = useTeam(player.data?.teamId ?? '');
+  const teams = useTeams();
 
   if (player.isLoading) return <Loading />;
   if (player.error) return <ErrorView error={player.error} onRetry={player.refetch} />;
@@ -28,7 +28,7 @@ function PlayerScreen() {
           <View style={{ flex: 1, gap: 2 }}>
             <T variant="title">{name}</T>
             <T variant="small">
-              {[team.data?.name ?? null, p.position ? t(`positions.${p.position}`, { defaultValue: p.position }) : null].filter(Boolean).join(' · ')}
+              {[(teams.data ?? []).filter((x) => p.teamIds.includes(x.id)).map((x) => x.name).join('、') || null, p.position ? t(`positions.${p.position}`, { defaultValue: p.position }) : null].filter(Boolean).join(' · ')}
             </T>
             {p.bats && p.throws ? (
               <T variant="small">{t('player.batsThrows', { bats: t(`hand.${p.bats}`), throws: t(`hand.${p.throws}`) })}</T>

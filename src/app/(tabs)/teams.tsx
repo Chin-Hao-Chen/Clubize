@@ -17,7 +17,7 @@ export default function TeamsScreen() {
   if (club.isLoading || teams.isLoading) return <Loading />;
   if (club.error || teams.error) return <ErrorView error={club.error ?? teams.error} onRetry={() => { club.refetch(); teams.refetch(); }} />;
 
-  const mine = new Set(me.data ? myPlayers(me.data).map((p) => p.teamId) : []);
+  const mine = new Set(me.data ? myPlayers(me.data).flatMap((p) => p.teamIds) : []);
   const c = club.data!;
   const list = (teams.data ?? []).filter((x) => !x.archived);
 

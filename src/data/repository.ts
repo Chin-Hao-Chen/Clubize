@@ -1,12 +1,17 @@
 import type { AppNotification } from '@/lib/notification-text';
+import type { Role } from '@/lib/roles';
 
 import type {
   Attendance,
   AttendanceSummary,
+  ChildPick,
+  ChildRequest,
   Club,
   ClubEvent,
   EventInput,
+  Member,
   MyContext,
+  NewPlayerInput,
   Player,
   Post,
   PostInput,
@@ -49,6 +54,28 @@ export interface ClubRepository {
   savePost(postId: string | null, input: PostInput): Promise<string>;
   deletePost(postId: string): Promise<void>;
   uploadPostImage(localUri: string): Promise<{ path: string; url: string }>;
+
+  // 成員與角色（第 2 批）
+  listMembers(): Promise<Member[]>;
+  setMemberRole(userId: string, role: Role): Promise<void>;
+  setMemberTitle(userId: string, title: string | null): Promise<void>;
+  removeMember(userId: string): Promise<void>;
+  linkPlayerUser(playerId: string, userId: string | null): Promise<void>;
+  addGuardian(playerId: string, userId: string): Promise<void>;
+  removeGuardian(playerId: string, userId: string): Promise<void>;
+  unlinkMe(playerId: string): Promise<void>;
+  /** 每隊負責教練的名字（俱樂部成員都看得到）。 */
+  listTeamStaff(teamId: string): Promise<{ userId: string; name: string }[]>;
+  setTeamStaff(teamId: string, userId: string, on: boolean): Promise<void>;
+  addPlayer(teamId: string, input: NewPlayerInput): Promise<string>;
+  updateRosterEntry(teamId: string, playerId: string, jersey: number | null, position: string | null): Promise<void>;
+  endRosterEntry(teamId: string, playerId: string): Promise<void>;
+  listChildRequests(): Promise<ChildRequest[]>;
+  requestChildLink(teamId: string, pick: ChildPick): Promise<string>;
+  cancelChildLink(id: string): Promise<void>;
+  /** 核准回傳球員 id；拒絕回傳 null。 */
+  decideChildLink(id: string, approve: boolean, jersey: number | null): Promise<string | null>;
+  deleteMyAccount(): Promise<void>;
 
   listNotifications(): Promise<AppNotification[]>;
   markNotificationRead(id: string): Promise<void>;

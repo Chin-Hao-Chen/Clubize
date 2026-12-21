@@ -1,21 +1,28 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
 import { View } from 'react-native';
 
 import { EventRow, openPlayer } from '@/components/domain';
+import { AddPlayerForm, RosterEntryEditor, TeamCoaches } from '@/components/roster';
 import { Avatar, Badge, Card, Divider, Empty, ErrorView, Loading, Row, Screen, SectionHeader, T } from '@/components/ui';
 import { RequireRepo } from '@/data/DataProvider';
-import { useEvents, usePlayers, useTeam } from '@/data/queries';
+import { useEvents, useMe, usePlayers, useTeam } from '@/data/queries';
 import { useLang } from '@/i18n/useLang';
 import { logoInitial } from '@/lib/club-logo-initial';
 import { upcomingRange } from '@/lib/dates';
+import { canCoach, canManage } from '@/lib/roles';
 
-/** 球隊頁：接下來 3 個活動與球員名單。 */
+/** 球隊頁：負責教練、接下來 3 個活動與球員名單；教練職員可以編輯名單。 */
 function TeamScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { t } = useLang();
   const team = useTeam(id);
   const players = usePlayers(id);
   const events = useEvents({ kind: 'team', teamId: id }, upcomingRange(new Date(), 60));
+  const me = useMe();
+  const coach = canCoach(me.data?.role);
+  const [editing, setEditing] = useState(false);
+  const [selected, setSelected] = useState<string | null>(null);
 
   if (team.isLoading) return <Loading />;
   if (team.error) return <ErrorView error={team.error} onRetry={team.refetch} />;
@@ -35,13 +42,21 @@ function TeamScreen() {
         </View>
       </Card>
 
+      <TeamCoaches teamId={tm.id} isAdmin={canManage(me.data?.role)} isCoach={coach} />
+
       <Card>
         <SectionHeader title={t('team.schedule')} />
         {upcoming.length ? upcoming.map((e) => <EventRow key={e.id} event={e} />) : <Empty text={t('schedule.empty')} />}
       </Card>
 
       <Card>
-        <SectionHeader title={t('team.roster')} />
+        <SectionHeader
+          title={t('team.roster')}
+          actionLabel={coach ? (editing ? t('common.done') : t('roster.edit')) : undefined}
+          onAction={coach ? () => { setEditing((x) => !x); setSelected(null); } : undefined}
+        />
+        {editing ? <AddPlayerForm teamId={tm.id} onDone={() => undefined} /> : null}
+        {editing ? <Divider /> : null}
         {players.isLoading ? (
           <Loading />
         ) : players.data?.length ? (
@@ -52,8 +67,9 @@ function TeamScreen() {
                 left={<Avatar url={null} text={p.jerseyNumber ?? logoInitial(p.firstName)} />}
                 title={`${p.firstName} ${p.lastName}`.trim()}
                 subtitle={p.position ? t(`positions.${p.position}`, { defaultValue: p.position }) : undefined}
-                onPress={() => openPlayer(p.id)}
+                onPress={() => (editing ? setSelected(selected === p.id ? null : p.id) : openPlayer(p.id))}
               />
+              {editing && selected === p.id ? <RosterEntryEditor teamId={tm.id} player={p} onDone={() => setSelected(null)} /> : null}
             </View>
           ))
         ) : (

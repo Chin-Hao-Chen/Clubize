@@ -1,7 +1,7 @@
 import { FakeRepository, type FakeData } from '@/data/fakeRepository';
 import type { ClubEvent, Player } from '@/data/types';
 
-const player = (id: string, teamId: string): Player => ({ id, teamId, firstName: id, lastName: '', jerseyNumber: null, position: null, bats: null, throws: null, userId: null });
+const player = (id: string, teamId: string): Player => ({ id, teamId, teamIds: [teamId], firstName: id, lastName: '', jerseyNumber: null, position: null, bats: null, throws: null, userId: null });
 const event = (id: string, teamIds: string[], startsAt: string): ClubEvent => ({
   id,
   clubId: 'c1',
@@ -67,5 +67,38 @@ describe('repository contract (FakeRepository)', () => {
     await repo.setRsvp('e12', 'kid', 'absent', 'sick');
     await repo.setRsvp('e12', 'kid', 'going', 'sick');
     expect((await repo.listAttendance('e12'))[0].reason).toBeNull();
+  });
+
+  it('returns the same pending request when a parent asks twice for the same child', async () => {
+    const repo = new FakeRepository(data());
+    const a = await repo.requestChildLink('t12', { playerId: 'p2' });
+    expect(await repo.requestChildLink('t12', { playerId: 'p2' })).toBe(a);
+    expect((await repo.listChildRequests()).filter((r) => r.status === 'pending')).toHaveLength(1);
+  });
+
+  it('adds a new child to my children once a coach approves it', async () => {
+    const repo = new FakeRepository(data());
+    const id = await repo.requestChildLink('t15', { firstName: '小明', lastName: '王' });
+    const playerId = await repo.decideChildLink(id, true, 12);
+    const me = await repo.getMe();
+    expect(me.children.map((c) => c.firstName)).toContain('小明');
+    expect((await repo.listPlayers('t15')).find((p) => p.id === playerId)?.jerseyNumber).toBe('12');
+  });
+
+  it('removes a child from my list when I unlink myself', async () => {
+    const repo = new FakeRepository(data());
+    await repo.unlinkMe('kid');
+    expect((await repo.getMe()).children).toEqual([]);
+  });
+
+  it('refuses to make the last admin a member', async () => {
+    const repo = new FakeRepository({ ...data(), members: [{ userId: 'u1', name: 'A', role: 'admin', title: null, playerIds: [], childIds: [] }] });
+    await expect(repo.setMemberRole('u1', 'member')).rejects.toThrow('last admin');
+  });
+
+  it('lists team coaches with their names so plain members can see who coaches', async () => {
+    const repo = new FakeRepository({ ...data(), members: [{ userId: 'u9', name: 'Coach Kim', role: 'staff', title: null, playerIds: [], childIds: [] }] });
+    await repo.setTeamStaff('t15', 'u9', true);
+    expect(await repo.listTeamStaff('t15')).toEqual([{ userId: 'u9', name: 'Coach Kim' }]);
   });
 });

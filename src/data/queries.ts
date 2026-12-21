@@ -160,3 +160,30 @@ export function useMarkNotificationsRead() {
     onSuccess: () => qc.invalidateQueries({ queryKey: [key, 'notifications'] }),
   });
 }
+
+// ---------- 成員與角色（第 2 批） ----------
+export function useMembers(enabled = true) {
+  const repo = useRepo();
+  return useQuery({ queryKey: [useKey(), 'members'], queryFn: () => repo.listMembers(), enabled });
+}
+
+export function useTeamStaff(teamId: string) {
+  const repo = useRepo();
+  return useQuery({ queryKey: [useKey(), 'teamStaff', teamId], queryFn: () => repo.listTeamStaff(teamId), enabled: !!teamId });
+}
+
+export function useChildRequests(enabled = true) {
+  const repo = useRepo();
+  return useQuery({ queryKey: [useKey(), 'childRequests'], queryFn: () => repo.listChildRequests(), enabled });
+}
+
+/**
+ * 成員、名單、綁定這類改動會影響很多畫面（我的小孩、名單、首頁、成員清單），
+ * 成功後把這個俱樂部的快取全部標為過期。
+ */
+export function useClubAction<V, R = unknown>(fn: (repo: ReturnType<typeof useRepo>, v: V) => Promise<R>) {
+  const repo = useRepo();
+  const qc = useQueryClient();
+  const key = useKey();
+  return useMutation({ mutationFn: (v: V) => fn(repo, v), onSuccess: () => qc.invalidateQueries({ queryKey: [key] }) });
+}

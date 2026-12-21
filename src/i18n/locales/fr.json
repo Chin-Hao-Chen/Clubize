@@ -9,7 +9,8 @@
     "comingSoon": "Bientôt disponible",
     "saving": "Enregistrement…",
     "selected": "Sélectionné",
-    "notSaved": "Rien n'a été enregistré. Vous n'avez peut-être plus les droits nécessaires, ou l'élément a été supprimé. Revenez en arrière, rechargez et réessayez."
+    "notSaved": "Rien n'a été enregistré. Vous n'avez peut-être plus les droits nécessaires, ou l'élément a été supprimé. Revenez en arrière, rechargez et réessayez.",
+    "done": "Terminé"
   },
   "tabs": {
     "home": "Accueil",
@@ -203,7 +204,8 @@
     "guestBody": "Vous naviguez sans compte. Vous voyez les actualités, équipes et le calendrier publics.",
     "signInOrCreate": "Se connecter ou créer un compte",
     "clubAdmin": "Admin du club",
-    "parentOf": "Parent de {{names}}"
+    "parentOf": "Parent de {{names}}",
+    "deleteLastAdmin": "Vous êtes le seul administrateur d'un club. Nommez quelqu'un d'autre avant de supprimer votre compte."
   },
   "auth": {
     "title": "Connexion",
@@ -315,5 +317,75 @@
     "venue": "Terrain",
     "noVenue": "Aucun",
     "teamsHint": "Une ou plusieurs équipes ; aucune = tout le club."
+  },
+  "members": {
+    "title": "Membres",
+    "role": "Accès",
+    "jobTitle": "Fonction",
+    "jobTitleHint": "p. ex. entraîneur principal",
+    "saveTitle": "Enregistrer",
+    "isPlayer": "Joueur : {{names}}",
+    "isParent": "Parent de {{names}}",
+    "links": "Liens joueur et parents",
+    "linkHint": "Choisissez une équipe puis un joueur, et indiquez si ce membre est le joueur ou un parent.",
+    "asPlayer": "Est ce joueur",
+    "asParent": "Est un parent",
+    "unlink": "Retirer",
+    "remove": "Retirer du club",
+    "removeTitle": "Retirer {{name}} du club ?",
+    "removeBody": "Cette personne ne verra plus le club. Elle peut revenir avec un code d'invitation.",
+    "lastAdmin": "Un club doit avoir au moins un administrateur. Nommez d'abord quelqu'un d'autre.",
+    "headCoaches": "Entraîneurs",
+    "noHeadCoach": "Aucun entraîneur désigné.",
+    "pickCoaches": "Désigner les entraîneurs",
+    "noAccess": "Seuls les administrateurs et le staff voient cette page.",
+    "notFound": "Membre introuvable.",
+    "manageHint": "Accès, fonctions, liens joueurs et parents",
+    "count_one": "{{count}} membre",
+    "count_other": "{{count}} membres"
+  },
+  "roster": {
+    "edit": "Modifier l'effectif",
+    "add": "Ajouter un joueur",
+    "firstName": "Prénom",
+    "lastName": "Nom",
+    "jersey": "Numéro",
+    "position": "Position",
+    "save": "Enregistrer",
+    "remove": "Retirer de l'équipe",
+    "removeTitle": "Retirer {{name}} de l'équipe ?",
+    "removeBody": "Les statistiques et présences sont conservées.",
+    "badJersey": "Les numéros vont de 0 à 99."
+  },
+  "requests": {
+    "title": "Demandes d'enfants",
+    "pending_other": "{{count}} demandes à traiter",
+    "none": "Aucune demande en attente.",
+    "existing": "{{parent}} dit être parent de {{child}} ({{team}})",
+    "newChild": "{{parent}} veut ajouter {{child}} à {{team}}",
+    "approve": "Approuver",
+    "decline": "Refuser",
+    "jerseyOptional": "Numéro (facultatif)",
+    "pending_one": "{{count}} demande à traiter",
+    "teamArchived": "Cette équipe est archivée, la demande ne peut pas être approuvée.",
+    "requesterLeft": "Le parent qui a envoyé la demande a quitté le club.",
+    "alreadyDecided": "Cette demande a déjà été traitée."
+  },
+  "addChild": {
+    "title": "Ajouter mon enfant",
+    "team": "Quelle équipe ?",
+    "pick": "Choisir dans l'effectif",
+    "notListed": "Pas dans la liste ? Saisir le nom",
+    "send": "Envoyer à l'entraîneur",
+    "sent": "Envoyé. Votre enfant apparaîtra après validation par un entraîneur.",
+    "waiting": "En attente de l'entraîneur",
+    "cancel": "Annuler la demande",
+    "pickOrType": "Choisissez dans l'effectif ou saisissez un nom.",
+    "nameRequired": "Saisissez un prénom.",
+    "unlink": "Retirer le lien",
+    "unlinkTitle": "Retirer le lien avec {{name}} ?",
+    "unlinkBody": "Vous ne recevrez plus ses événements ni notifications.",
+    "alreadyLinked": "Vous êtes déjà lié à ce joueur.",
+    "notOnTeam": "Ce joueur ne fait plus partie de cette équipe."
   }
 }
