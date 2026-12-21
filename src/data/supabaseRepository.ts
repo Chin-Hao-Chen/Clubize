@@ -2,6 +2,8 @@ import { isForMe, loadAnnouncement, loadAnnouncements, type Announcement } from 
 import { signImages, uploadAnnouncementImage } from '@/lib/announcement-image';
 import { loadAttendance, loadEvent, loadEvents, rpc, type EventRow } from '@/lib/events';
 import { GAME_LIST_SELECT, toGameListItem, type GameListRow } from '@/lib/games-list';
+import { toSeasonStats } from '@/lib/player-stats';
+import type { StatRow } from '@/lib/scoring/totals';
 import { loadNotifications, markAllRead, markRead } from '@/lib/notifications';
 import { canCoach, type Role } from '@/lib/roles';
 import { supabase } from '@/lib/supabase';
@@ -10,7 +12,7 @@ import { must } from '@/lib/use-load';
 
 import { rsvpToStatus, statusToRsvp, summarize, toClubEvent, toPost } from './mappers';
 import type { ClubRepository, EventScope, PostFilter } from './repository';
-import { myPlayers, type Bats, type ChildPick, type ChildRequest, type Member, type NewPlayerInput, type Club, type ClubEvent, type EventInput, type GameListItem, type MyContext, type Player, type PostInput, type RsvpStatus, type Team, type Throws, type Venue } from './types';
+import { myPlayers, type Bats, type ChildPick, type ChildRequest, type Member, type NewPlayerInput, type Club, type ClubEvent, type EventInput, type GameListItem, type MyContext, type Player, type PostInput, type RsvpStatus, type SeasonStats, type Team, type Throws, type Venue } from './types';
 
 type RosterRow = {
   team_id: string;
@@ -284,6 +286,10 @@ export class SupabaseRepository implements ClubRepository {
     })) as string;
     if (eventId || i.meetAt || i.meetPoint) await this.saveMeet(id, i).catch(() => undefined);
     return id;
+  }
+
+  async getPlayerStats(playerId: string): Promise<SeasonStats[]> {
+    return toSeasonStats(await must<StatRow[]>(supabase.from('player_season_stats').select('stat, total, year').eq('player_id', playerId)));
   }
 
   async listGuestTeams(): Promise<{ id: string; name: string }[]> {

@@ -21,7 +21,6 @@
     "expo-env.d.ts"
   ],
   "exclude": [
-    "node_modules",
-    "src/legacy-port"
+    "node_modules"
   ]
 }

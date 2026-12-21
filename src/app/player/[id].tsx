@@ -1,8 +1,9 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { View } from 'react-native';
 
-import { Avatar, Card, Empty, ErrorView, Loading, Screen, T } from '@/components/ui';
+import { Avatar, Card, ErrorView, Loading, Screen, T } from '@/components/ui';
 import { RequireRepo } from '@/data/DataProvider';
+import { BaseballPlayerStats } from '@/components/player-stats';
 import { useAttendanceRate, usePlayer, useTeams } from '@/data/queries';
 import { useLang } from '@/i18n/useLang';
 import { attendanceRate } from '@/lib/calendar';
@@ -51,11 +52,7 @@ function PlayerScreen() {
         )}
       </Card>
 
-      <Card>
-        <T variant="smallStrong">{t('player.batting')}</T>
-        <Empty text={t('player.noStats')} />
-        <T variant="caption">{t('player.statsNote')}</T>
-      </Card>
+      <BaseballPlayerStats playerId={id} />
 
       <T variant="caption">{t('player.privacy')}</T>
     </Screen>

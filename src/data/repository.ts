@@ -17,6 +17,7 @@ import type {
   Post,
   PostInput,
   RsvpStatus,
+  SeasonStats,
   Team,
   Venue,
 } from './types';
@@ -90,6 +91,8 @@ export interface ClubRepository {
   listGuestTeams(): Promise<{ id: string; name: string }[]>;
   /** 俱樂部球隊參加的比賽（不含取消），新的在前。 */
   listGames(): Promise<GameListItem[]>;
+  /** 球員每季成績（只算每場的正式記錄）。 */
+  getPlayerStats(playerId: string): Promise<SeasonStats[]>;
 
   listNotifications(): Promise<AppNotification[]>;
   markNotificationRead(id: string): Promise<void>;
