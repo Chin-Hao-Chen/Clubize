@@ -3,15 +3,15 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { openPlayer } from '@/components/domain';
-import { ChoiceChips, TextField } from '@/components/form';
+import { ChoiceChips, MultiChips, TextField } from '@/components/form';
 import { Avatar, Button, Card, Divider, Empty, Loading, Row, Screen, Segmented, SectionHeader, T } from '@/components/ui';
 import { RequireRepo } from '@/data/DataProvider';
-import { useClubAction, useMe, useMembers, usePlayer, usePlayers, useTeams } from '@/data/queries';
+import { useClubAction, useMe, useMembers, usePlayer, usePlayers, useStaffTeams, useTeams } from '@/data/queries';
 import { useLang } from '@/i18n/useLang';
 import { logoInitial } from '@/lib/club-logo-initial';
 import { confirmAction, showError } from '@/lib/confirm';
 import { memberActions } from '@/lib/members';
-import { canCoach, roleKey, ROLES, type Role } from '@/lib/roles';
+import { canCoach, roleKey, type Role } from '@/lib/roles';
 
 /** 綁定的一位球員：顯示名字，可以解除。 */
 function LinkedPlayer({ playerId, label, onUnlink }: { playerId: string; label: string; onUnlink?: () => void }) {
@@ -23,6 +23,39 @@ function LinkedPlayer({ playerId, label, onUnlink }: { playerId: string; label: 
       <Row left={<Avatar url={null} text={p.data?.jerseyNumber ?? logoInitial(name)} size={32} />} title={name} subtitle={label} onPress={() => openPlayer(playerId)} />
       {onUnlink ? <Button label={t('members.unlink')} variant="secondary" icon="unlink-outline" onPress={onUnlink} /> : null}
     </View>
+  );
+}
+
+/** 負責球隊：把這位教練職員（或管理員）指派到一隊或多隊。 */
+function TeamsInCharge({ userId }: { userId: string }) {
+  const { t } = useLang();
+  const teams = useTeams();
+  const mine = useStaffTeams(userId);
+  const set = useClubAction((repo, v: { teamId: string; on: boolean }) => repo.setTeamStaff(v.teamId, userId, v.on));
+  const list = (teams.data ?? []).filter((x) => !x.archived);
+  const value = (mine.data ?? []).filter((id) => list.some((x) => x.id === id));
+
+  // 一次只會點一隊：找出跟目前不同的那一隊
+  const change = async (next: string[]) => {
+    const teamId = [...next, ...value].find((id) => next.includes(id) !== value.includes(id));
+    if (!teamId || set.isPending) return;
+    try {
+      await set.mutateAsync({ teamId, on: next.includes(teamId) });
+    } catch (e) {
+      showError(t('common.error'), e instanceof Error ? e.message : String(e));
+    }
+  };
+
+  return (
+    <Card>
+      <SectionHeader title={t('members.teamsInCharge')} />
+      {teams.isLoading || mine.isLoading ? <Loading /> : list.length ? (
+        <>
+          <T variant="small">{t('members.teamsInChargeHint')}</T>
+          <MultiChips options={list.map((x) => ({ key: x.id, label: x.name }))} value={value} onChange={change} />
+        </>
+      ) : <Empty text="—" />}
+    </Card>
   );
 }
 
@@ -80,7 +113,7 @@ function MemberScreen() {
         <Card>
           <SectionHeader title={t('members.role')} />
           <Segmented<Role>
-            options={ROLES.map((r) => ({ key: r, label: t2(roleKey(r)) }))}
+            options={can.roleOptions.map((r) => ({ key: r, label: t2(roleKey(r)) }))}
             value={target.role}
             onChange={(r) => { if (r !== target.role) act((repo) => repo.setMemberRole(target.userId, r)); }}
           />
@@ -93,6 +126,8 @@ function MemberScreen() {
           <T variant="small">{t('members.lastAdmin')}</T>
         </Card>
       ) : null}
+
+      {can.canAssignTeams ? <TeamsInCharge userId={target.userId} /> : null}
 
       {isAdmin && target.role !== 'member' ? (
         <Card>

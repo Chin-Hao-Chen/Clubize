@@ -26,8 +26,8 @@ async function attempt(f: () => Promise<unknown>, errorTitle: string): Promise<b
   }
 }
 
-/** 負責教練：所有人看得到名字；管理員可以指定。 */
-export function TeamCoaches({ teamId, isAdmin, isCoach }: { teamId: string; isAdmin: boolean; isCoach: boolean }) {
+/** 負責教練：所有人看得到名字；管理員與教練職員可以指定。 */
+export function TeamCoaches({ teamId, isCoach }: { teamId: string; isCoach: boolean }) {
   const { t } = useLang();
   const staff = useTeamStaff(teamId);
   // 成員名單（職稱、可指定的人）只有教練職員讀得到。
@@ -49,11 +49,14 @@ export function TeamCoaches({ teamId, isAdmin, isCoach }: { teamId: string; isAd
     <Card>
       <SectionHeader
         title={t('members.headCoaches')}
-        actionLabel={isAdmin ? (editing ? t('common.done') : t('members.pickCoaches')) : undefined}
-        onAction={isAdmin ? () => setEditing((x) => !x) : undefined}
+        actionLabel={isCoach ? (editing ? t('common.done') : t('members.pickCoaches')) : undefined}
+        onAction={isCoach ? () => setEditing((x) => !x) : undefined}
       />
       {editing ? (
-        <MultiChips options={candidates.map((m) => ({ key: m.userId, label: m.title ? `${m.name}（${m.title}）` : m.name }))} value={ids} onChange={change} />
+        <>
+          <T variant="small">{t('members.pickCoachesHint')}</T>
+          <MultiChips options={candidates.map((m) => ({ key: m.userId, label: m.title ? `${m.name}（${m.title}）` : m.name }))} value={ids} onChange={change} />
+        </>
       ) : ids.length ? (
         <T>{ids.map((id) => {
           const title = members.data?.find((m) => m.userId === id)?.title;

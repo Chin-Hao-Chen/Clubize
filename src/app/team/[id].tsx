@@ -10,7 +10,7 @@ import { useEvents, useMe, usePlayers, useTeam } from '@/data/queries';
 import { useLang } from '@/i18n/useLang';
 import { logoInitial } from '@/lib/club-logo-initial';
 import { upcomingRange } from '@/lib/dates';
-import { canCoach, canManage } from '@/lib/roles';
+import { canCoach } from '@/lib/roles';
 
 /** 球隊頁：負責教練、接下來 3 個活動與球員名單；教練職員可以編輯名單。 */
 function TeamScreen() {
@@ -42,7 +42,7 @@ function TeamScreen() {
         </View>
       </Card>
 
-      <TeamCoaches teamId={tm.id} isAdmin={canManage(me.data?.role)} isCoach={coach} />
+      <TeamCoaches teamId={tm.id} isCoach={coach} />
 
       <Card>
         <SectionHeader title={t('team.schedule')} />

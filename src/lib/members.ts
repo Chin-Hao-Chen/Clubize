@@ -1,5 +1,5 @@
 import type { Member, Player } from '@/data/types';
-import { ROLES } from '@/lib/roles';
+import { canCoach, canManage, ROLES, type Role } from '@/lib/roles';
 
 /** 成員清單的順序：管理員、教練職員、成員，同一種再依名字。 */
 export function sortMembers(members: Member[]): Member[] {
@@ -14,15 +14,29 @@ export function rosterChoices(players: Player[]): Player[] {
     .sort((a, b) => `${a.firstName} ${a.lastName}`.localeCompare(`${b.firstName} ${b.lastName}`));
 }
 
-/** 成員詳情頁能做什麼：只有管理員能改角色與移除；最後一位管理員不能被降級或移除；教練職員可以綁定球員與家長。 */
+/**
+ * 成員詳情頁能做什麼。
+ * 管理員可以改所有人（最後一位管理員除外）與移除；教練職員只能讓別人在「成員」與「教練職員」之間調整，
+ * 不能碰管理員，也不能改自己（避免誤觸後改不回來）。兩者都能綁定球員與家長、指派負責球隊。
+ */
 export function memberActions(
   target: Member,
   me: { userId: string; role: Member['role'] },
   adminCount: number,
-): { canChangeRole: boolean; canRemove: boolean; canLink: boolean; lastAdmin: boolean } {
-  const admin = me.role === 'admin';
+): { canChangeRole: boolean; canRemove: boolean; canLink: boolean; canAssignTeams: boolean; lastAdmin: boolean; roleOptions: Role[] } {
+  const admin = canManage(me.role);
+  const coach = canCoach(me.role);
   const lastAdmin = target.role === 'admin' && adminCount <= 1;
-  return { canChangeRole: admin && !lastAdmin, canRemove: admin && !lastAdmin, canLink: admin || me.role === 'staff', lastAdmin };
+  const staffMayChange = me.role === 'staff' && target.role !== 'admin' && target.userId !== me.userId;
+  const roleOptions = admin && !lastAdmin ? ROLES : staffMayChange ? ROLES.filter((r) => r !== 'admin') : [];
+  return {
+    canChangeRole: roleOptions.length > 0,
+    canRemove: admin && !lastAdmin,
+    canLink: coach,
+    canAssignTeams: coach && target.role !== 'member',
+    lastAdmin,
+    roleOptions,
+  };
 }
 
 /** 背號欄位：空白代表沒有背號；只接受 0 到 99 的整數。 */

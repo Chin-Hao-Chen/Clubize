@@ -450,6 +450,10 @@ export class SupabaseRepository implements ClubRepository {
       : [];
     return ids.map((id) => ({ userId: id, name: names.find((n) => n.user_id === id)?.display_name ?? '' }));
   }
+  async listStaffTeams(userId: string): Promise<string[]> {
+    const rows = await must<{ team_id: string }[]>(supabase.from('team_staff').select('team_id').eq('user_id', userId));
+    return rows.map((r) => r.team_id);
+  }
   async setTeamStaff(teamId: string, userId: string, on: boolean) {
     await rpc('set_team_staff', { p_team_id: teamId, p_user_id: userId, p_on: on });
   }

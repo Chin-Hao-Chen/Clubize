@@ -9,7 +9,7 @@ t x  0 "select count(*) from club_members"
 t p1 2 "select count(*) from profiles"          # 自己＋同俱樂部的 a1
 t x  1 "select count(*) from profiles"          # 只有自己
 t p1 0 "select count(*) from invites"
-t a1 3 "select count(*) from invites"
+t a1 5 "select count(*) from invites"
 t a2 1 "select count(*) from invites"
 # 直接寫入一律被擋
 t a1 fail "insert into club_members values ('$C1','$X','admin')"

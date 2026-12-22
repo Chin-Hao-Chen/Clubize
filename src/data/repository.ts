@@ -69,6 +69,8 @@ export interface ClubRepository {
   unlinkMe(playerId: string): Promise<void>;
   /** 每隊負責教練的名字（俱樂部成員都看得到）。 */
   listTeamStaff(teamId: string): Promise<{ userId: string; name: string }[]>;
+  /** 這位成員負責哪些球隊（球隊 id）。 */
+  listStaffTeams(userId: string): Promise<string[]>;
   setTeamStaff(teamId: string, userId: string, on: boolean): Promise<void>;
   addPlayer(teamId: string, input: NewPlayerInput): Promise<string>;
   updateRosterEntry(teamId: string, playerId: string, jersey: number | null, position: string | null): Promise<void>;
