@@ -144,11 +144,6 @@ describe('SupabaseRepository batch 2c', () => {
     expect(rpcArgs.save_roll[1].p_present).toEqual(['b']);
   });
 
-  it('leaves the club as myself', async () => {
-    await repo().leaveClub();
-    expect(rpcArgs.remove_member[0]).toEqual({ p_club_id: 'c1', p_user_id: 'u1' });
-  });
-
   it('adds a venue in this club', async () => {
     await repo().createVenue('  市立球場 ');
     expect(calls).toContain('from:venues');

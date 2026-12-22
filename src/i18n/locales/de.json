@@ -205,11 +205,7 @@
     "signInOrCreate": "Anmelden oder Konto erstellen",
     "clubAdmin": "Vereinsadmin",
     "parentOf": "Elternteil von {{names}}",
-    "deleteLastAdmin": "Du bist der einzige Admin eines Clubs. Ernenne zuerst jemand anderen, bevor du dein Konto löschst.",
-    "leaveClub": "Diesen Club verlassen",
-    "leaveTitle": "{{club}} verlassen?",
-    "leaveBody": "Du siehst die Termine und News dieses Clubs nicht mehr. Mit einem Einladungscode kannst du wieder beitreten.",
-    "leaveConfirm": "Verlassen"
+    "deleteLastAdmin": "Du bist der einzige Admin eines Clubs. Ernenne zuerst jemand anderen, bevor du dein Konto löschst."
   },
   "auth": {
     "title": "Anmelden",

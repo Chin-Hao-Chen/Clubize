@@ -205,11 +205,7 @@
     "signInOrCreate": "Sign in or create an account",
     "clubAdmin": "Club admin",
     "parentOf": "Parent of {{names}}",
-    "deleteLastAdmin": "You are the only admin of a club. Make someone else admin before deleting your account.",
-    "leaveClub": "Leave this club",
-    "leaveTitle": "Leave {{club}}?",
-    "leaveBody": "You will no longer see this club’s schedule and news. You can rejoin with an invite code.",
-    "leaveConfirm": "Leave"
+    "deleteLastAdmin": "You are the only admin of a club. Make someone else admin before deleting your account."
   },
   "auth": {
     "title": "Sign in",

@@ -211,11 +211,7 @@
     "signInOrCreate": "Se connecter ou créer un compte",
     "clubAdmin": "Admin du club",
     "parentOf": "Parent de {{names}}",
-    "deleteLastAdmin": "Vous êtes le seul administrateur d'un club. Nommez quelqu'un d'autre avant de supprimer votre compte.",
-    "leaveClub": "Quitter ce club",
-    "leaveTitle": "Quitter {{club}} ?",
-    "leaveBody": "Vous ne verrez plus le calendrier ni les actualités du club. Vous pourrez revenir avec un code d’invitation.",
-    "leaveConfirm": "Quitter"
+    "deleteLastAdmin": "Vous êtes le seul administrateur d'un club. Nommez quelqu'un d'autre avant de supprimer votre compte."
   },
   "auth": {
     "title": "Connexion",

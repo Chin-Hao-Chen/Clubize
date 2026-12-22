@@ -338,10 +338,6 @@ export class SupabaseRepository implements ClubRepository {
     return rows.reduce((a, r) => ({ expected: a.expected + r.expected, present: a.present + r.present }), { expected: 0, present: 0 });
   }
 
-  async leaveClub() {
-    await rpc('remove_member', { p_club_id: this.clubId, p_user_id: this.userId });
-  }
-
   async listVenues(): Promise<Venue[]> {
     return must<Venue[]>(supabase.from('venues').select('id, name, address').eq('club_id', this.clubId).order('name'));
   }
