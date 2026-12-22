@@ -71,6 +71,23 @@ export function Scoreboard({ names, score, snap, status }: { names: [string, str
   );
 }
 
+// 記分畫面上方的精簡比分：客 3 : 4 主。大小字各自一個 Text：iOS 整段文字用第一個字的行高，巢狀放會切掉比分上半部
+export function ScoreLine({ score }: { score: [number, number] }) {
+  const { t } = useI18n();
+  const [away, home] = [t('score.away'), t('score.home')];
+  return (
+    <View accessible accessibilityLabel={`${away} ${score[0]} : ${score[1]} ${home}`} style={styles.scoreLine}>
+      <SBText dim>{away}</SBText>
+      <SBText style={styles.scoreText}>{score[0]}</SBText>
+      <SBText dim style={styles.scoreText}>
+        :
+      </SBText>
+      <SBText style={styles.scoreText}>{score[1]}</SBText>
+      <SBText dim>{home}</SBText>
+    </View>
+  );
+}
+
 // 比分表：左邊隊名固定、中間逐局可橫向捲動、右邊 R/H/E 固定
 export function LineScore({ names, snap, score, innings, final }: { names: [string, string]; snap: LiveSnapshot; score: [number, number]; innings: number; final?: boolean }) {
   const { t } = useI18n();
@@ -187,6 +204,8 @@ const styles = StyleSheet.create({
   boardRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   team: { flex: 1, alignItems: 'center', gap: 4 },
   big: { fontSize: 60, lineHeight: 64, fontWeight: '900', fontVariant: ['tabular-nums'] },
+  scoreLine: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  scoreText: { fontSize: 26, lineHeight: 32, fontWeight: '800', fontVariant: ['tabular-nums'] },
   inning: { alignItems: 'center', gap: 2, width: 72 },
   box: { flexDirection: 'row', borderTopWidth: 1, paddingTop: 6 },
   names: { width: 84 },
