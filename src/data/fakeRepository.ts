@@ -281,13 +281,6 @@ export class FakeRepository implements ClubRepository {
   async getAttendanceRate(_playerId: string, _year: number) {
     return { expected: 0, present: 0 };
   }
-  async leaveClub() {
-    const me = this.data.me.userId;
-    if (this.members.find((x) => x.userId === me)?.role === 'admin' && this.members.filter((x) => x.role === 'admin').length === 1) {
-      throw new Error('last admin');
-    }
-    this.data.members = this.members.filter((x) => x.userId !== me);
-  }
   async listGuestTeams() {
     return [];
   }

@@ -199,11 +199,7 @@
     "signInOrCreate": "登入或建立帳號",
     "clubAdmin": "俱樂部管理員",
     "parentOf": "{{names}} 的家長",
-    "deleteLastAdmin": "你是這個俱樂部唯一的管理員，請先把管理員交給別人。",
-    "leaveClub": "退出這個俱樂部",
-    "leaveTitle": "要退出 {{club}} 嗎？",
-    "leaveBody": "你會看不到這個俱樂部的行程和公告。之後可以用邀請碼再加入。",
-    "leaveConfirm": "退出"
+    "deleteLastAdmin": "你是這個俱樂部唯一的管理員，請先把管理員交給別人。"
   },
   "auth": {
     "title": "登入",

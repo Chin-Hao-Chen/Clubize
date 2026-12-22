@@ -86,8 +86,6 @@ export interface ClubRepository {
   createVenue(name: string): Promise<string>;
   /** 今年已點名、未取消的練習：應到與實到次數。 */
   getAttendanceRate(playerId: string, year: number): Promise<{ expected: number; present: number }>;
-  /** 自己退出目前的俱樂部（唯一管理員會被拒絕：last admin）。 */
-  leaveClub(): Promise<void>;
   // ---------- 第 3 批：比賽 ----------
   /** 代管的訪客球隊（當作對手）。 */
   listGuestTeams(): Promise<{ id: string; name: string }[]>;
