@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { CountDots, Diamond, LineScore, SBButton, SBText, useSB } from '@/components/scoring/board';
+import { CountDots, Diamond, LineScore, SBButton, ScoreLine, SBText, useSB } from '@/components/scoring/board';
 import { PlayLog } from '@/components/scoring/play-log';
 import { ThemedText } from '@/components/v2/themed-text';
 import { Button, ErrorText, Segmented } from '@/components/v2/ui';
@@ -172,11 +172,7 @@ export function Scorer({ ctx, onDone }: { ctx: GameContext; onDone: () => void }
     <>
       {/* 精簡比分列：客 3 : 4 主、局數 */}
       <View style={[styles.top, { borderBottomColor: p.line }]}>
-        <SBText style={{ fontSize: 26, lineHeight: 30, fontWeight: '800' }}>
-          <SBText dim>{t('score.away')} </SBText>
-          {s.score[0]} <SBText dim>:</SBText> {s.score[1]}
-          <SBText dim> {t('score.home')}</SBText>
-        </SBText>
+        <ScoreLine score={s.score} />
         <SBText style={{ fontSize: 16, fontWeight: '800' }}>{s.over ? t('gameStatus.final') : `${s.inning} ${s.top ? '▲' : '▼'}`}</SBText>
       </View>
       {syncText ? <SBText style={{ color: sc.syncError || sc.offline ? p.out : p.dim, fontSize: 13 }}>{syncText}</SBText> : null}
