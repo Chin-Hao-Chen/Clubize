@@ -174,6 +174,7 @@ export class FakeRepository implements ClubRepository {
     if (!m) throw notFound('member');
     if (m.role === 'admin' && role !== 'admin' && this.members.filter((x) => x.role === 'admin').length === 1) throw new Error('last admin');
     m.role = role;
+    if (role === 'member') this.data.teamStaff = (this.data.teamStaff ?? []).filter((x) => x.userId !== userId);
   }
   async setMemberTitle(userId: string, title: string | null) {
     const m = this.members.find((x) => x.userId === userId);
@@ -206,6 +207,9 @@ export class FakeRepository implements ClubRepository {
     return (this.data.teamStaff ?? [])
       .filter((x) => x.teamId === teamId)
       .map((x) => ({ userId: x.userId, name: this.data.members?.find((m) => m.userId === x.userId)?.name ?? '' }));
+  }
+  async listStaffTeams(userId: string) {
+    return (this.data.teamStaff ?? []).filter((x) => x.userId === userId).map((x) => x.teamId);
   }
   async setTeamStaff(teamId: string, userId: string, on: boolean) {
     const list = (this.data.teamStaff ?? []).filter((x) => !(x.teamId === teamId && x.userId === userId));

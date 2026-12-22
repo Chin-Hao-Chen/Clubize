@@ -101,4 +101,16 @@ describe('repository contract (FakeRepository)', () => {
     await repo.setTeamStaff('t15', 'u9', true);
     expect(await repo.listTeamStaff('t15')).toEqual([{ userId: 'u9', name: 'Coach Kim' }]);
   });
+
+  it('lists the teams one coach is in charge of and clears them when they become a plain member', async () => {
+    const coach = (userId: string) => ({ userId, name: userId, role: 'staff' as const, title: null, playerIds: [], childIds: [] });
+    const repo = new FakeRepository({ ...data(), members: [coach('u8'), coach('u9')] });
+    await repo.setTeamStaff('t12', 'u9', true);
+    await repo.setTeamStaff('t15', 'u9', true);
+    await repo.setTeamStaff('t15', 'u8', true);
+    expect(await repo.listStaffTeams('u9')).toEqual(['t12', 't15']);
+    await repo.setMemberRole('u9', 'member');
+    expect(await repo.listStaffTeams('u9')).toEqual([]);
+    expect(await repo.listStaffTeams('u8')).toEqual(['t15']);
+  });
 });

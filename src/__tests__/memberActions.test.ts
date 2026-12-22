@@ -13,8 +13,32 @@ describe('memberActions', () => {
     expect(memberActions(m('u1', 'admin'), { userId: 'u2', role: 'admin' }, 2)).toMatchObject({ canChangeRole: true, canRemove: true });
   });
 
-  it('lets staff link players and parents but not change roles or remove', () => {
-    expect(memberActions(m('u2', 'member'), { userId: 'u1', role: 'staff' }, 1)).toMatchObject({ canChangeRole: false, canRemove: false, canLink: true });
+  it('lets staff link players and parents but not remove', () => {
+    expect(memberActions(m('u2', 'member'), { userId: 'u1', role: 'staff' }, 1)).toMatchObject({ canRemove: false, canLink: true });
+  });
+
+  it('offers an admin every role', () => {
+    expect(memberActions(m('u2', 'member'), { userId: 'u1', role: 'admin' }, 1).roleOptions).toEqual(['admin', 'staff', 'member']);
+  });
+
+  it('lets staff move others between staff and member only', () => {
+    for (const role of ['staff', 'member'] as const) {
+      expect(memberActions(m('u2', role), { userId: 'u1', role: 'staff' }, 1)).toMatchObject({ canChangeRole: true, roleOptions: ['staff', 'member'] });
+    }
+  });
+
+  it('keeps staff away from admins and from their own role', () => {
+    expect(memberActions(m('u2', 'admin'), { userId: 'u1', role: 'staff' }, 2)).toMatchObject({ canChangeRole: false, roleOptions: [] });
+    expect(memberActions(m('u1', 'staff'), { userId: 'u1', role: 'staff' }, 1)).toMatchObject({ canChangeRole: false, roleOptions: [] });
+  });
+
+  it('lets admins and staff assign teams to staff and admins, not to plain members', () => {
+    for (const role of ['admin', 'staff'] as const) {
+      expect(memberActions(m('u2', 'staff'), { userId: 'u1', role }, 1).canAssignTeams).toBe(true);
+      expect(memberActions(m('u3', 'admin'), { userId: 'u1', role }, 1).canAssignTeams).toBe(true);
+      expect(memberActions(m('u4', 'member'), { userId: 'u1', role }, 1).canAssignTeams).toBe(false);
+    }
+    expect(memberActions(m('u2', 'staff'), { userId: 'u1', role: 'member' }, 1).canAssignTeams).toBe(false);
   });
 
   it('gives a plain member nothing', () => {

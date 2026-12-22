@@ -195,6 +195,11 @@ export function useTeamStaff(teamId: string) {
   return useQuery({ queryKey: [useKey(), 'teamStaff', teamId], queryFn: () => repo.listTeamStaff(teamId), enabled: !!teamId });
 }
 
+export function useStaffTeams(userId: string, enabled = true) {
+  const repo = useRepo();
+  return useQuery({ queryKey: [useKey(), 'staffTeams', userId], queryFn: () => repo.listStaffTeams(userId), enabled: enabled && !!userId });
+}
+
 export function useChildRequests(enabled = true) {
   const repo = useRepo();
   return useQuery({ queryKey: [useKey(), 'childRequests'], queryFn: () => repo.listChildRequests(), enabled });

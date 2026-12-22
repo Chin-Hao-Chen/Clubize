@@ -18,6 +18,8 @@ insert into public.profiles (user_id, display_name) values
  ('00000000-0000-0000-0000-0000000000c1','Outsider');
 insert into public.invites (code, club_id, role, created_by, expires_at, revoked_at) values
  ('GKKD22','20000000-0000-0000-0000-000000000001','player','00000000-0000-0000-0000-0000000000a1', now() + interval '7 days', null),
+ ('ADMN22','20000000-0000-0000-0000-000000000001','admin','00000000-0000-0000-0000-0000000000a1', now() + interval '7 days', null),
+ ('STFF22','20000000-0000-0000-0000-000000000001','staff','00000000-0000-0000-0000-0000000000a1', now() + interval '7 days', null),
  ('LATE22','20000000-0000-0000-0000-000000000001','player','00000000-0000-0000-0000-0000000000a1', now() - interval '1 day', null),
  ('DEAD22','20000000-0000-0000-0000-000000000001','player','00000000-0000-0000-0000-0000000000a1', now() + interval '7 days', now()),
  ('C2NVT2','20000000-0000-0000-0000-000000000002','parent','00000000-0000-0000-0000-0000000000a2', now() + interval '7 days', null);
