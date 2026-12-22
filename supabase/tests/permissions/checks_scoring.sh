@@ -26,6 +26,11 @@ t g3 fail "select undo_events('$RF',1)"
 t s3 fail "select undo_events('$RF2',1)"
 t s3 fail "select undo_events('$RF',0)"
 
+# 首頁比分卡：一般成員讀得到進行中的比賽、記錄設定與記分事件，但不能改
+t g3 'live|7|3' "$(as s3); select set_record_setup('$RF',$SETUP,$(LU $PK)); select append_events('$RF',$EVS); $(su_ "update public.games set status='live' where id='$GF'"); $(as g3); select g.status||'|'||(r.setup->>'innings')||'|'||(select count(*) from game_events e where e.record_id=r.id) from games g join game_records r on r.game_id=g.id where g.id='$GF' and r.id='$RF'"
+t g3 fail "select append_events('$RF',$EVS)"
+t g3 0 "$(as s3); select append_events('$RF',$EVS); set local role anon; select count(*) from game_events"
+
 # 名單：教練可改背號與守位、讓球員離隊
 T3=40000000-0000-0000-0000-000000000003
 t s3 "12|SS" "select update_roster_entry('$T3','$PK',12,'SS'); select jersey_number||'|'||position from roster_memberships where team_id='$T3' and player_id='$PK' and end_date is null"

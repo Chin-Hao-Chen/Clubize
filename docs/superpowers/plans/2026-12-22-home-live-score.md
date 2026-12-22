@@ -24,21 +24,21 @@
 ### Task 1: 選出要顯示的比賽
 **Files:** Create `src/lib/live-games.ts`；Modify `src/data/types.ts`、`src/lib/games-list.ts`、`src/data/{repository,supabaseRepository,fakeRepository,queries}.ts`；Test `src/lib/__tests__/live-games.test.ts`、`src/__tests__/supabaseRepository.test.ts`
 **Produces:** `GameListItem` 加 `homeTeamId`、`awayTeamId`；`liveGames(list: GameListItem[], myTeamIds: string[], now: Date): GameListItem[]`；`repo.listLiveGames()`；`useLiveGames()`
-- [ ] 測試：只留 `status === 'live'`；開賽超過 24 小時的不顯示；自己球隊在前，其次開賽時間早的在前
-- [ ] 確認失敗 → 實作 → 通過 → commit
+- [x] 測試：只留 `status === 'live'`；開賽超過 24 小時的不顯示；自己球隊在前，其次開賽時間早的在前
+- [x] 確認失敗 → 實作 → 通過 → commit
 
 ### Task 2: 即時資料可以同時用在兩個畫面
 **Files:** Create `src/lib/scoring/feed-channel.ts`；Modify `src/lib/scoring/data.ts`；Test `src/lib/scoring/__tests__/feed-channel.test.ts`
 **Produces:** `watchGame(client, gameId, recordId: string | null, onChange: () => void): () => void`；`useGameFeed(gameId, clubId, slotName, active = true)`
-- [ ] 測試（用真的 supabase-js client）：同一場比賽可同時訂閱兩次；停止其中一個不影響另一個；有不加過濾的 `game_events` DELETE 綁定；連上時呼叫 `onChange`
-- [ ] 確認失敗 → 實作 → 通過 → commit
+- [x] 測試（用真的 supabase-js client）：同一場比賽可同時訂閱兩次；停止其中一個不影響另一個；有不加過濾的 `game_events` DELETE 綁定；連上時呼叫 `onChange`
+- [x] 確認失敗 → 實作 → 通過 → commit
 
 ### Task 3: 比分卡與首頁
 **Files:** Create `src/components/live-game-card.tsx`；Modify `src/app/(tabs)/index.tsx`、`src/i18n/scoring-strings.ts`、`src/lib/live-games.ts`；Test `src/lib/__tests__/live-games.test.ts`、`src/__tests__/liveGameCard.test.tsx`
 **Produces:** `liveSituation(snap: LiveSnapshot, t): string`；`LiveGameCardView({ game, state, onPress })`；`LiveGames()`
-- [ ] 測試：`4 局下 · 1 出局 · 一、三壘有人`、滿壘、壘上無人、英文單複數；沒有 state 時不出現比分；`state.over` 時顯示「已結束」且沒有局數
-- [ ] 確認失敗 → 實作 → 通過 → commit
+- [x] 測試：`4 局下 · 1 出局 · 一、三壘有人`、滿壘、壘上無人、英文單複數；沒有 state 時不出現比分；`state.over` 時顯示「已結束」且沒有局數
+- [x] 確認失敗 → 實作 → 通過 → commit
 
 ### Task 4: 驗證
-- [ ] 全部測試、typecheck、lint、資料庫權限測試（加上一般成員讀得到、非登入者讀不到）
-- [ ] 本機完整 Supabase＋網頁版走一遍：沒比賽、開始記分、得分、上一步、點進比賽頁再返回、結束
+- [x] 全部測試、typecheck、lint、資料庫權限測試（加上一般成員讀得到、非登入者讀不到）
+- [x] 本機完整 Supabase＋網頁版走一遍：沒比賽、開始記分、得分、上一步、點進比賽頁再返回、結束

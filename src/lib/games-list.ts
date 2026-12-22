@@ -16,6 +16,8 @@ export function toGameListItem(g: GameListRow): GameListItem {
     kind: g.kind,
     competition: g.competition,
     startsAt: g.starts_at,
+    homeTeamId: g.home_team_id,
+    awayTeamId: g.away_team_id,
     awayName: g.away?.name ?? '?',
     homeName: g.home?.name ?? '?',
     score,

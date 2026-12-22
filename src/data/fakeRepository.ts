@@ -294,6 +294,9 @@ export class FakeRepository implements ClubRepository {
   async listGames() {
     return [];
   }
+  async listLiveGames() {
+    return [];
+  }
   async getPlayerStats(_playerId: string) {
     return [];
   }

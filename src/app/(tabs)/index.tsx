@@ -1,7 +1,9 @@
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { View } from 'react-native';
 
 import { EventRow, openEvent, PostRow } from '@/components/domain';
+import { LiveGames } from '@/components/live-game-card';
 import { Button, Card, Chip, Divider, Empty, ErrorView, Loading, Screen, SectionHeader, T } from '@/components/ui';
 import { useAttendance, useAttendanceSummary, useChildRequests, useEvents, useMe, usePosts, useTeams } from '@/data/queries';
 import type { ClubEvent, Player } from '@/data/types';
@@ -10,7 +12,7 @@ import { formatTime, upcomingRange } from '@/lib/dates';
 import { homeCards } from '@/lib/home-cards';
 import { useTheme } from '@/theme/ThemeProvider';
 
-/** 首頁：每位小孩（或本人）的下一個活動、教練待辦，再來是最新公告。 */
+/** 首頁：進行中比賽的比分、每位小孩（或本人）的下一個活動、教練待辦，再來是最新公告。 */
 export default function HomeScreen() {
   const { t } = useLang();
   const me = useMe();
@@ -18,6 +20,7 @@ export default function HomeScreen() {
   const range = upcomingRange(new Date(), 60);
   const events = useEvents({ kind: 'mine' }, range);
   const posts = usePosts('all', { limit: 3 });
+  const [pulls, setPulls] = useState(0);
 
   if (me.isLoading || events.isLoading) return <Loading />;
   if (me.error) return <ErrorView error={me.error} onRetry={me.refetch} />;
@@ -27,6 +30,7 @@ export default function HomeScreen() {
     me.refetch();
     events.refetch();
     posts.refetch();
+    setPulls((n) => n + 1);
   };
   const list = events.data ?? [];
   const cards = me.data ? homeCards(me.data, list) : { children: [], coach: false };
@@ -34,6 +38,8 @@ export default function HomeScreen() {
 
   return (
     <Screen onRefresh={refresh}>
+      <LiveGames pulls={pulls} />
+
       {cards.coach ? <CoachCard event={nextClubEvent} /> : null}
 
       {cards.children.map(({ player, event }) => (
