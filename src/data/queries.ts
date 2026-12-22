@@ -17,6 +17,11 @@ export function useGames() {
   return useQuery({ queryKey: [useKey(), 'games'], queryFn: () => repo.listGames() });
 }
 
+export function useLiveGames() {
+  const repo = useRepo();
+  return useQuery({ queryKey: [useKey(), 'liveGames'], queryFn: () => repo.listLiveGames() });
+}
+
 export function useGuestTeams(enabled = true) {
   const repo = useRepo();
   return useQuery({ queryKey: [useKey(), 'guestTeams'], queryFn: () => repo.listGuestTeams(), enabled });

@@ -91,6 +91,8 @@ export interface ClubRepository {
   listGuestTeams(): Promise<{ id: string; name: string }[]>;
   /** 俱樂部球隊參加的比賽（不含取消），新的在前。 */
   listGames(): Promise<GameListItem[]>;
+  /** 俱樂部正在進行的比賽。 */
+  listLiveGames(): Promise<GameListItem[]>;
   /** 球員每季成績（只算每場的正式記錄）。 */
   getPlayerStats(playerId: string): Promise<SeasonStats[]>;
 

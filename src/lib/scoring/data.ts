@@ -20,6 +20,7 @@ import {
 import { type GameRules } from "@/lib/scoring/rules";
 import { errorsBy } from "@/lib/scoring/box";
 import { GAME_SELECT, type GameRow } from "@/lib/scoring/game-row";
+import { watchGame } from "@/lib/scoring/feed-channel";
 import { aggregate, emptyBatting, emptyPitching } from "@/lib/scoring/stats";
 import { supabase } from "@/lib/supabase";
 import { loadRoster, type RosterPlayer } from "@/lib/teams";
@@ -420,6 +421,7 @@ export function useGameFeed(
   gameId: string,
   clubId: string,
   slotName: (n: number) => string,
+  active = true,
 ) {
   const [ctx, setCtx] = useState<GameContext | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -427,11 +429,17 @@ export function useGameFeed(
   useEffect(() => {
     slotRef.current = slotName;
   });
+  const latest = useRef(0);
   const load = useCallback(async () => {
+    // 連續更新時只採用最後一次讀取，避免較慢的舊結果蓋掉新比分
+    const n = ++latest.current;
     try {
-      setCtx(await loadGameContext(gameId, clubId, slotRef.current));
+      const next = await loadGameContext(gameId, clubId, slotRef.current);
+      if (n !== latest.current) return;
+      setCtx(next);
       setError(null);
     } catch (e) {
+      if (n !== latest.current) return;
       // 讀不到就維持上一次的畫面
       setError(e instanceof Error ? e.message : String(e));
     }
@@ -439,46 +447,12 @@ export function useGameFeed(
 
   const recordId = ctx?.record?.id ?? null;
   useEffect(() => {
-    load();
-  }, [load]);
+    if (active) load();
+  }, [active, load]);
   useEffect(() => {
-    const channel = supabase.channel(`game-${gameId}`);
-    channel.on(
-      "postgres_changes",
-      {
-        event: "*",
-        schema: "public",
-        table: "game_records",
-        filter: `game_id=eq.${gameId}`,
-      },
-      () => load(),
-    );
-    channel.on(
-      "postgres_changes",
-      {
-        event: "UPDATE",
-        schema: "public",
-        table: "games",
-        filter: `id=eq.${gameId}`,
-      },
-      () => load(),
-    );
-    if (recordId)
-      channel.on(
-        "postgres_changes",
-        {
-          event: "*",
-          schema: "public",
-          table: "game_events",
-          filter: `record_id=eq.${recordId}`,
-        },
-        () => load(),
-      );
-    channel.subscribe();
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [gameId, recordId, load]);
+    if (!active) return;
+    return watchGame(supabase, gameId, recordId, load);
+  }, [active, gameId, recordId, load]);
 
   const state: GameState | null = useMemo(
     () => (ctx?.lineups ? replay(ctx.lineups, ctx.innings, ctx.events) : null),

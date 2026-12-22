@@ -238,3 +238,17 @@ describe('SupabaseRepository games (batch 3)', () => {
     await expect(r.updateEvent('e1', { ...game, meetAt: '2026-12-23T08:30:00Z' })).rejects.toThrow('meet failed');
   });
 });
+
+describe('SupabaseRepository.listLiveGames', () => {
+  it('returns live games with both team ids, and leaves out games whose record is already finished', async () => {
+    const row = { status: 'live', kind: 'friendly', competition: null, starts_at: '2027-04-10T10:00:00Z', home_team_id: 'th', away_team_id: 'ta', home_score: null, away_score: null, home: { name: 'H', club_id: 'c' }, away: { name: 'A', club_id: 'x' } };
+    mockTables.teams = [{ id: 'th', club_id: 'c', name: 'H', color: null }];
+    mockTables.games = [
+      { ...row, id: 'g1', records: [{ status: 'live', home_score: null, away_score: null }] },
+      { ...row, id: 'g2', records: [{ status: 'final', home_score: 1, away_score: 0 }] },
+    ];
+    const repo = new SupabaseRepository({ id: 'c', name: 'C', logoUrl: null, role: 'member' }, 'u', 'U');
+    const games = await repo.listLiveGames();
+    expect(games).toEqual([expect.objectContaining({ id: 'g1', homeTeamId: 'th', awayTeamId: 'ta' })]);
+  });
+});

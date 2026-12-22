@@ -314,6 +314,17 @@ export class SupabaseRepository implements ClubRepository {
     return rows.map(toGameListItem);
   }
 
+  async listLiveGames(): Promise<GameListItem[]> {
+    const teams = await loadTeams(this.clubId);
+    if (!teams.length) return [];
+    const ids = teams.map((x) => x.id).join(',');
+    const rows = await must<GameListRow[]>(
+      supabase.from('games').select(GAME_LIST_SELECT).or(`home_team_id.in.(${ids}),away_team_id.in.(${ids})`).eq('status', 'live').order('starts_at', { ascending: false }).limit(20),
+    );
+    // 有記錄完成的比賽，在選定正式比分前資料庫仍是 live，這裡一併排除
+    return rows.map(toGameListItem).filter((g) => g.status === 'live');
+  }
+
   async setEventCancelled(eventId: string, cancelled: boolean) {
     await rpc('set_event_cancelled', { p_event_id: eventId, p_cancelled: cancelled });
   }

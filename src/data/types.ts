@@ -192,6 +192,8 @@ export type GameListItem = {
   kind: 'official' | 'friendly';
   competition: string | null;
   startsAt: string;
+  homeTeamId: string;
+  awayTeamId: string;
   homeName: string;
   awayName: string;
   score: [number, number] | null;
