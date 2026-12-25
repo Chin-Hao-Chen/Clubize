@@ -6,7 +6,7 @@ import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, TextInp
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/v2/themed-text';
-import { BottomTabInset, Line, MaxContentWidth, Radius, Spacing } from '@/constants/theme';
+import { BottomTabInset, Colors, Line, MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useI18n } from '@/i18n/v2';
 import { friendlyError } from '@/lib/errors';
@@ -84,7 +84,7 @@ export function Screen({
 export function Card({ children, style, tone }: { children: ReactNode; style?: ViewStyle; tone?: 'brand' | 'accent' }) {
   const theme = useTheme();
   // 主視覺卡片固定用深色（深色模式也一樣），上面的白字才看得清楚
-  const bg = tone === 'brand' ? '#111111' : tone === 'accent' ? theme.accent : theme.backgroundElement;
+  const bg = tone === 'brand' ? Colors.light.brand : tone === 'accent' ? theme.accent : theme.backgroundElement;
   return <View style={[styles.card, { backgroundColor: bg, borderColor: tone ? (tone === 'brand' ? theme.border : bg) : theme.border }, style]}>{children}</View>;
 }
 
@@ -267,7 +267,7 @@ export function IconTile({ name, tone = 'brand' }: { name: IconName; tone?: 'bra
 }
 
 // 草野球的隊色選項，加上幾個常見隊色
-const badgePalette = ['#111111', '#C0392B', '#2B6CB0', '#B7791F', '#7C4DBD', '#1B2A41', '#2F6B4F', '#0E7490'];
+const badgePalette = [Colors.light.brand, '#C0392B', '#2B6CB0', '#B7791F', '#7C4DBD', '#1B2A41', '#2F6B4F', '#0E7490'];
 
 // 依名稱固定配一個隊色（之後可改成球隊自己設定的代表色）
 export function teamColor(name: string) {
@@ -298,7 +298,7 @@ export type PillTone = 'neutral' | 'brand' | 'accent' | 'success' | 'warning' | 
 export function Pill({ label, tone = 'neutral', dot }: { label: string; tone?: PillTone; dot?: boolean }) {
   const theme = useTheme();
   const bg = { neutral: theme.backgroundSelected, brand: theme.brandSoft, accent: theme.accentSoft, success: theme.successSoft, warning: theme.warningSoft, lamp: theme.lamp }[tone];
-  const fg = { neutral: theme.textSecondary, brand: theme.brand, accent: theme.accent, success: theme.success, warning: theme.warning, lamp: '#1B1B1B' }[tone];
+  const fg = { neutral: theme.textSecondary, brand: theme.brand, accent: theme.accent, success: theme.success, warning: theme.warning, lamp: Colors.light.text }[tone];
   return (
     <View style={[styles.pill, { backgroundColor: bg }]}>
       {dot ? <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: fg }} /> : null}

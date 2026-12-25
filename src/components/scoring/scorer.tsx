@@ -228,7 +228,7 @@ export function Scorer({ ctx, onDone }: { ctx: GameContext; onDone: () => void }
             {pitchButton('strike', p.strikeBg, p.strikeFg)}
             {pitchButton('foul', p.foulBg, p.text)}
           </View>
-          {group(t('score.hits'), PLAY_GROUPS.hit, p.lamp, '#0A0A0A')}
+          {group(t('score.hits'), PLAY_GROUPS.hit, p.lamp, p.onLamp)}
           {group(t('score.outs'), PLAY_GROUPS.out, p.outBg, p.outFg)}
           {group(t('score.onBase'), PLAY_GROUPS.onbase, p.foulBg, p.text)}
           {group(t('score.running'), PLAY_GROUPS.run, p.runBg, p.runFg)}
