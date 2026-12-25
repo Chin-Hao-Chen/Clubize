@@ -73,7 +73,11 @@
     "roster": "球員名單",
     "mine": "我的球隊",
     "add": "新增球隊",
-    "name": "隊名"
+    "name": "隊名",
+    "shortName": "縮寫",
+    "editShortName": "編輯縮寫",
+    "shortNameHint": "最多 3 個字，例如 NLA、1LG、U15。留空就顯示隊名第一個字。",
+    "shortNameTooLong": "最多 3 個字。"
   },
   "player": {
     "title": "球員",

@@ -273,6 +273,9 @@ export class FakeRepository implements ClubRepository {
     this.data.teams.push({ ...this.data.teams[0], id, name: name.trim(), shortName: null, playerCount: 0, archived: false });
     return id;
   }
+  async setTeamShortName(teamId: string, shortName: string | null) {
+    this.data.teams = this.data.teams.map((x) => (x.id === teamId ? { ...x, shortName } : x));
+  }
   async createVenue(name: string) {
     const id = `new-venue-${++this.seq}`;
     this.data.venues.push({ id, name: name.trim(), address: null });

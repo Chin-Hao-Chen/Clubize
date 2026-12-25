@@ -342,6 +342,10 @@ export class SupabaseRepository implements ClubRepository {
     return (await rpc('create_team', { p_club_id: this.clubId, p_name: name.trim(), p_short_name: null, p_color: null })) as string;
   }
 
+  async setTeamShortName(teamId: string, shortName: string | null): Promise<void> {
+    await rpc('set_team_short_name', { p_team_id: teamId, p_short_name: shortName });
+  }
+
   async getAttendanceRate(playerId: string, year: number) {
     const rows = await must<{ expected: number; present: number }[]>(
       supabase.from('player_attendance').select('expected, present').eq('player_id', playerId).eq('year', year),

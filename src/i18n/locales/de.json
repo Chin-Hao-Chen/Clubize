@@ -78,7 +78,11 @@
     "roster": "Kader",
     "mine": "Mein Team",
     "add": "Team hinzufügen",
-    "name": "Teamname"
+    "name": "Teamname",
+    "shortName": "Kürzel",
+    "editShortName": "Kürzel bearbeiten",
+    "shortNameHint": "Höchstens 3 Zeichen, z. B. NLA, 1LG oder U15. Leer lassen, um den ersten Buchstaben des Teamnamens zu zeigen.",
+    "shortNameTooLong": "Höchstens 3 Zeichen."
   },
   "player": {
     "title": "Spieler",

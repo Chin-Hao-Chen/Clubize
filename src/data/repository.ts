@@ -83,6 +83,8 @@ export interface ClubRepository {
   deleteMyAccount(): Promise<void>;
   // ---------- 補齊 main 版功能 ----------
   createTeam(name: string): Promise<string>;
+  /** 改球隊縮寫（最多 3 個字，null 表示清空）：管理員或該隊負責教練。 */
+  setTeamShortName(teamId: string, shortName: string | null): Promise<void>;
   createVenue(name: string): Promise<string>;
   /** 今年已點名、未取消的練習：應到與實到次數。 */
   getAttendanceRate(playerId: string, year: number): Promise<{ expected: number; present: number }>;

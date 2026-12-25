@@ -113,4 +113,13 @@ describe('repository contract (FakeRepository)', () => {
     expect(await repo.listStaffTeams('u9')).toEqual([]);
     expect(await repo.listStaffTeams('u8')).toEqual(['t15']);
   });
+
+  it('changes the abbreviation of one team only, and clears it again', async () => {
+    const repo = new FakeRepository(data());
+    await repo.setTeamShortName('t15', 'NLA');
+    expect((await repo.getTeam('t15')).shortName).toBe('NLA');
+    expect((await repo.getTeam('t12')).shortName).toBeNull();
+    await repo.setTeamShortName('t15', null);
+    expect((await repo.getTeam('t15')).shortName).toBeNull();
+  });
 });

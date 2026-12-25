@@ -40,7 +40,7 @@ export function TextField({
   error?: string | null;
   multiline?: boolean;
   keyboardType?: KeyboardTypeOptions;
-  autoCapitalize?: 'none' | 'sentences' | 'words';
+  autoCapitalize?: 'none' | 'sentences' | 'words' | 'characters';
   maxLength?: number;
 }) {
   const { colors } = useTheme();

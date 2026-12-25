@@ -83,7 +83,11 @@
     "roster": "Effectif",
     "mine": "Mon équipe",
     "add": "Ajouter une équipe",
-    "name": "Nom de l’équipe"
+    "name": "Nom de l’équipe",
+    "shortName": "Abréviation",
+    "editShortName": "Modifier l’abréviation",
+    "shortNameHint": "3 caractères au maximum, p. ex. NLA, 1LG ou U15. Laissez vide pour afficher la première lettre du nom de l’équipe.",
+    "shortNameTooLong": "3 caractères au maximum."
   },
   "player": {
     "title": "Joueur",

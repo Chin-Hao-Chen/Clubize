@@ -4,7 +4,8 @@ import { View } from 'react-native';
 
 import { EventRow, openPlayer } from '@/components/domain';
 import { AddPlayerForm, RosterEntryEditor, TeamCoaches } from '@/components/roster';
-import { Avatar, Badge, Card, Divider, Empty, ErrorView, Loading, Row, Screen, SectionHeader, T } from '@/components/ui';
+import { TeamHeader } from '@/components/team-header';
+import { Avatar, Card, Divider, Empty, ErrorView, Loading, Row, Screen, SectionHeader } from '@/components/ui';
 import { RequireRepo } from '@/data/DataProvider';
 import { useEvents, useMe, usePlayers, useTeam } from '@/data/queries';
 import { useLang } from '@/i18n/useLang';
@@ -32,15 +33,7 @@ function TeamScreen() {
   return (
     <Screen onRefresh={() => { team.refetch(); players.refetch(); events.refetch(); }}>
       <Stack.Screen options={{ title: tm.name }} />
-      <Card>
-        <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
-          <Badge text={tm.shortName ?? logoInitial(tm.name)} size={56} />
-          <View style={{ flex: 1 }}>
-            <T variant="title">{tm.name}</T>
-            <T variant="small">{t('team.players', { count: tm.playerCount })}</T>
-          </View>
-        </View>
-      </Card>
+      <TeamHeader team={tm} />
 
       <TeamCoaches teamId={tm.id} isCoach={coach} />
 
