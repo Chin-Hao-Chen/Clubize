@@ -114,6 +114,11 @@ describe('SupabaseRepository batch 2c', () => {
     expect(rpcArgs.create_team[0]).toMatchObject({ p_club_id: 'c1', p_name: 'U12' });
   });
 
+  it('saves a team abbreviation through the database function', async () => {
+    await repo().setTeamShortName('t1', 'NLA');
+    expect(rpcArgs.set_team_short_name).toEqual([{ p_team_id: 't1', p_short_name: 'NLA' }]);
+  });
+
   it('saves event notes when creating and editing', async () => {
     rpcResults.create_events = ['n1'];
     await repo().createEvent({ ...input, meetAt: null, notes: '帶手套' });

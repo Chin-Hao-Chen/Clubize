@@ -78,7 +78,11 @@
     "roster": "Roster",
     "mine": "My team",
     "add": "Add team",
-    "name": "Team name"
+    "name": "Team name",
+    "shortName": "Abbreviation",
+    "editShortName": "Edit abbreviation",
+    "shortNameHint": "Up to 3 characters, e.g. NLA, 1LG or U15. Leave it empty to show the first letter of the team name.",
+    "shortNameTooLong": "Use 3 characters or fewer."
   },
   "player": {
     "title": "Player",
