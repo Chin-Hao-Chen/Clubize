@@ -3,25 +3,12 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View, type 
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useI18n } from '@/i18n/v2';
 import type { LiveSnapshot } from '@/lib/scoring/engine';
+import { SCOREBOARD, type SBPalette } from '@/theme/scoreboard';
 
-// 比賽頁的計分板配色：深色是黑底黃字的電子計分板，淺色是白底深色字、黃色只標重點；跟著 App 的外觀設定（沒設定時跟系統）
-const DARK = {
-  bg: '#0A0A0A', panel: '#111111', line: '#2A2A2A', text: '#F0F0F0', dim: '#9A9A9A', off: '#2A2A2A',
-  lamp: '#F2B134', onLamp: '#0A0A0A', score: '#F2B134', ball: '#3FBF6F', out: '#E5533F', glow: true,
-  curBg: '#3A2C0C', curFg: '#F2B134', baseEmpty: '#555555', plate: '#555555', btnLine: '#333333',
-  ballBg: '#17361F', strikeBg: '#3A2C0C', strikeFg: '#F2B134', foulBg: '#222222',
-  outBg: '#4A1C17', outFg: '#FF8A7A', runBg: '#13263A', runFg: '#7DB8F0', team: '#F2B134',
-};
-const LIGHT: typeof DARK = {
-  bg: '#F2F2F2', panel: '#FFFFFF', line: '#D9D9D9', text: '#111111', dim: '#666666', off: '#E2E2E2',
-  lamp: '#F2B134', onLamp: '#111111', score: '#111111', ball: '#2F6B4F', out: '#C0392B', glow: false,
-  curBg: '#FCEFD3', curFg: '#8A5A00', baseEmpty: '#BBBBBB', plate: '#999999', btnLine: '#D9D9D9',
-  ballBg: '#E2EFE8', strikeBg: '#FCEFD3', strikeFg: '#8A5A00', foulBg: '#EAEAEA',
-  outBg: '#F8E3E0', outFg: '#C0392B', runBg: '#E3EEF8', runFg: '#1F5F99', team: '#8A5A00',
-};
-export type SBPalette = typeof DARK;
+export type { SBPalette };
+
 export function useSB(): SBPalette {
-  return useColorScheme() === 'dark' ? DARK : LIGHT;
+  return SCOREBOARD[useColorScheme() === 'dark' ? 'dark' : 'light'];
 }
 
 // 計分板上的文字（顏色跟著計分板配色）
@@ -191,7 +178,7 @@ export function Diamond({ bases, labels, size = 96 }: { bases: boolean[]; labels
       <View style={{ position: 'absolute', left: size * 0.2, top: size * 0.2, width: size * 0.6, height: size * 0.6, borderWidth: 2, borderColor: p.line, transform: [{ rotate: '45deg' }] }} />
       {pos.map((q, i) => (
         <View key={i} style={[styles.base, { left: q.left, top: q.top, width: b, height: b, backgroundColor: bases[i] ? p.lamp : p.panel, borderColor: bases[i] ? p.lamp : p.baseEmpty }]}>
-          {bases[i] && labels?.[i] ? <Text style={{ transform: [{ rotate: '-45deg' }], fontSize: 11, lineHeight: 13, fontWeight: '900', color: '#0A0A0A' }}>{labels[i]}</Text> : null}
+          {bases[i] && labels?.[i] ? <Text style={{ transform: [{ rotate: '-45deg' }], fontSize: 11, lineHeight: 13, fontWeight: '900', color: p.onLamp }}>{labels[i]}</Text> : null}
         </View>
       ))}
       <View style={[styles.base, { left: size / 2 - b / 2, top: size - b * 1.15, width: b, height: b, backgroundColor: p.plate, borderColor: p.plate }]} />
@@ -222,7 +209,7 @@ const styles = StyleSheet.create({
 export function SBButton({ label, onPress, variant = 'secondary', disabled, busy, height = 48 }: { label: string; onPress: () => void; variant?: 'primary' | 'secondary' | 'ghost'; disabled?: boolean; busy?: boolean; height?: number }) {
   const p = useSB();
   const bg = { primary: p.lamp, secondary: 'transparent', ghost: 'transparent' }[variant];
-  const fg = { primary: '#0A0A0A', secondary: p.text, ghost: p.dim }[variant];
+  const fg = { primary: p.onLamp, secondary: p.text, ghost: p.dim }[variant];
   return (
     <Pressable
       accessibilityRole="button"

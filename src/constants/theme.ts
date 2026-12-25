@@ -7,18 +7,18 @@ import '@/global.css';
 
 import { Platform } from 'react-native';
 
-// 配色（參考草野球）：淺灰底、白卡片、黑色為主色、黃色為重點色（進行中、目前分頁），紅色只用在警示。
+// 配色（參考草野球）：淺灰底、白卡片、墨魚黑（偏暖褐的黑）為主色、黃色為重點色（進行中、目前分頁），紅色只用在警示。
 // 所有畫面只用這裡的顏色，深色模式自動切換。
 export const Colors = {
   light: {
-    text: '#111111',
+    text: '#26211F',
     textSecondary: '#666666',
     textOnBrand: '#F2F2F2',
     background: '#F2F2F2',
     backgroundElement: '#FFFFFF',
     backgroundSelected: '#E8E8E8',
     border: '#D9D9D9',
-    brand: '#111111',
+    brand: '#26211F',
     brandSoft: '#E8E8E8',
     lamp: '#F2B134',
     lampSoft: '#FCEFD3',
@@ -33,13 +33,13 @@ export const Colors = {
   dark: {
     text: '#F0F0F0',
     textSecondary: '#9A9A9A',
-    textOnBrand: '#0A0A0A',
-    background: '#0A0A0A',
-    backgroundElement: '#171717',
-    backgroundSelected: '#242424',
-    border: '#2E2E2E',
+    textOnBrand: '#171412',
+    background: '#171412',
+    backgroundElement: '#211D1B',
+    backgroundSelected: '#2D2826',
+    border: '#3A3431',
     brand: '#F0F0F0',
-    brandSoft: '#242424',
+    brandSoft: '#2D2826',
     lamp: '#F2B134',
     lampSoft: '#3A2D10',
     accent: '#EF7B6D',

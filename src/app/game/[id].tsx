@@ -150,7 +150,7 @@ function GameScreen() {
           <View style={[styles.tabs, { backgroundColor: p.panel, borderColor: p.line }]} accessibilityRole="tablist">
             {(['log', 'box'] as const).map((k) => (
               <Pressable key={k} accessibilityRole="tab" accessibilityState={{ selected: tab === k }} onPress={() => setTab(k)} style={[styles.tab, tab === k && { backgroundColor: p.lamp }]}>
-                <SBText style={[{ fontWeight: '700' }, tab === k && { color: '#0A0A0A' }]}>{t(k === 'log' ? 'games.playByPlay' : 'games.boxScore')}</SBText>
+                <SBText style={[{ fontWeight: '700' }, tab === k && { color: p.onLamp }]}>{t(k === 'log' ? 'games.playByPlay' : 'games.boxScore')}</SBText>
               </Pressable>
             ))}
           </View>
