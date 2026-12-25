@@ -39,7 +39,7 @@ export function LiveGames({ pulls }: { pulls: number }) {
 function LiveGameCard({ game, active, pulls }: { game: GameListItem; active: boolean; pulls: number }) {
   const { t2 } = useLang();
   const { clubId } = useRepo();
-  const { state, reload } = useGameFeed(game.id, clubId, (n) => t2('games.batter', { n }), active);
+  const { state, reload } = useGameFeed(game.id, clubId, { batter: (n) => t2('games.batter', { n }), pitcher: (n) => t2('games.pitcher', { n }) }, active);
   useEffect(() => {
     if (pulls) void reload();
   }, [pulls, reload]);

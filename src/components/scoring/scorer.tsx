@@ -15,6 +15,7 @@ import {
   currentBatter,
   defaultPlay,
   END_REASONS,
+  FIELD_POSITIONS,
   fieldingSide,
   HITS,
   movesValid,
@@ -29,9 +30,10 @@ import {
   type RunnerMove,
   type Side,
 } from '@/lib/scoring/engine';
+import { hasSlotPitchers, slotFielderId, slotPitcherIds } from '@/lib/scoring/slots';
 
 type Draft = { k: PlayKey; batter: number | null; runners: RunnerMove[]; fielder?: string | null };
-type SubMode = 'pit' | 'def' | 'ph' | 'pr' | 'end';
+type SubMode = 'pit' | 'oppPit' | 'def' | 'ph' | 'pr' | 'end';
 
 // 投手今天的成績
 export function pitcherLine(s: GameState, pid: string | null) {
@@ -101,6 +103,8 @@ export function Scorer({ ctx, onDone }: { ctx: GameContext; onDone: () => void }
   const bl = batterLine(s, batter);
   const runners = s.bases.filter((b) => b !== null).length;
   const team = (side: Side) => s.teams[side];
+  // 沒有名單的對手：不排代打、代跑與守位，只換投
+  const noRoster = (side: Side) => !!ctx.lineups && hasSlotPitchers(ctx.lineups[side]);
   // 替補：還沒上場的人；允許再上場時，被換下的人也可以再用
   const bench = (side: Side) => {
     const tm = team(side);
@@ -218,10 +222,12 @@ export function Scorer({ ctx, onDone }: { ctx: GameContext; onDone: () => void }
                 [t('score.stat.k'), bl.k],
               ]}
             />
-            <View style={styles.row}>
-              <SBButton label={t('score.pinchHit')} disabled={!bench(bat).length} onPress={() => setSub('ph')} height={40} />
-              <SBButton label={t('score.pinchRun')} disabled={!bench(bat).length || !runners} onPress={() => setSub('pr')} height={40} />
-            </View>
+            {noRoster(bat) ? null : (
+              <View style={styles.row}>
+                <SBButton label={t('score.pinchHit')} disabled={!bench(bat).length} onPress={() => setSub('ph')} height={40} />
+                <SBButton label={t('score.pinchRun')} disabled={!bench(bat).length || !runners} onPress={() => setSub('pr')} height={40} />
+              </View>
+            )}
           </View>
           <View style={styles.row}>
             {pitchButton('ball', p.ballBg, p.ball)}
@@ -251,8 +257,14 @@ export function Scorer({ ctx, onDone }: { ctx: GameContext; onDone: () => void }
               ]}
             />
             <View style={styles.row}>
-              <SBButton label={t('score.changePitcher')} onPress={() => setSub('pit')} height={40} />
-              <SBButton label={t('score.defense')} onPress={() => setSub('def')} height={40} />
+              {noRoster(fld) ? (
+                <SBButton label={t('score.oppPitcher')} onPress={() => setSub('oppPit')} height={40} />
+              ) : (
+                <>
+                  <SBButton label={t('score.changePitcher')} onPress={() => setSub('pit')} height={40} />
+                  <SBButton label={t('score.defense')} onPress={() => setSub('def')} height={40} />
+                </>
+              )}
             </View>
           </View>
           <LineScore names={names} snap={snapshot(s)} score={s.score} innings={s.innings} />
@@ -307,7 +319,8 @@ function RunnerSheet({ draft, state, ctx, onChange, onConfirm }: { draft: Draft 
   const baseName = (n: number) => [t('score.out'), t('score.first'), t('score.second'), t('score.third'), t('score.scores')][n];
   const opts = (from: number) => [0, ...[1, 2, 3, 4].filter((d) => d >= Math.max(from, 1))];
   const valid = movesValid(draft.batter, draft.runners);
-  const fld = state.teams[fieldingSide(state)];
+  const fldSide = fieldingSide(state);
+  const fld = state.teams[fldSide];
   // 有指定打擊時投手不在打序裡，守位當成 P
   const posOf = (id: string) => fld.def[id] || (fld.dh && id === fld.pit ? 'P' : '');
   // 守方目前在場上的人，依守位排列
@@ -316,6 +329,11 @@ function RunnerSheet({ draft, state, ctx, onChange, onConfirm }: { draft: Draft 
     .concat(fld.dh && fld.pit ? [fld.pit] : [])
     .filter((id) => posOf(id) && posOf(id) !== 'DH')
     .sort((a, b) => POSITIONS.indexOf(posOf(a) as never) - POSITIONS.indexOf(posOf(b) as never));
+  // 沒有名單的對手只記守位
+  const fielderOptions =
+    ctx.lineups && hasSlotPitchers(ctx.lineups[fldSide])
+      ? FIELD_POSITIONS.map((pos) => ({ value: slotFielderId(fldSide, pos), label: t(`score.fielder.${pos}`) }))
+      : fielders.map((id) => ({ value: id, label: `${posOf(id)} ${playerLabel(ctx.players, id)}` }));
   return (
     <Sheet visible title={t(`score.plays.${draft.k}`)} hint={t('score.sheetHint')} onClose={() => onChange(null)}>
       {draft.k === 'err' ? (
@@ -323,7 +341,7 @@ function RunnerSheet({ draft, state, ctx, onChange, onConfirm }: { draft: Draft 
           <ThemedText type="smallBold">{t('score.errBy')}</ThemedText>
           <Segmented
             wrap
-            options={[...fielders.map((id) => ({ value: id, label: `${posOf(id)} ${playerLabel(ctx.players, id)}` })), { value: '', label: t('score.errSkip') }]}
+            options={[...fielderOptions, { value: '', label: t('score.errSkip') }]}
             value={draft.fielder ?? ''}
             onChange={(v) => onChange({ ...draft, fielder: v || null })}
           />
@@ -428,6 +446,15 @@ function SubSheet({
           ),
         )}
         <Button label={t('score.done')} variant="secondary" onPress={close} />
+      </Sheet>
+    );
+  }
+  if (mode === 'oppPit') {
+    const current = pitcherOf(state, side);
+    return (
+      <Sheet visible title={t('score.oppPitcher')} hint={t('score.oppPitcherHint')} onClose={close}>
+        <Segmented wrap equal options={opts(slotPitcherIds(side))} value={current} onChange={(id) => { if (id !== current) push({ t: 'sub', kind: 'pit', side, pid: id }); close(); }} />
+        <Button label={t('score.cancel')} variant="secondary" onPress={close} />
       </Sheet>
     );
   }
