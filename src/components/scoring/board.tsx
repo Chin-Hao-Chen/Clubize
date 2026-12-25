@@ -128,7 +128,7 @@ export function LineScore({ names, snap, score, innings, final }: { names: [stri
         </View>
         {([0, 1] as const).map((side) => (
           <View key={side} style={styles.row}>
-            <SBText style={[styles.td, styles.c, { fontWeight: '900', color: p.team }]}>{score[side]}</SBText>
+            <SBText style={[styles.td, styles.c, { fontWeight: '900', color: p.total }]}>{score[side]}</SBText>
             <SBText style={[styles.td, styles.c]}>{snap.hits[side]}</SBText>
             <SBText style={[styles.td, styles.c]}>{snap.errors[side]}</SBText>
           </View>

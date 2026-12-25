@@ -38,6 +38,11 @@ describe('warm squid-ink black', () => {
     expect([SCOREBOARD.dark.bg, SCOREBOARD.dark.panel]).toEqual([Colors.dark.background, Colors.dark.backgroundElement]);
   });
 
+  it('shows the score in white on the dark scoreboard and leaves the light one alone', () => {
+    expect([SCOREBOARD.dark.score, SCOREBOARD.dark.total]).toEqual([Colors.dark.text, Colors.dark.text]);
+    expect([SCOREBOARD.light.score, SCOREBOARD.light.total]).toEqual([Colors.light.text, '#8A5A00']);
+  });
+
   it('leaves no old black or near-black grey hard-coded in the app', () => {
     const old = /#(111111|0A0A0A|1B1B1B|171717|222222|242424|2A2A2A|2E2E2E|333333)\b/i;
     expect(sources(join(__dirname, '..')).filter((f) => old.test(readFileSync(f, 'utf8')))).toEqual([]);
