@@ -90,7 +90,7 @@ export const scoringEn = {
     pos: { P: "P", C: "C", "1B": "1B", "2B": "2B", "3B": "3B", SS: "SS", LF: "LF", CF: "CF", RF: "RF", DH: "DH" },
     posLong: { P: "P", C: "C", "1B": "1B", "2B": "2B", "3B": "3B", SS: "SS", LF: "LF", CF: "CF", RF: "RF", DH: "DH" },
     line: { r: "R", h: "H", e: "E" },
-    stat: { ip: "IP", h: "H", k: "K", bb: "BB", r: "R", ab: "AB", rbi: "RBI" },
+    stat: { ip: "IP", h: "H", batH: "H", k: "K", bb: "BB", r: "R", batR: "R", ab: "AB", rbi: "RBI" },
   },
   sandlot: {
     needBatters: "{team}: pick at least {n} batters",
@@ -288,7 +288,7 @@ export const scoringFr = {
     pos: { P: "P", C: "C", "1B": "1B", "2B": "2B", "3B": "3B", SS: "SS", LF: "LF", CF: "CF", RF: "RF", DH: "DH" },
     posLong: { P: "P", C: "C", "1B": "1B", "2B": "2B", "3B": "3B", SS: "SS", LF: "LF", CF: "CF", RF: "RF", DH: "DH" },
     line: { r: "P", h: "CS", e: "E" },
-    stat: { ip: "MN", h: "CS", k: "RP", bb: "BB", r: "P", ab: "AB", rbi: "PP" },
+    stat: { ip: "MN", h: "CS", batH: "CS", k: "RP", bb: "BB", r: "P", batR: "P", ab: "AB", rbi: "PP" },
   },
   sandlot: {
     needBatters: "{team} : choisissez au moins {n} frappeurs",
@@ -486,7 +486,7 @@ export const scoringDe = {
     pos: { P: "P", C: "C", "1B": "1B", "2B": "2B", "3B": "3B", SS: "SS", LF: "LF", CF: "CF", RF: "RF", DH: "DH" },
     posLong: { P: "P", C: "C", "1B": "1B", "2B": "2B", "3B": "3B", SS: "SS", LF: "LF", CF: "CF", RF: "RF", DH: "DH" },
     line: { r: "R", h: "H", e: "E" },
-    stat: { ip: "IP", h: "H", k: "K", bb: "BB", r: "R", ab: "AB", rbi: "RBI" },
+    stat: { ip: "IP", h: "H", batH: "H", k: "K", bb: "BB", r: "R", batR: "R", ab: "AB", rbi: "RBI" },
   },
   sandlot: {
     needBatters: "{team}: mindestens {n} Schlagleute wählen",
@@ -684,7 +684,7 @@ export const scoringZhHant = {
     pos: { P: "P", C: "C", "1B": "1B", "2B": "2B", "3B": "3B", SS: "SS", LF: "LF", CF: "CF", RF: "RF", DH: "DH" },
     posLong: { P: "P", C: "C", "1B": "1B", "2B": "2B", "3B": "3B", SS: "SS", LF: "LF", CF: "CF", RF: "RF", DH: "DH" },
     line: { r: "R", h: "H", e: "E" },
-    stat: { ip: "局數", h: "被安", k: "三振", bb: "保送", r: "失分", ab: "打數", rbi: "打點" },
+    stat: { ip: "局數", h: "被安", batH: "安打", k: "三振", bb: "保送", r: "失分", batR: "得分", ab: "打數", rbi: "打點" },
   },
   sandlot: {
     needBatters: "{team}：至少要排 {n} 位打者",
