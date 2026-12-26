@@ -35,7 +35,6 @@ function EventScreen() {
   const actions = eventActions(e, me.data!, new Date());
   const eventTeams = (teams.data ?? []).filter((x) => e.teamIds.includes(x.id));
   const mine = repliers(e, me.data!);
-  const mustLink = e.kind === 'practice' && !e.cancelled && !mine.length && !canCoach(me.data!.role);
   const venue = e.venue;
 
   return (
@@ -71,12 +70,6 @@ function EventScreen() {
       ) : null}
 
       {mine.map((p) => <RsvpCard key={p.id} event={e} player={p} enabled={actions.canReply} />)}
-      {mustLink ? (
-        <Card>
-          <T variant="small">{t('join.replyHint')}</T>
-          <Button label={t('join.goLink')} variant="secondary" icon="person-outline" onPress={() => router.push('/me')} />
-        </Card>
-      ) : null}
 
       {actions.canEdit ? (
         <Button

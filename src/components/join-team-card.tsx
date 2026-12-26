@@ -1,13 +1,11 @@
-import { router } from 'expo-router';
 import { View } from 'react-native';
 
-import { Avatar, Button, Card, Row, SectionHeader, T } from '@/components/ui';
+import { Avatar, Button, Card, Row, SectionHeader } from '@/components/ui';
 import { myPlayers, type MyContext, type TeamJoin } from '@/data/types';
 import { useLang } from '@/i18n/useLang';
 import { logoInitial } from '@/lib/club-logo-initial';
-import { canCoach } from '@/lib/roles';
 
-/** 球隊頁的「申請加入球隊」：我已連結、還不在這隊的球員；沒有連結球員時請他先連結。 */
+/** 球隊頁的「申請加入球隊」：我已連結、還不在這隊的球員。沒有連結球員的人不顯示，連結只在「我」分頁做。 */
 export function JoinTeamCard({ teamId, me, joins, onRequest, onCancel, busy }: {
   teamId: string;
   me: MyContext;
@@ -17,18 +15,11 @@ export function JoinTeamCard({ teamId, me, joins, onRequest, onCancel, busy }: {
   busy?: boolean;
 }) {
   const { t } = useLang();
-  const mine = myPlayers(me);
-  const outside = mine.filter((p) => !p.teamIds.includes(teamId));
-  if (!outside.length && (mine.length || canCoach(me.role))) return null;
+  const outside = myPlayers(me).filter((p) => !p.teamIds.includes(teamId));
+  if (!outside.length) return null;
   return (
     <Card>
       <SectionHeader title={t('join.apply')} />
-      {mine.length ? null : (
-        <>
-          <T variant="small">{t('join.linkFirst')}</T>
-          <Button label={t('join.goLink')} variant="secondary" icon="person-outline" onPress={() => router.push('/me')} />
-        </>
-      )}
       {outside.map((p) => {
         const name = `${p.firstName} ${p.lastName}`.trim();
         const waiting = joins.find((j) => j.teamId === teamId && j.playerId === p.id && j.status === 'pending');

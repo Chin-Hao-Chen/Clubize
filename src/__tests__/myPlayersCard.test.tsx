@@ -59,12 +59,20 @@ describe('my players card', () => {
 
   it('says where to join a team when my player has none, and which team is waiting', () => {
     const teamless = { ...player('a', '阿明'), teamId: null, teamIds: [] };
-    expect(render(me({ ownPlayers: [teamless] }), [])).toContain('還沒有球隊，可以到球隊頁申請加入');
+    expect(render(me({ ownPlayers: [teamless] }), [])).toContain('還沒有球隊，參加季賽請到球隊頁申請加入');
     const join = (over: Partial<TeamJoin>): TeamJoin => ({ id: 'j1', teamId: 't1', playerId: 'a', status: 'pending', requestedBy: 'u1', requesterName: '', createdAt: '', ...over });
     const html = render(me({ ownPlayers: [teamless] }), [], [join({})]);
     expect(html).toContain('等待加入：U12');
     expect(html).not.toContain('還沒有球隊');
     expect(render(me({ ownPlayers: [teamless] }), [], [join({ status: 'declined' })])).toContain('還沒有球隊');
+  });
+
+  it('explains what to do before the season to someone without players, but not to coaches or once a player exists', () => {
+    const hint = '想參加季賽活動，請先建立或連結球員，再到球隊頁申請加入球隊。';
+    expect(render(me(), [])).toContain(hint);
+    expect(render(me({ role: 'staff' }), [])).not.toContain(hint);
+    expect(render(me({ ownPlayers: [player('a', '阿明')] }), [])).not.toContain(hint);
+    expect(render(undefined, undefined)).not.toContain(hint);
   });
 
   it('hides "myself" once I am linked, but still lets me add a child', () => {

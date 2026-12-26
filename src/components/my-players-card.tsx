@@ -2,12 +2,13 @@ import { router } from 'expo-router';
 import { View } from 'react-native';
 
 import { openPlayer } from '@/components/domain';
-import { Avatar, Button, Card, Chip, Divider, Row, SectionHeader } from '@/components/ui';
+import { Avatar, Button, Card, Chip, Divider, Row, SectionHeader, T } from '@/components/ui';
 import { usePlayer } from '@/data/queries';
 import { myPlayers, type ChildRequest, type LinkRelation, type MyContext, type Player, type TeamJoin } from '@/data/types';
 import { useLang } from '@/i18n/useLang';
 import { canAddSelf } from '@/lib/children';
 import { logoInitial } from '@/lib/club-logo-initial';
+import { canCoach } from '@/lib/roles';
 
 /** 「我的球員」：我自己和小孩、等待核准的請求，以及「球員本人」「新增小孩」兩個按鈕。 */
 export function MyPlayersCard({ me, requests, joins, teamName, onUnlink, onCancel, busy }: {
@@ -31,6 +32,7 @@ export function MyPlayersCard({ me, requests, joins, teamName, onUnlink, onCance
   return (
     <Card>
       <SectionHeader title={t('me.children')} />
+      {me && !players.length && !canCoach(me.role) ? <T variant="small">{t('join.seasonHint')}</T> : null}
       {players.map((p, i) => (
         <View key={p.id}>
           {i > 0 ? <Divider /> : null}

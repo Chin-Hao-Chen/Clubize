@@ -53,8 +53,8 @@ describe('join team card', () => {
     expect(html).toContain('申請讓阿明加入');
   });
 
-  it('tells an account without players to link one first', () => {
-    expect(render(me())).toContain('先連結球員');
+  it('shows nothing to an account without players: linking only happens in Me', () => {
+    expect(render(me())).toBe('');
   });
 
   it('shows nothing to a coach without players, or when all my players are already on the team', () => {
