@@ -145,7 +145,8 @@ export function initialState(lineups: [LineupInput, LineupInput], innings: numbe
     const dh = Object.values(l.def).includes('DH');
     const lu = [...l.order, ...l.bench.filter((p) => !l.order.includes(p))];
     const def: Record<string, Pos | ''> = { ...l.def };
-    const pit = dh ? l.pitcher : (l.order.find((p) => l.def[p] === 'P') ?? null);
+    // 沒有指定打擊時投手在打序裡；沒有名單的對手投手另外指定
+    const pit = dh ? l.pitcher : (l.order.find((p) => l.def[p] === 'P') ?? l.pitcher);
     if (dh && pit && !lu.includes(pit)) lu.push(pit);
     return { lu, n: Math.max(l.order.length, 1), def, pit, gone: [], dh, slots: l.order.map((p) => [p]), hist: {}, entry: {} };
   };

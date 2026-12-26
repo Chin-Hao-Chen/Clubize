@@ -30,7 +30,7 @@ function GameScreen() {
   const me = useMe();
   const p = useSB();
   const theme = useTheme();
-  const feed = useGameFeed(id, repo.clubId, (n) => t('games.batter', { n }));
+  const feed = useGameFeed(id, repo.clubId, { batter: (n) => t('games.batter', { n }), pitcher: (n) => t('games.pitcher', { n }) });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>('log');

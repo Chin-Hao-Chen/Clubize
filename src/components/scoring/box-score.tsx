@@ -5,6 +5,7 @@ import { useI18n } from '@/i18n/v2';
 import { boxScore } from '@/lib/scoring/box';
 import { playerLabel, type GameContext } from '@/lib/scoring/data';
 import type { GameState } from '@/lib/scoring/engine';
+import { fieldErrors, isSlot } from '@/lib/scoring/slots';
 import { ip } from '@/lib/scoring/stats';
 
 // 攻守紀錄表：兩隊各一張，打者依棒次（代打、代跑排在原棒次下面），投手依上場順序
@@ -31,6 +32,9 @@ export function BoxScore({ ctx, state }: { ctx: GameContext; state: GameState })
     <View style={{ gap: 18 }}>
       {([0, 1] as const).map((side) => {
         const { batters, pitchers } = boxScore(state, side);
+        // 沒有名單的對手：失誤只記守位
+        const byPos = fieldErrors(state, side);
+        const unknown = state.errors[side] - batters.reduce((n, b) => n + b.e, 0) - byPos.reduce((n, x) => n + x.n, 0);
         return (
           <View key={side} style={{ gap: 2 }}>
             <SBText style={{ fontSize: 16, fontWeight: '800', color: p.team, marginBottom: 4 }}>{names[side]}</SBText>
@@ -41,12 +45,17 @@ export function BoxScore({ ctx, state }: { ctx: GameContext; state: GameState })
                   {b.sub ? '' : `${b.slot + 1}. `}
                   {label(b.pid)}
                 </SBText>
-                {cells([[b.entry?.toUpperCase(), ...b.pos].filter(Boolean).join('-') || (b.sub ? '–' : t('sandlot.eh')), b.ab, b.h, b.rbi, b.hr, b.e])}
+                {cells([[b.entry?.toUpperCase(), ...b.pos].filter(Boolean).join('-') || (b.sub || isSlot(b.pid) ? '–' : t('sandlot.eh')), b.ab, b.h, b.rbi, b.hr, b.e])}
               </View>
             ))}
-            {state.errors[side] > batters.reduce((n, b) => n + b.e, 0) ? (
+            {byPos.length ? (
               <SBText dim style={{ fontSize: 12, paddingTop: 4 }}>
-                {t('score.box.errNoFielder', { n: state.errors[side] - batters.reduce((n, b) => n + b.e, 0) })}
+                {t('score.box.errByPos', { list: byPos.map((x) => `${t(`score.fielder.${x.pos}`)} ${x.n}`).join(t('score.box.listSep')) })}
+              </SBText>
+            ) : null}
+            {unknown > 0 ? (
+              <SBText dim style={{ fontSize: 12, paddingTop: 4 }}>
+                {t('score.box.errNoFielder', { n: unknown })}
               </SBText>
             ) : null}
             <View style={{ height: 8 }} />

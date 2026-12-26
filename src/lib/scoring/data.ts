@@ -2,12 +2,10 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import {
-  FIELD_POSITIONS,
   replay,
   type GameEvent,
   type GameState,
   type LineupInput,
-  type Pos,
   type Side,
   type StoredEvent,
 } from "@/lib/scoring/engine";
@@ -19,6 +17,7 @@ import {
 } from "@/lib/scoring/queue";
 import { type GameRules } from "@/lib/scoring/rules";
 import { errorsBy } from "@/lib/scoring/box";
+import { isSlot, slotId, slotLineup, slotPitcherIds } from "@/lib/scoring/slots";
 import { GAME_SELECT, type GameRow } from "@/lib/scoring/game-row";
 import { watchGame } from "@/lib/scoring/feed-channel";
 import { aggregate, emptyBatting, emptyPitching } from "@/lib/scoring/stats";
@@ -68,30 +67,16 @@ export const clubRules = (innings: number): GameRules => ({
 });
 
 export const DEFAULT_SLOTS = 9;
-const slotId = (side: Side, n: number) => `slot:${side}:${n}`;
-export const isSlot = (id: string) => id.startsWith("slot:");
+export { isSlot, slotLineup };
 
-// 沒有名單的一方：第 1～N 棒，守位依序填入
-export function slotLineup(side: Side, n: number): LineupInput {
-  const order = Array.from({ length: n }, (_, i) => slotId(side, i + 1));
-  const def: Record<string, Pos> = {};
-  order.forEach((id, i) => {
-    if (i < FIELD_POSITIONS.length) def[id] = FIELD_POSITIONS[i];
-  });
-  return { order, bench: [], def, pitcher: null };
-}
+export type SlotNames = { batter: (n: number) => string; pitcher: (n: number) => string };
 
-export function slotPlayers(
-  side: Side,
-  n: number,
-  slotName: (n: number) => string,
-): RosterPlayer[] {
-  return Array.from({ length: n }, (_, i) => ({
-    id: slotId(side, i + 1),
-    name: slotName(i + 1),
-    number: null,
-    positions: [],
-  }));
+export function slotPlayers(side: Side, n: number, names: SlotNames): RosterPlayer[] {
+  const player = (id: string, name: string): RosterPlayer => ({ id, name, number: null, positions: [] });
+  return [
+    ...Array.from({ length: n }, (_, i) => player(slotId(side, i + 1), names.batter(i + 1))),
+    ...slotPitcherIds(side).map((id, i) => player(id, names.pitcher(i + 1))),
+  ];
 }
 
 type EventRow = { seq: number; payload: GameEvent };
@@ -99,7 +84,7 @@ type EventRow = { seq: number; payload: GameEvent };
 export async function loadGameContext(
   gameId: string,
   clubId: string,
-  slotName: (n: number) => string,
+  slotNames: SlotNames,
 ): Promise<GameContext> {
   const game = await must<GameRow>(
     supabase.from("games").select(GAME_SELECT).eq("id", gameId).single(),
@@ -130,8 +115,8 @@ export async function loadGameContext(
   const setup = record?.setup ?? null;
   const innings = setup?.innings ?? 7;
   const rosters: [RosterPlayer[], RosterPlayer[]] = [
-    setup?.slots[0] ? slotPlayers(0, setup.slots[0], slotName) : away,
-    setup?.slots[1] ? slotPlayers(1, setup.slots[1], slotName) : home,
+    setup?.slots[0] ? slotPlayers(0, setup.slots[0], slotNames) : away,
+    setup?.slots[1] ? slotPlayers(1, setup.slots[1], slotNames) : home,
   ];
   const players: Record<string, RosterPlayer> = {};
   for (const p of [...rosters[0], ...rosters[1]]) players[p.id] = p;
@@ -420,14 +405,14 @@ export function useScorer(ctx: GameContext) {
 export function useGameFeed(
   gameId: string,
   clubId: string,
-  slotName: (n: number) => string,
+  slotNames: SlotNames,
   active = true,
 ) {
   const [ctx, setCtx] = useState<GameContext | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const slotRef = useRef(slotName);
+  const slotRef = useRef(slotNames);
   useEffect(() => {
-    slotRef.current = slotName;
+    slotRef.current = slotNames;
   });
   const latest = useRef(0);
   const load = useCallback(async () => {
