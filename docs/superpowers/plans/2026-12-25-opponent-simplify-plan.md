@@ -31,17 +31,17 @@
 
 **Interfaces（Produces）:** `isSlot(id)`、`slotLineup(side, n): LineupInput`、`slotPitcherIds(side): string[]`、`slotFielderId(side, pos): string`、`slotFielderPos(id): Pos | null`、`hasSlotPitchers(lineup): boolean`、`slotPlayers(side, n, names: SlotNames)`、`fieldErrors(state, side): { pos: Pos; n: number }[]`
 
-- [ ] 寫失敗測試：先發投手 1、換投、換回累計、失誤守位、不存成績、舊設定重播
-- [ ] 確認失敗，實作，確認通過，commit
+- [x] 寫失敗測試：先發投手 1、換投、換回累計、失誤守位、不存成績、舊設定重播
+- [x] 確認失敗，實作，確認通過，commit
 
 ### Task 2：記分畫面、紀錄表畫面與文字
 
 **Files:** Modify `scorer.tsx`、`box-score.tsx`、`scoring-strings.ts`、`src/app/game/[id].tsx`、`live-game-card.tsx`；Test `src/__tests__/scorerOpponent.test.tsx`
 
-- [ ] 寫失敗測試：實際點按記分畫面，檢查按鈕、換投清單、上一步、失誤選單、我方不變、舊比賽不變
-- [ ] 確認失敗，實作，確認通過，commit
+- [x] 寫失敗測試：實際點按記分畫面，檢查按鈕、換投清單、上一步、失誤選單、我方不變、舊比賽不變
+- [x] 確認失敗，實作，確認通過，commit
 
 ### Task 3：驗證
 
-- [ ] 全部測試、型別檢查、lint、資料庫權限測試
-- [ ] 本機資料庫實際存一場的賽前設定、換投與完成比賽，再看畫面截圖
+- [x] 全部測試、型別檢查、lint、資料庫權限測試
+- [x] 本機資料庫實際存一場的賽前設定、換投與完成比賽，再看畫面截圖
