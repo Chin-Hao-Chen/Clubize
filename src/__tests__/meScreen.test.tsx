@@ -52,3 +52,25 @@ describe('Me screen account section', () => {
     expect(html).not.toContain(leave);
   });
 });
+
+describe('Me screen players section', () => {
+  it.each([
+    ['zh-Hant', '我的球員', '我的小孩'],
+    ['en', 'My players', 'My children'],
+    ['de', 'Meine Spieler', 'Meine Kinder'],
+    ['fr', 'Mes joueurs', 'Mes enfants'],
+  ])('is titled "my players" (%s)', async (lang, title, oldTitle) => {
+    await i18n.changeLanguage(lang);
+    const html = render();
+    expect(html).toContain(title);
+    expect(html).not.toContain(oldTitle);
+  });
+
+  it.each([
+    ['zh-Hant', '「我的球員」'],
+    ['en', 'under My players'],
+  ])('is named the same in the request confirmation (%s)', async (lang, title) => {
+    await i18n.changeLanguage(lang);
+    expect(i18n.t('addChild.sent')).toContain(title);
+  });
+});

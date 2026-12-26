@@ -211,7 +211,7 @@ export function useChildRequests(enabled = true) {
 }
 
 /**
- * 成員、名單、綁定這類改動會影響很多畫面（我的小孩、名單、首頁、成員清單），
+ * 成員、名單、綁定這類改動會影響很多畫面（我的球員、名單、首頁、成員清單），
  * 成功後把這個俱樂部的快取全部標為過期。
  */
 export function useClubAction<V, R = unknown>(fn: (repo: ReturnType<typeof useRepo>, v: V) => Promise<R>) {

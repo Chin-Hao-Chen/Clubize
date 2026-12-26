@@ -185,7 +185,7 @@
     "unread": "未讀"
   },
   "me": {
-    "children": "我的小孩",
+    "children": "我的球員",
     "coachOf": "{{teams}} 教練",
     "appearance": "外觀",
     "themeLight": "淺色",
@@ -392,7 +392,7 @@
     "pick": "從名單選",
     "notListed": "名單上沒有，輸入名字",
     "send": "送出給教練核准",
-    "sent": "已送出，等教練核准後就會出現在「我的小孩」。",
+    "sent": "已送出，等教練核准後就會出現在「我的球員」。",
     "waiting": "等待教練核准",
     "cancel": "取消請求",
     "pickOrType": "請從名單選一位，或輸入名字。",

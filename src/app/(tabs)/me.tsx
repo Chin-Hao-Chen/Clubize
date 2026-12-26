@@ -21,7 +21,7 @@ import { confirmAction, showError } from '@/lib/confirm';
 import { canCoach, canManage, roleKey } from '@/lib/roles';
 import { useTheme, type ThemePreference } from '@/theme/ThemeProvider';
 
-/** 「我」：名稱與角色、我的小孩、俱樂部、外觀、語言、帳號。 */
+/** 「我」：名稱與角色、我的球員、俱樂部、外觀、語言、帳號。 */
 export default function MeScreen() {
   const { colors, preference, setPreference } = useTheme();
   const { t, t2, lang } = useLang();

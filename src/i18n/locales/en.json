@@ -191,7 +191,7 @@
     "unread": "Unread"
   },
   "me": {
-    "children": "My children",
+    "children": "My players",
     "coachOf": "Coach of {{teams}}",
     "appearance": "Appearance",
     "themeLight": "Light",
@@ -398,7 +398,7 @@
     "pick": "Pick from the roster",
     "notListed": "Not listed? Type the name",
     "send": "Send to the coach",
-    "sent": "Sent. Your child appears under My children once a coach approves.",
+    "sent": "Sent. Your child appears under My players once a coach approves.",
     "waiting": "Waiting for a coach",
     "cancel": "Cancel request",
     "pickOrType": "Pick someone from the roster or type a name.",
