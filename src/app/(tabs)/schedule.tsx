@@ -9,7 +9,7 @@ import { useEvents, useMe, useTeams } from '@/data/queries';
 import { useLang } from '@/i18n/useLang';
 import { clubDateKey, formatFullDate, localeFor } from '@/lib/dates';
 import { canCoach } from '@/lib/roles';
-import { dayMarks, monthRange } from '@/lib/schedule';
+import { dayMarks, hasTeam, monthRange } from '@/lib/schedule';
 
 /** 行程分頁：上方月曆、下方這個月（或選到的那天）的活動。 */
 export default function ScheduleScreen() {
@@ -28,7 +28,7 @@ export default function ScheduleScreen() {
   return (
     <Screen onRefresh={() => events.refetch()}>
       {coach ? <Button label={t('editor.newEvent')} icon="add" onPress={() => router.push('/event/edit')} /> : null}
-      {coach ? null : (
+      {coach || !me.data || !hasTeam(me.data) ? null : (
         <Segmented
           options={[
             { key: 'mine', label: t('schedule.myTeams') },

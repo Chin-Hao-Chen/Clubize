@@ -386,19 +386,21 @@
     "requesterLeft": "送出請求的人已經離開俱樂部。",
     "alreadyDecided": "這筆請求已經處理過了。",
     "existingSelf": "{{parent}} 說自己就是 {{child}}（{{team}}）",
-    "newSelf": "{{parent}} 想把自己加為球員 {{child}}，加入 {{team}}"
+    "newSelf": "{{parent}} 想把自己加為球員 {{child}}，加入 {{team}}",
+    "join": "{{parent}} 申請讓 {{child}} 加入 {{team}}",
+    "sameName": "俱樂部裡還有同名的球員（{{teams}}）。如果是同一人，請拒絕，並請對方改用連結已有的球員。",
+    "notLinked": "對方已經不是這位球員的本人或家長。",
+    "existingNoTeam": "{{parent}} 說自己是 {{child}} 的家長",
+    "existingSelfNoTeam": "{{parent}} 說自己就是 {{child}}"
   },
   "addChild": {
     "title": "新增小孩",
-    "team": "在哪一隊？",
     "pick": "從名單選",
-    "notListed": "名單上沒有，輸入名字",
+    "notListed": "新建球員",
     "send": "送出給教練核准",
     "sent": "已送出，等教練核准後就會出現在「我的球員」。",
     "waiting": "等待教練核准",
     "cancel": "取消請求",
-    "pickOrType": "請從名單選一位，或輸入名字。",
-    "nameRequired": "請輸入名字。",
     "unlink": "解除綁定",
     "unlinkTitle": "要解除和 {{name}} 的綁定嗎？",
     "unlinkBody": "你會收不到這位球員的活動與通知。之後可以再送出請求。",
@@ -410,9 +412,28 @@
     "search": "搜尋名字",
     "noMatch": "找不到這個名字。",
     "linked": "已綁定",
-    "teamRequired": "請選擇球隊。",
     "playerTaken": "這位球員已經綁定其他帳號了。",
     "alreadyPlayer": "這個帳號在俱樂部裡已經有球員本人了。",
-    "selfPending": "你已經有一筆本人申請在等核准。"
+    "selfPending": "你已經有一筆本人申請在等核准。",
+    "create": "建立球員",
+    "createHint": "建立後就能回覆練習。要參加比賽，請到球隊頁申請加入球隊。",
+    "sameName": "俱樂部裡已經有同名的球員，是不是同一位？",
+    "useThis": "是這位，申請連結",
+    "createAnyway": "不是，建立新的球員",
+    "notInClub": "這位球員已經不在這個俱樂部了。"
+  },
+  "join": {
+    "apply": "申請加入球隊",
+    "request": "申請讓{{name}}加入",
+    "waiting": "等待教練核准",
+    "cancel": "取消申請",
+    "alreadyOnTeam": "這位球員已經在這支球隊了。",
+    "noTeam": "沒有球隊",
+    "noTeamHint": "還沒有球隊，參加季賽請到球隊頁申請加入",
+    "pendingTeams": "等待加入：{{teams}}",
+    "seasonHint": "想參加季賽活動，請先建立或連結球員，再到球隊頁申請加入球隊。連結球員後也能回覆練習。",
+    "othersComing": "其他會來的人",
+    "fromClub": "從俱樂部的球員加入",
+    "add": "加入這隊"
   }
 }

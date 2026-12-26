@@ -5,11 +5,12 @@ import { View } from 'react-native';
 import { EventRow, openEvent, PostRow } from '@/components/domain';
 import { LiveGames } from '@/components/live-game-card';
 import { Button, Card, Chip, Divider, Empty, ErrorView, Loading, Screen, SectionHeader, T } from '@/components/ui';
-import { useAttendance, useAttendanceSummary, useChildRequests, useEvents, useMe, usePosts, useTeams } from '@/data/queries';
+import { useAttendance, useAttendanceSummary, useChildRequests, useEvents, useMe, usePosts, useTeamJoins, useTeams } from '@/data/queries';
 import type { ClubEvent, Player } from '@/data/types';
 import { useLang } from '@/i18n/useLang';
 import { formatTime, upcomingRange } from '@/lib/dates';
 import { homeCards } from '@/lib/home-cards';
+import { hasTeam } from '@/lib/schedule';
 import { useTheme } from '@/theme/ThemeProvider';
 
 /** 首頁：進行中比賽的比分、每位小孩（或本人）的下一個活動、教練待辦，再來是最新公告。 */
@@ -60,7 +61,7 @@ export default function HomeScreen() {
         )}
       </Card>
 
-      {cards.children.length === 0 && !cards.coach ? (
+      {me.data && !hasTeam(me.data) && !cards.coach ? (
         <Card>
           <SectionHeader title={t('schedule.upcoming')} actionLabel={t('common.seeAll')} onAction={() => router.push('/schedule')} />
           {list.length ? (
@@ -110,7 +111,8 @@ function CoachCard({ event }: { event: ClubEvent | null }) {
   const { t } = useLang();
   const summary = useAttendanceSummary(event?.id, !!event);
   const requests = useChildRequests();
-  const pending = (requests.data ?? []).filter((r) => r.status === 'pending').length;
+  const joins = useTeamJoins();
+  const pending = [...(requests.data ?? []), ...(joins.data ?? [])].filter((r) => r.status === 'pending').length;
   return (
     <Card>
       <T variant="heading">{t('home.coachTools')}</T>

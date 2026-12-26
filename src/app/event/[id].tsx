@@ -6,13 +6,14 @@ import { Linking, Platform, Pressable, StyleSheet, Switch, View } from 'react-na
 
 import { eventKindKey, eventTone } from '@/components/domain';
 import { Button, Card, Chip, Divider, ErrorView, Loading, Row, Screen, SectionHeader, T, type IconName } from '@/components/ui';
-import { useAttendance, useAttendanceSummary, useEvent, useMe, usePlayers, useSetCheckIn, useSetRsvp, useTeams } from '@/data/queries';
-import { myPlayers, type AbsenceReason, type ClubEvent, type Player, type RsvpStatus, type Team } from '@/data/types';
+import { useAttendance, useAttendanceSummary, useClubPlayers, useEvent, useMe, usePlayers, useSetCheckIn, useSetRsvp, useTeams } from '@/data/queries';
+import { attendingIds } from '@/data/mappers';
+import type { AbsenceReason, ClubEvent, Player, RsvpStatus, Team } from '@/data/types';
 import { useLang } from '@/i18n/useLang';
 import { mapUrl } from '@/lib/club-info';
 import { showError } from '@/lib/confirm';
 import { formatFullDate, formatTime, formatTimeRange } from '@/lib/dates';
-import { eventActions } from '@/lib/event-actions';
+import { eventActions, repliers } from '@/lib/event-actions';
 import { canCoach, type Role } from '@/lib/roles';
 import { radius, space } from '@/theme/palette';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -33,7 +34,7 @@ function EventScreen() {
   const e = event.data!;
   const actions = eventActions(e, me.data!, new Date());
   const eventTeams = (teams.data ?? []).filter((x) => e.teamIds.includes(x.id));
-  const mine = myPlayers(me.data!).filter((p) => p.teamIds.some((t) => e.teamIds.includes(t)));
+  const mine = repliers(e, me.data!);
   const venue = e.venue;
 
   return (
@@ -211,25 +212,51 @@ function CoachPanel({ event, teams, canCheckIn }: { event: ClubEvent; teams: Tea
       {teams.map((team) => (
         <TeamCheckIn key={team.id} event={event} team={team} showName={teams.length > 1} canCheckIn={canCheckIn} />
       ))}
+      {event.kind === 'practice' ? <DropInCheckIn event={event} teams={teams} canCheckIn={canCheckIn} /> : null}
     </Card>
   );
 }
 
+/** 練習時，不在活動球隊上、但回覆會來（或已經點到）的人。 */
+function DropInCheckIn({ event, teams, canCheckIn }: { event: ClubEvent; teams: Team[]; canCheckIn: boolean }) {
+  const { t } = useLang();
+  const attendance = useAttendance(event.id);
+  const players = useClubPlayers();
+  const others = (players.data ?? []).filter((p) => !p.teamIds.some((id) => event.teamIds.includes(id)));
+  const coming = new Set(attendingIds(event.kind, [], attendance.data ?? []));
+  const list = others.filter((p) => coming.has(p.id));
+  if (!list.length) return null;
+  return (
+    <View>
+      {teams.length ? <T variant="caption">{t('join.othersComing')}</T> : null}
+      <CheckInRows event={event} players={list} canCheckIn={canCheckIn} />
+    </View>
+  );
+}
+
 function TeamCheckIn({ event, team, showName, canCheckIn }: { event: ClubEvent; team: Team; showName: boolean; canCheckIn: boolean }) {
+  const players = usePlayers(team.id);
+  return (
+    <View>
+      {showName ? <T variant="caption">{team.name}</T> : null}
+      <CheckInRows event={event} players={players.data ?? []} canCheckIn={canCheckIn} />
+    </View>
+  );
+}
+
+/** 每位球員一列：回覆狀態與點名開關。 */
+function CheckInRows({ event, players, canCheckIn }: { event: ClubEvent; players: Player[]; canCheckIn: boolean }) {
   const { t } = useLang();
   const { colors } = useTheme();
   const attendance = useAttendance(event.id);
-  const players = usePlayers(team.id);
   const checkIn = useSetCheckIn();
   // 名字左邊的色點：出席綠、請假橘、不確定黃、未回覆灰
   const dot = (s: RsvpStatus | null | undefined) =>
     s === 'going' ? colors.okFg : s === 'absent' ? colors.orangeFg : s === 'maybe' ? colors.warnFg : colors.line;
 
-
   return (
     <View>
-      {showName ? <T variant="caption">{team.name}</T> : null}
-      {players.data?.map((p, i) => {
+      {players.map((p, i) => {
         const a = attendance.data?.find((x) => x.playerId === p.id);
         const reason = a?.status === 'absent' && a.reason ? t(`event.reasons.${a.reason}`, { defaultValue: a.reason }) : null;
         const status = a?.status ? t(`event.${a.status}`) : t('event.noReply');
@@ -237,7 +264,7 @@ function TeamCheckIn({ event, team, showName, canCheckIn }: { event: ClubEvent; 
           <View key={p.id}>
             {i > 0 ? <Divider /> : null}
             <Row
-              title={`#${p.jerseyNumber ?? '–'} ${p.firstName} ${p.lastName}`.trim()}
+              title={`${p.jerseyNumber || p.teamIds.length ? `#${p.jerseyNumber ?? '–'} ` : ''}${p.firstName} ${p.lastName}`.trim()}
               subtitle={[status, reason].filter(Boolean).join(' · ')}
               left={<View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: dot(a?.status) }} />}
               right={

@@ -1,6 +1,9 @@
-import type { ClubEvent } from '@/data/types';
+import { myPlayers, type ClubEvent, type MyContext } from '@/data/types';
 
 import { addDays, clubDateKey, clubWallTimeToIso } from './dates';
+
+/** 我或小孩有沒有在任何球隊上；沒有的話行程與首頁看全俱樂部。 */
+export const hasTeam = (me: Pick<MyContext, 'children' | 'ownPlayers'>): boolean => myPlayers(me).some((p) => p.teamIds.length > 0);
 
 /** 月曆上每一天的標記（俱樂部時區的日期）：有比賽標 game，其他活動標 event；取消的不算。 */
 export function dayMarks(events: ClubEvent[]): Map<string, 'game' | 'event'> {

@@ -5,74 +5,111 @@ import { View } from 'react-native';
 import { TextField } from '@/components/form';
 import { Button, Card, Empty, ErrorView, Loading, Screen, T } from '@/components/ui';
 import { RequireRepo } from '@/data/DataProvider';
-import { useChildRequests, useClubAction, useMe, usePlayer, useTeams } from '@/data/queries';
-import type { ChildRequest } from '@/data/types';
+import { useChildRequests, useClubAction, useClubPlayers, useMe, usePlayer, useTeamJoins, useTeams } from '@/data/queries';
+import type { ChildRequest, TeamJoin } from '@/data/types';
 import { useLang } from '@/i18n/useLang';
-import { childErrorKey } from '@/lib/children';
+import { childErrorKey, sameName } from '@/lib/children';
 import { showError } from '@/lib/confirm';
 import { parseJersey } from '@/lib/members';
 import { canCoach } from '@/lib/roles';
 
-/** 一筆連結球員的請求（本人或小孩）：選名單上的球員只需核准；輸入新名字時可以順便給背號。 */
-function RequestCard({ req, teamName }: { req: ChildRequest; teamName: string }) {
-  const { t } = useLang();
-  const player = usePlayer(req.playerId ?? '');
-  const [jersey, setJersey] = useState('');
-  const decide = useClubAction((repo, v: { approve: boolean; jersey: number | null }) => repo.decideChildLink(req.id, v.approve, v.jersey));
-  const isNew = !req.playerId;
-  const text = req.relation === 'self' ? (isNew ? 'requests.newSelf' : 'requests.existingSelf') : isNew ? 'requests.newChild' : 'requests.existing';
-  const child = isNew
-    ? `${req.firstName ?? ''} ${req.lastName ?? ''}`.trim()
-    : player.data ? `${player.data.firstName} ${player.data.lastName}`.trim() : '…';
-  const parsed = parseJersey(jersey);
+type Decision = { approve: boolean; jersey: number | null };
 
+/** 一張待核准的卡：說明、可選的背號、拒絕與核准。 */
+function DecisionCard({ text, warning, askJersey, busy, decide }: {
+  text: string;
+  warning?: string | null;
+  askJersey: boolean;
+  busy: boolean;
+  decide: (d: Decision) => Promise<unknown>;
+}) {
+  const { t } = useLang();
+  const [jersey, setJersey] = useState('');
+  const parsed = parseJersey(jersey);
   const go = async (approve: boolean) => {
     try {
-      await decide.mutateAsync({ approve, jersey: approve && parsed.ok ? parsed.value : null });
+      await decide({ approve, jersey: approve && parsed.ok ? parsed.value : null });
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e);
       const key = childErrorKey(msg);
       showError(t('common.error'), key ? t(key) : msg);
     }
   };
-
   return (
     <Card>
-      <T variant="bodyStrong">
-        {t(text, { parent: req.requesterName || '—', child, team: teamName })}
-      </T>
-      {isNew ? (
+      <T variant="bodyStrong">{text}</T>
+      {warning ? <T variant="small">{warning}</T> : null}
+      {askJersey ? (
         <TextField label={t('requests.jerseyOptional')} value={jersey} onChangeText={setJersey} keyboardType="number-pad" maxLength={2} error={parsed.ok ? null : t('roster.badJersey')} />
       ) : null}
       <View style={{ flexDirection: 'row', gap: 8 }}>
         <View style={{ flex: 1 }}>
-          <Button label={t('requests.decline')} variant="secondary" disabled={decide.isPending} onPress={() => go(false)} />
+          <Button label={t('requests.decline')} variant="secondary" disabled={busy} onPress={() => go(false)} />
         </View>
         <View style={{ flex: 1 }}>
-          <Button label={t('requests.approve')} disabled={decide.isPending || !parsed.ok} onPress={() => go(true)} />
+          <Button label={t('requests.approve')} disabled={busy || !parsed.ok} onPress={() => go(true)} />
         </View>
       </View>
     </Card>
   );
 }
 
-/** 待核准的球員請求：管理員與教練職員處理。 */
+/** 連結球員的請求（本人或小孩）。舊版 App 送的可能是新名字加球隊，可以順便給背號。 */
+function LinkCard({ req, teamNames }: { req: ChildRequest; teamNames: (ids: string[]) => string }) {
+  const { t } = useLang();
+  const player = usePlayer(req.playerId ?? '');
+  const decide = useClubAction((repo, v: Decision) => repo.decideChildLink(req.id, v.approve, v.jersey));
+  const isNew = !req.playerId;
+  const self = req.relation === 'self';
+  const child = isNew
+    ? `${req.firstName ?? ''} ${req.lastName ?? ''}`.trim()
+    : player.data ? `${player.data.firstName} ${player.data.lastName}`.trim() : '…';
+  const team = teamNames(req.teamId ? [req.teamId] : (player.data?.teamIds ?? []));
+  const key = isNew ? (self ? 'newSelf' : 'newChild') : self ? (team ? 'existingSelf' : 'existingSelfNoTeam') : team ? 'existing' : 'existingNoTeam';
+  return <DecisionCard text={t(`requests.${key}`, { parent: req.requesterName || '—', child, team })} askJersey={isNew} busy={decide.isPending} decide={decide.mutateAsync} />;
+}
+
+/** 申請加入球隊；俱樂部有同名球員時提醒教練，避免同一個人有兩份資料。 */
+function JoinCard({ join, teamNames }: { join: TeamJoin; teamNames: (ids: string[]) => string }) {
+  const { t } = useLang();
+  const players = useClubPlayers();
+  const decide = useClubAction((repo, v: Decision) => repo.decideTeamJoin(join.id, v.approve, v.jersey));
+  const p = players.data?.find((x) => x.id === join.playerId);
+  const twins = p ? sameName(players.data ?? [], p.firstName, p.lastName).filter((x) => x.id !== p.id) : [];
+  return (
+    <DecisionCard
+      text={t('requests.join', { parent: join.requesterName || '—', child: p ? `${p.firstName} ${p.lastName}`.trim() : '…', team: teamNames([join.teamId]) })}
+      warning={twins.length ? t('requests.sameName', { teams: twins.map((x) => teamNames(x.teamIds) || t('join.noTeam')).join('、') }) : null}
+      askJersey
+      busy={decide.isPending}
+      decide={decide.mutateAsync}
+    />
+  );
+}
+
+/** 待核准的球員請求：連結球員、加入球隊。管理員與教練職員處理。 */
 function RequestsScreen() {
   const { t } = useLang();
   const me = useMe();
   const allowed = canCoach(me.data?.role);
   const requests = useChildRequests(allowed);
+  const joins = useTeamJoins(allowed);
   const teams = useTeams();
+  const refresh = () => { requests.refetch(); joins.refetch(); };
 
-  if (me.isLoading || (allowed && requests.isLoading)) return <Loading />;
-  if (requests.error) return <ErrorView error={requests.error} onRetry={requests.refetch} />;
-  const pending = (requests.data ?? []).filter((r) => r.status === 'pending');
-  const teamName = (id: string) => teams.data?.find((x) => x.id === id)?.name ?? '';
+  if (me.isLoading || (allowed && (requests.isLoading || joins.isLoading))) return <Loading />;
+  const failed = requests.error ?? joins.error;
+  if (failed) return <ErrorView error={failed} onRetry={refresh} />;
+  const links = (requests.data ?? []).filter((r) => r.status === 'pending');
+  const waiting = (joins.data ?? []).filter((j) => j.status === 'pending');
+  const teamNames = (ids: string[]) => ids.map((id) => teams.data?.find((x) => x.id === id)?.name).filter(Boolean).join('、');
 
   return (
-    <Screen onRefresh={() => requests.refetch()}>
+    <Screen onRefresh={refresh}>
       <Stack.Screen options={{ title: t('requests.title') }} />
-      {pending.length ? pending.map((r) => <RequestCard key={r.id} req={r} teamName={teamName(r.teamId)} />) : <Empty text={t('requests.none')} />}
+      {links.map((r) => <LinkCard key={r.id} req={r} teamNames={teamNames} />)}
+      {waiting.map((j) => <JoinCard key={j.id} join={j} teamNames={teamNames} />)}
+      {links.length || waiting.length ? null : <Empty text={t('requests.none')} />}
     </Screen>
   );
 }

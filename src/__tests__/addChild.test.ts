@@ -1,31 +1,24 @@
 import zhHant from '@/i18n/locales/zh-Hant.json';
 import type { ChildRequest, Player } from '@/data/types';
-import { accountErrorKey, canAddSelf, childErrorKey, childRequestInput, playerOptions } from '@/lib/children';
+import { accountErrorKey, canAddSelf, childErrorKey, playerOptions, sameName } from '@/lib/children';
 
 const player = (id: string, over: Partial<Player> = {}): Player => ({
   id, teamId: 't1', teamIds: ['t1'], firstName: id, lastName: '', jerseyNumber: null, position: null, bats: null, throws: null, userId: null, ...over,
 });
 
-describe('childRequestInput', () => {
-  const base = { teamId: null, mode: 'pick' as const, player: null, firstName: '', lastName: '' };
-
-  it('sends a roster pick with the team that player is on, without asking for a team', () => {
-    expect(childRequestInput({ ...base, player: player('p1', { teamId: 't2', teamIds: ['t2', 't3'] }) })).toEqual({ ok: true, value: { teamId: 't2', pick: { playerId: 'p1' } } });
+describe('sameName', () => {
+  const list = [player('a', { firstName: '小明', lastName: '王' }), player('b', { firstName: 'Tom', lastName: 'Lee' })];
+  it('finds a player with the same name whatever the case, spaces or order', () => {
+    expect(sameName(list, ' tom ', 'LEE').map((p) => p.id)).toEqual(['b']);
+    expect(sameName(list, '王小明', '').map((p) => p.id)).toEqual(['a']);
+    expect(sameName(list, '王', '小明').map((p) => p.id)).toEqual(['a']);
   });
-  it('asks to pick or type when nothing is chosen', () => {
-    expect(childRequestInput(base)).toEqual({ ok: false, error: 'pickOrType' });
+  it('does not match only part of a name', () => {
+    expect(sameName(list, 'Tom', '')).toEqual([]);
+    expect(sameName(list, '', '')).toEqual([]);
   });
-  it('sends a typed name, trimmed', () => {
-    expect(childRequestInput({ ...base, teamId: 't1', mode: 'type', firstName: ' 小明 ', lastName: ' 王 ' })).toEqual({
-      ok: true,
-      value: { teamId: 't1', pick: { firstName: '小明', lastName: '王' } },
-    });
-  });
-  it('needs a first name when typing', () => {
-    expect(childRequestInput({ ...base, teamId: 't1', mode: 'type', firstName: '  ', lastName: '王' })).toEqual({ ok: false, error: 'nameRequired' });
-  });
-  it('needs a team when typing', () => {
-    expect(childRequestInput({ ...base, mode: 'type', firstName: '小明' })).toEqual({ ok: false, error: 'teamRequired' });
+  it('lists a player on two teams once', () => {
+    expect(sameName([list[1], { ...list[1], teamId: 't2' }], 'Tom', 'Lee')).toHaveLength(1);
   });
 });
 
@@ -103,6 +96,9 @@ describe('childErrorKey', () => {
     ['player taken', 'addChild.playerTaken'],
     ['already player', 'addChild.alreadyPlayer'],
     ['self pending', 'addChild.selfPending'],
+    ['not in club', 'addChild.notInClub'],
+    ['not linked', 'requests.notLinked'],
+    ['already on team', 'join.alreadyOnTeam'],
   ])('translates %s', (msg, key) => {
     expect(childErrorKey(msg)).toBe(key);
   });

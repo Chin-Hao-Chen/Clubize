@@ -4,7 +4,6 @@ import type { Role } from '@/lib/roles';
 import type {
   Attendance,
   AttendanceSummary,
-  ChildPick,
   ChildRequest,
   LinkRelation,
   Club,
@@ -15,11 +14,13 @@ import type {
   MyContext,
   NewPlayerInput,
   Player,
+  PlayerName,
   Post,
   PostInput,
   RsvpStatus,
   SeasonStats,
   Team,
+  TeamJoin,
   Venue,
 } from './types';
 
@@ -38,7 +39,7 @@ export interface ClubRepository {
   listTeams(): Promise<Team[]>;
   getTeam(teamId: string): Promise<Team>;
   listPlayers(teamId: string): Promise<Player[]>;
-  /** 全俱樂部各隊名單上的球員，一人多隊只列一次。 */
+  /** 全俱樂部的球員，包含沒有球隊的；一人多隊只列一次。 */
   listClubPlayers(): Promise<Player[]>;
   getPlayer(playerId: string): Promise<Player>;
 
@@ -75,14 +76,23 @@ export interface ClubRepository {
   /** 這位成員負責哪些球隊（球隊 id）。 */
   listStaffTeams(userId: string): Promise<string[]>;
   setTeamStaff(teamId: string, userId: string, on: boolean): Promise<void>;
-  addPlayer(teamId: string, input: NewPlayerInput): Promise<string>;
+  /** teamId 為 null：先不分隊。 */
+  addPlayer(teamId: string | null, input: NewPlayerInput): Promise<string>;
   updateRosterEntry(teamId: string, playerId: string, jersey: number | null, position: string | null): Promise<void>;
   endRosterEntry(teamId: string, playerId: string): Promise<void>;
   listChildRequests(): Promise<ChildRequest[]>;
-  requestChildLink(teamId: string, pick: ChildPick, relation: LinkRelation): Promise<string>;
+  /** 連結已有的球員，要教練核准。 */
+  requestPlayerLink(playerId: string, relation: LinkRelation): Promise<string>;
+  /** 新建自己或小孩的球員資料，不用核准，還沒有球隊。 */
+  createMyPlayer(name: PlayerName, relation: LinkRelation): Promise<string>;
   cancelChildLink(id: string): Promise<void>;
   /** 核准回傳球員 id；拒絕回傳 null。 */
   decideChildLink(id: string, approve: boolean, jersey: number | null): Promise<string | null>;
+  addExistingPlayer(teamId: string, playerId: string, jersey: number | null): Promise<void>;
+  listTeamJoins(): Promise<TeamJoin[]>;
+  requestTeamJoin(teamId: string, playerId: string): Promise<string>;
+  cancelTeamJoin(id: string): Promise<void>;
+  decideTeamJoin(id: string, approve: boolean, jersey: number | null): Promise<void>;
   deleteMyAccount(): Promise<void>;
   // ---------- 補齊 main 版功能 ----------
   createTeam(name: string): Promise<string>;

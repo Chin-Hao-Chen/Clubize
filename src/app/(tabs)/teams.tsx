@@ -4,6 +4,7 @@ import { View } from 'react-native';
 import { ClubCircle } from '@/components/club-mark';
 import { openTeam } from '@/components/domain';
 import { TextField } from '@/components/form';
+import { AddClubPlayerForm } from '@/components/roster';
 import { Badge, Button, Card, Chip, Divider, Empty, ErrorView, Loading, Row, Screen, SectionHeader, T } from '@/components/ui';
 import { useClub, useClubAction, useMe, useTeams } from '@/data/queries';
 import { myPlayers } from '@/data/types';
@@ -58,8 +59,21 @@ export default function TeamsScreen() {
         )}
       </Card>
 
-      {canCoach(me.data?.role) ? <AddTeam /> : null}
+      {canCoach(me.data?.role) ? <><AddTeam /><AddPlayer /></> : null}
     </Screen>
+  );
+}
+
+/** 管理員與教練新增球員，可以先不分隊，之後讓新帳號連結。 */
+function AddPlayer() {
+  const { t } = useLang();
+  const [open, setOpen] = useState(false);
+  if (!open) return <Button label={t('roster.add')} icon="person-add-outline" variant="secondary" onPress={() => setOpen(true)} />;
+  return (
+    <Card>
+      <AddClubPlayerForm onDone={() => setOpen(false)} />
+      <Button label={t('common.cancel')} variant="secondary" onPress={() => setOpen(false)} />
+    </Card>
   );
 }
 

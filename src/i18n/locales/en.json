@@ -392,19 +392,21 @@
     "requesterLeft": "The person who sent this has left the club.",
     "alreadyDecided": "This request was already handled.",
     "existingSelf": "{{parent}} says they are {{child}} ({{team}})",
-    "newSelf": "{{parent}} wants to join {{team}} as the player {{child}}"
+    "newSelf": "{{parent}} wants to join {{team}} as the player {{child}}",
+    "join": "{{parent}} asks for {{child}} to join {{team}}",
+    "sameName": "The club has another player with this name ({{teams}}). If it is the same person, decline and ask them to link the existing player.",
+    "notLinked": "This person is no longer linked to the player.",
+    "existingNoTeam": "{{parent}} says they are a parent of {{child}}",
+    "existingSelfNoTeam": "{{parent}} says they are {{child}}"
   },
   "addChild": {
     "title": "Add my child",
-    "team": "Which team?",
     "pick": "Pick from the roster",
-    "notListed": "Not listed? Type the name",
+    "notListed": "New player",
     "send": "Send to the coach",
     "sent": "Sent. Your child appears under My players once a coach approves.",
     "waiting": "Waiting for a coach",
     "cancel": "Cancel request",
-    "pickOrType": "Pick someone from the roster or type a name.",
-    "nameRequired": "Please type a first name.",
     "unlink": "Unlink",
     "unlinkTitle": "Unlink {{name}}?",
     "unlinkBody": "You will stop getting this player's events and notifications. You can ask again later.",
@@ -416,9 +418,28 @@
     "search": "Search names",
     "noMatch": "No player with that name.",
     "linked": "Linked",
-    "teamRequired": "Please choose a team.",
     "playerTaken": "This player is already linked to another account.",
     "alreadyPlayer": "This account is already linked to a player in this club.",
-    "selfPending": "You already have a request for yourself waiting."
+    "selfPending": "You already have a request for yourself waiting.",
+    "create": "Create player",
+    "createHint": "Once created you can reply to practices. To play games, ask to join a team on its page.",
+    "sameName": "The club already has a player with this name. Is it the same person?",
+    "useThis": "Yes, ask to link",
+    "createAnyway": "No, create a new player",
+    "notInClub": "This player is no longer in this club."
+  },
+  "join": {
+    "apply": "Join this team",
+    "request": "Ask for {{name}} to join",
+    "waiting": "Waiting for a coach",
+    "cancel": "Cancel request",
+    "alreadyOnTeam": "This player is already on this team.",
+    "noTeam": "No team",
+    "noTeamHint": "No team yet. To play in the season, ask to join on a team's page",
+    "pendingTeams": "Waiting to join: {{teams}}",
+    "seasonHint": "To play in the season, first create or link a player, then ask to join on a team's page. With a linked player you can also reply to practices.",
+    "othersComing": "Others coming",
+    "fromClub": "Add a club player",
+    "add": "Add to this team"
   }
 }
