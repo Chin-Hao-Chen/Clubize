@@ -1,26 +1,13 @@
-import type { ChildPick, ChildRequest, LinkRelation, MyContext, Player } from '@/data/types';
+import type { ChildRequest, LinkRelation, MyContext, Player } from '@/data/types';
 import { rosterChoices } from '@/lib/members';
 
-export type ChildForm = {
-  /** pick：從全俱樂部名單選；type：名單上沒有，自己選球隊並輸入名字。 */
-  mode: 'pick' | 'type';
-  player: Player | null;
-  teamId: string | null;
-  firstName: string;
-  lastName: string;
-};
+const plain = (s: string) => s.toLowerCase().replace(/\s+/g, '');
 
-/** 連結球員表單 → 要送出的請求，或要顯示的錯誤。從名單選時用那位球員所在的球隊。 */
-export function childRequestInput(
-  form: ChildForm,
-): { ok: true; value: { teamId: string; pick: ChildPick } } | { ok: false; error: 'pickOrType' | 'teamRequired' | 'nameRequired' } {
-  if (form.mode === 'pick') {
-    return form.player ? { ok: true, value: { teamId: form.player.teamId, pick: { playerId: form.player.id } } } : { ok: false, error: 'pickOrType' };
-  }
-  if (!form.teamId) return { ok: false, error: 'teamRequired' };
-  const firstName = form.firstName.trim();
-  if (!firstName) return { ok: false, error: 'nameRequired' };
-  return { ok: true, value: { teamId: form.teamId, pick: { firstName, lastName: form.lastName.trim() } } };
+/** 俱樂部裡同名的球員（不分大小寫、空格與姓名順序），新建前先提示，避免同一個人建兩次。 */
+export function sameName(players: Player[], firstName: string, lastName: string): Player[] {
+  const name = plain(firstName + lastName);
+  if (!name) return [];
+  return rosterChoices(players).filter((p) => plain(p.firstName + p.lastName) === name || plain(p.lastName + p.firstName) === name);
 }
 
 /** 能不能申請「球員本人」：還沒有本人、也沒有待核准的本人請求。資料還沒載入時先不顯示。 */
@@ -37,7 +24,6 @@ export function playerOptions(
   query: string,
 ): { player: Player; linked: boolean }[] {
   const mine = new Set([...me.ownPlayers, ...me.children].map((p) => p.id));
-  const plain = (s: string) => s.toLowerCase().replace(/\s+/g, '');
   const q = plain(query);
   return rosterChoices(players)
     .filter((p) => plain(p.firstName + p.lastName).includes(q) || plain(p.lastName + p.firstName).includes(q))
@@ -58,6 +44,9 @@ const CHILD_ERRORS: Record<string, string> = {
   'player taken': 'addChild.playerTaken',
   'already player': 'addChild.alreadyPlayer',
   'self pending': 'addChild.selfPending',
+  'not in club': 'addChild.notInClub',
+  'not linked': 'requests.notLinked',
+  'already on team': 'join.alreadyOnTeam',
 };
 
 /** 連結球員與核准時資料庫錯誤的翻譯鍵；不認得的回傳 null。 */

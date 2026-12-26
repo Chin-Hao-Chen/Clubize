@@ -1,9 +1,10 @@
 import type { AppNotification } from '@/lib/notification-text';
 import type { Role } from '@/lib/roles';
 
-import { summarize } from './mappers';
+import { attendingIds, summarize } from './mappers';
+import { hasTeam } from '@/lib/schedule';
 import type { ClubRepository, EventScope, PostFilter } from './repository';
-import { myPlayers, type Attendance, type ChildPick, type ChildRequest, type Member, type NewPlayerInput, type Club, type ClubEvent, type EventInput, type LinkRelation, type MyContext, type Player, type Post, type PostInput, type RsvpStatus, type Team, type Venue } from './types';
+import { myPlayers, type Attendance, type ChildRequest, type Member, type NewPlayerInput, type Club, type ClubEvent, type EventInput, type LinkRelation, type MyContext, type Player, type PlayerName, type Post, type PostInput, type RsvpStatus, type Team, type TeamJoin, type Venue } from './types';
 
 export type FakeData = {
   club: Club;
@@ -18,6 +19,7 @@ export type FakeData = {
   members?: Member[];
   teamStaff?: { teamId: string; userId: string }[];
   childRequests?: ChildRequest[];
+  teamJoins?: TeamJoin[];
 };
 
 const notFound = (what: string) => new Error(`${what} not found`);
@@ -53,7 +55,7 @@ export class FakeRepository implements ClubRepository {
   }
   async listClubPlayers() {
     const active = new Set((await this.listTeams()).map((t) => t.id));
-    return this.data.players.filter((p) => p.teamIds.some((t) => active.has(t)));
+    return this.data.players.filter((p) => !p.teamIds.length || p.teamIds.some((t) => active.has(t)));
   }
   async getPlayer(id: string) {
     const p = this.data.players.find((x) => x.id === id);
@@ -67,7 +69,7 @@ export class FakeRepository implements ClubRepository {
       .filter((e) => e.startsAt >= opts.from && e.startsAt < opts.to)
       .filter((e) => {
         if (scope.kind === 'team') return e.teamIds.includes(scope.teamId);
-        if (scope.kind === 'mine') return e.teamIds.length === 0 || e.teamIds.some((t) => mine.has(t));
+        if (scope.kind === 'mine') return !hasTeam(this.data.me) || e.teamIds.length === 0 || e.teamIds.some((t) => mine.has(t));
         return true;
       })
       .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
@@ -83,7 +85,8 @@ export class FakeRepository implements ClubRepository {
   async getAttendanceSummary(eventId: string) {
     const e = await this.getEvent(eventId);
     const roster = this.data.players.filter((p) => p.teamIds.some((t) => e.teamIds.includes(t))).map((p) => p.id);
-    return summarize(await this.listAttendance(eventId), roster);
+    const rows = await this.listAttendance(eventId);
+    return summarize(rows, attendingIds(e.kind, roster, rows));
   }
   private upsertAttendance(eventId: string, playerId: string, change: Partial<Attendance>) {
     const i = this.data.attendance.findIndex((a) => a.eventId === eventId && a.playerId === playerId);
@@ -221,10 +224,10 @@ export class FakeRepository implements ClubRepository {
     const list = (this.data.teamStaff ?? []).filter((x) => !(x.teamId === teamId && x.userId === userId));
     this.data.teamStaff = on ? [...list, { teamId, userId }] : list;
   }
-  async addPlayer(teamId: string, input: NewPlayerInput) {
+  async addPlayer(teamId: string | null, input: NewPlayerInput) {
     const id = `new-player-${++this.seq}`;
     this.data.players.push({
-      id, teamId, teamIds: [teamId], firstName: input.firstName, lastName: input.lastName,
+      id, teamId, teamIds: teamId ? [teamId] : [], firstName: input.firstName, lastName: input.lastName,
       jerseyNumber: input.jersey === null ? null : String(input.jersey), position: input.position, bats: input.bats ?? null, throws: input.throws ?? null, userId: null,
     });
     return id;
@@ -241,18 +244,54 @@ export class FakeRepository implements ClubRepository {
   async listChildRequests() {
     return this.requests;
   }
-  async requestChildLink(teamId: string, pick: ChildPick, relation: LinkRelation) {
-    const playerId = 'playerId' in pick ? pick.playerId : null;
-    const same = playerId && this.requests.find((r) => r.status === 'pending' && r.playerId === playerId && r.relation === relation && r.requestedBy === this.data.me.userId);
+  async requestPlayerLink(playerId: string, relation: LinkRelation) {
+    const same = this.requests.find((r) => r.status === 'pending' && r.playerId === playerId && r.relation === relation && r.requestedBy === this.data.me.userId);
     if (same) return same.id;
     const id = `r${++this.seq}`;
     this.requests.push({
-      id, teamId, playerId,
-      firstName: 'firstName' in pick ? pick.firstName : null,
-      lastName: 'lastName' in pick ? pick.lastName : null,
+      id, teamId: null, playerId, firstName: null, lastName: null,
       relation, status: 'pending', requestedBy: this.data.me.userId, requesterName: this.data.me.displayName, createdAt: new Date().toISOString(),
     });
     return id;
+  }
+  async createMyPlayer(name: PlayerName, relation: LinkRelation) {
+    const id = await this.addPlayer(null, { ...name, jersey: null, position: null });
+    if (relation === 'self') await this.linkPlayerUser(id, this.data.me.userId);
+    else await this.addGuardian(id, this.data.me.userId);
+    return id;
+  }
+  async addExistingPlayer(teamId: string, playerId: string, jersey: number | null) {
+    const p = await this.getPlayer(playerId);
+    if (p.teamIds.includes(teamId)) return;
+    p.teamId ??= teamId;
+    p.teamIds.push(teamId);
+    p.jerseyNumber = jersey === null ? null : String(jersey);
+  }
+  private get joins() {
+    return (this.data.teamJoins ??= []);
+  }
+  private pendingJoin(id: string) {
+    const j = this.joins.find((x) => x.id === id && x.status === 'pending');
+    if (!j) throw notFound('request');
+    return j;
+  }
+  async listTeamJoins() {
+    return this.joins;
+  }
+  async requestTeamJoin(teamId: string, playerId: string) {
+    const same = this.joins.find((j) => j.status === 'pending' && j.teamId === teamId && j.playerId === playerId);
+    if (same) return same.id;
+    const id = `j${++this.seq}`;
+    this.joins.push({ id, teamId, playerId, status: 'pending', requestedBy: this.data.me.userId, requesterName: this.data.me.displayName, createdAt: new Date().toISOString() });
+    return id;
+  }
+  async cancelTeamJoin(id: string) {
+    this.pendingJoin(id).status = 'cancelled';
+  }
+  async decideTeamJoin(id: string, approve: boolean, jersey: number | null) {
+    const j = this.pendingJoin(id);
+    if (approve) await this.addExistingPlayer(j.teamId, j.playerId, jersey);
+    j.status = approve ? 'approved' : 'declined';
   }
   async cancelChildLink(id: string) {
     const r = this.requests.find((x) => x.id === id && x.status === 'pending');

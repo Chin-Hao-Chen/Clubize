@@ -216,6 +216,11 @@ export function useChildRequests(enabled = true) {
   return useQuery({ queryKey: [useKey(), 'childRequests'], queryFn: () => repo.listChildRequests(), enabled });
 }
 
+export function useTeamJoins(enabled = true) {
+  const repo = useRepo();
+  return useQuery({ queryKey: [useKey(), 'teamJoins'], queryFn: () => repo.listTeamJoins(), enabled });
+}
+
 /**
  * 成員、名單、綁定這類改動會影響很多畫面（我的球員、名單、首頁、成員清單），
  * 成功後把這個俱樂部的快取全部標為過期。

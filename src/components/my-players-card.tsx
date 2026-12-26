@@ -4,15 +4,16 @@ import { View } from 'react-native';
 import { openPlayer } from '@/components/domain';
 import { Avatar, Button, Card, Chip, Divider, Row, SectionHeader } from '@/components/ui';
 import { usePlayer } from '@/data/queries';
-import { myPlayers, type ChildRequest, type LinkRelation, type MyContext, type Player } from '@/data/types';
+import { myPlayers, type ChildRequest, type LinkRelation, type MyContext, type Player, type TeamJoin } from '@/data/types';
 import { useLang } from '@/i18n/useLang';
 import { canAddSelf } from '@/lib/children';
 import { logoInitial } from '@/lib/club-logo-initial';
 
 /** 「我的球員」：我自己和小孩、等待核准的請求，以及「球員本人」「新增小孩」兩個按鈕。 */
-export function MyPlayersCard({ me, requests, teamName, onUnlink, onCancel, busy }: {
+export function MyPlayersCard({ me, requests, joins, teamName, onUnlink, onCancel, busy }: {
   me: MyContext | undefined;
   requests: ChildRequest[] | undefined;
+  joins: TeamJoin[] | undefined;
   teamName: (teamId: string) => string | undefined;
   onUnlink: (player: Player) => void;
   onCancel: (requestId: string) => void;
@@ -22,6 +23,11 @@ export function MyPlayersCard({ me, requests, teamName, onUnlink, onCancel, busy
   const players = me ? myPlayers(me) : [];
   const own = new Set(me?.ownPlayers.map((p) => p.id));
   const pending = (requests ?? []).filter((r) => r.status === 'pending' && r.requestedBy === me?.userId);
+  const subtitle = (p: Player) => {
+    const waiting = (joins ?? []).filter((j) => j.status === 'pending' && j.playerId === p.id).map((j) => teamName(j.teamId)).filter(Boolean);
+    const parts = [p.teamIds.map(teamName).filter(Boolean).join('、'), waiting.length ? t('join.pendingTeams', { teams: waiting.join('、') }) : ''].filter(Boolean);
+    return parts.join(' · ') || t('join.noTeamHint');
+  };
   return (
     <Card>
       <SectionHeader title={t('me.children')} />
@@ -31,7 +37,7 @@ export function MyPlayersCard({ me, requests, teamName, onUnlink, onCancel, busy
           <Row
             left={<Avatar url={null} text={p.jerseyNumber ?? logoInitial(p.firstName)} />}
             title={`${p.firstName} ${p.lastName}`.trim()}
-            subtitle={p.teamIds.map(teamName).filter(Boolean).join('、')}
+            subtitle={subtitle(p)}
             right={<RelationChip relation={own.has(p.id) ? 'self' : 'guardian'} />}
             onPress={() => openPlayer(p.id)}
           />
@@ -39,7 +45,7 @@ export function MyPlayersCard({ me, requests, teamName, onUnlink, onCancel, busy
         </View>
       ))}
       {pending.map((r) => (
-        <PendingRequest key={r.id} req={r} teamName={teamName(r.teamId)} onCancel={() => onCancel(r.id)} />
+        <PendingRequest key={r.id} req={r} teamName={r.teamId ? teamName(r.teamId) : undefined} onCancel={() => onCancel(r.id)} />
       ))}
       <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
         {canAddSelf(me, requests) ? (

@@ -1,7 +1,7 @@
 import type { Announcement } from '@/lib/announcements';
 import type { EventRow, Rsvp } from '@/lib/events';
 
-import type { Attendance, AttendanceSummary, ClubEvent, Post, RsvpStatus } from './types';
+import type { Attendance, AttendanceSummary, ClubEvent, EventKind, Post, RsvpStatus } from './types';
 
 /** 資料庫的活動列 → App 的活動。 */
 export function toClubEvent(row: EventRow): ClubEvent {
@@ -49,6 +49,12 @@ export function summarize(rows: Attendance[], rosterIds: string[]): AttendanceSu
     else out.noReply += 1;
   }
   return out;
+}
+
+/** 點名名單：活動球隊上的球員；練習再加上回覆會來（或已經點到）的其他人。 */
+export function attendingIds(kind: EventKind, rosterIds: string[], rows: Attendance[]): string[] {
+  const others = kind === 'practice' ? rows.filter((r) => r.status === 'going' || r.checkedIn).map((r) => r.playerId) : [];
+  return [...new Set([...rosterIds, ...others])];
 }
 
 /** 資料庫的公告 → App 的公告；imageUrl 由呼叫端先取好（簽名網址）。 */

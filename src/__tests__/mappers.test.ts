@@ -1,4 +1,4 @@
-import { rsvpToStatus, statusToRsvp, summarize, toClubEvent, toPost } from '@/data/mappers';
+import { attendingIds, rsvpToStatus, statusToRsvp, summarize, toClubEvent, toPost } from '@/data/mappers';
 import type { Announcement } from '@/lib/announcements';
 import type { EventRow } from '@/lib/events';
 
@@ -65,6 +65,18 @@ describe('summarize', () => {
     const a = (playerId: string, status: 'going' | 'absent' | 'maybe' | null) => ({ eventId: 'e1', playerId, status, reason: null, checkedIn: false });
     const rows = [a('p1', 'going'), a('p2', 'going'), a('p3', 'absent'), a('x9', 'going')];
     expect(summarize(rows, ['p1', 'p2', 'p3', 'p4', 'p5'])).toEqual({ going: 2, absent: 1, maybe: 0, noReply: 2, total: 5 });
+  });
+});
+
+describe('attendingIds', () => {
+  const a = (playerId: string, status: 'going' | 'absent' | 'maybe' | null, checkedIn = false) => ({ eventId: 'e1', playerId, status, reason: null, checkedIn });
+  const rows = [a('p1', 'absent'), a('going', 'going'), a('no', 'absent'), a('maybe', 'maybe'), a('came', 'absent', true)];
+
+  it('adds others who said they are coming, or were checked in, to a practice', () => {
+    expect(attendingIds('practice', ['p1', 'p2'], rows)).toEqual(['p1', 'p2', 'going', 'came']);
+  });
+  it('is the team roster only for a game', () => {
+    expect(attendingIds('game', ['p1', 'p2'], rows)).toEqual(['p1', 'p2']);
   });
 });
 

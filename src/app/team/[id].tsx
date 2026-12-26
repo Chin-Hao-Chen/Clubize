@@ -3,13 +3,16 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { EventRow, openPlayer } from '@/components/domain';
-import { AddPlayerForm, RosterEntryEditor, TeamCoaches } from '@/components/roster';
+import { JoinTeamCard } from '@/components/join-team-card';
+import { AddExistingPlayer, AddPlayerForm, RosterEntryEditor, TeamCoaches } from '@/components/roster';
 import { TeamHeader } from '@/components/team-header';
 import { Avatar, Card, Divider, Empty, ErrorView, Loading, Row, Screen, SectionHeader } from '@/components/ui';
 import { RequireRepo } from '@/data/DataProvider';
-import { useEvents, useMe, usePlayers, useTeam } from '@/data/queries';
+import { useClubAction, useEvents, useMe, usePlayers, useTeam, useTeamJoins } from '@/data/queries';
 import { useLang } from '@/i18n/useLang';
 import { logoInitial } from '@/lib/club-logo-initial';
+import { childErrorKey } from '@/lib/children';
+import { showError } from '@/lib/confirm';
 import { upcomingRange } from '@/lib/dates';
 import { canCoach } from '@/lib/roles';
 
@@ -21,6 +24,9 @@ function TeamScreen() {
   const players = usePlayers(id);
   const events = useEvents({ kind: 'team', teamId: id }, upcomingRange(new Date(), 60));
   const me = useMe();
+  const joins = useTeamJoins();
+  const request = useClubAction((repo, playerId: string) => repo.requestTeamJoin(id, playerId));
+  const cancel = useClubAction((repo, joinId: string) => repo.cancelTeamJoin(joinId));
   const coach = canCoach(me.data?.role);
   const [editing, setEditing] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
@@ -28,12 +34,32 @@ function TeamScreen() {
   if (team.isLoading) return <Loading />;
   if (team.error) return <ErrorView error={team.error} onRetry={team.refetch} />;
   const tm = team.data!;
+  const tryIt = async (f: () => Promise<unknown>) => {
+    try {
+      await f();
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : String(e);
+      const key = childErrorKey(msg);
+      showError(t('common.error'), key ? t(key) : msg);
+    }
+  };
   const upcoming = (events.data ?? []).slice(0, 3);
 
   return (
-    <Screen onRefresh={() => { team.refetch(); players.refetch(); events.refetch(); }}>
+    <Screen onRefresh={() => { team.refetch(); players.refetch(); events.refetch(); joins.refetch(); }}>
       <Stack.Screen options={{ title: tm.name }} />
       <TeamHeader team={tm} />
+
+      {me.data && joins.data ? (
+        <JoinTeamCard
+          teamId={tm.id}
+          me={me.data}
+          joins={joins.data}
+          onRequest={(playerId) => tryIt(() => request.mutateAsync(playerId))}
+          onCancel={(joinId) => tryIt(() => cancel.mutateAsync(joinId))}
+          busy={request.isPending || cancel.isPending}
+        />
+      ) : null}
 
       <TeamCoaches teamId={tm.id} isCoach={coach} />
 
@@ -48,6 +74,7 @@ function TeamScreen() {
           actionLabel={coach ? (editing ? t('common.done') : t('roster.edit')) : undefined}
           onAction={coach ? () => { setEditing((x) => !x); setSelected(null); } : undefined}
         />
+        {editing ? <AddExistingPlayer teamId={tm.id} /> : null}
         {editing ? <AddPlayerForm teamId={tm.id} onDone={() => undefined} /> : null}
         {editing ? <Divider /> : null}
         {players.isLoading ? (

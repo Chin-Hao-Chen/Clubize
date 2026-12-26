@@ -34,4 +34,5 @@ TEST_DB=$DB bash checks_team_short_name.sh
 TEST_DB=$DB bash checks_join_as_member.sh
 TEST_DB=$DB bash checks_child_requests.sh
 TEST_DB=$DB bash checks_self_link.sh
+TEST_DB=$DB bash checks_join_team.sh
 TEST_DB=$DB bash checks_account.sh

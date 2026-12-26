@@ -9,6 +9,7 @@ const rpcArgs: Record<string, Record<string, unknown>[]> = {};
 const mockAttendance: { rows: { event_id: string; player_id: string; rsvp: string | null; reason: string | null; checked_in: boolean }[] } = { rows: [] };
 
 const mockTables: Record<string, unknown[]> = {};
+const mockEvent = { kind: 'practice' };
 jest.mock('@/lib/supabase', () => {
   const chain = (table: string): unknown =>
     new Proxy(
@@ -44,7 +45,7 @@ jest.mock('@/lib/events', () => ({
     if (rpcErrors[name]) throw rpcErrors[name];
     return rpcResults[name];
   },
-  loadEvent: async () => ({ id: 'e1', notes: 'keep', meet_at: '2026-12-23T09:30:00Z', meet_point: 'Gate' }),
+  loadEvent: async () => ({ id: 'e1', kind: mockEvent.kind, event_teams: mockTables.event_teams ?? [], notes: 'keep', meet_at: '2026-12-23T09:30:00Z', meet_point: 'Gate' }),
   loadAttendance: async () => mockAttendance.rows,
 }));
 
@@ -60,6 +61,7 @@ beforeEach(() => {
   calls.length = 0;
   for (const k of Object.keys(rpcArgs)) delete rpcArgs[k];
   mockAttendance.rows = [];
+  mockEvent.kind = 'practice';
   for (const k of Object.keys(mockTables)) delete mockTables[k];
   for (const k of Object.keys(rpcErrors)) delete rpcErrors[k];
 });
@@ -168,7 +170,8 @@ describe('SupabaseRepository batch 2c', () => {
     expect(rpcArgs.save_roll.at(-1)!.p_present).toEqual(['a', 'b', 'c']);
   });
 
-  it('leaves out players who are no longer on the team, so the roll call still saves', async () => {
+  it('leaves out players who are no longer on the team of a game, so the roll call still saves', async () => {
+    mockEvent.kind = 'game';
     mockTables.event_teams = [{ team_id: 't1' }];
     mockTables.effective_rosters = [{ player_id: 'b' }];
     mockAttendance.rows = [
@@ -259,14 +262,41 @@ describe('SupabaseRepository.listLiveGames', () => {
 });
 
 describe('SupabaseRepository player links', () => {
-  it('tells the database whether the request is for myself or my child', async () => {
-    delete rpcArgs.request_child_link;
-    await repo().requestChildLink('t1', { playerId: 'p1' }, 'self');
-    await repo().requestChildLink('t1', { firstName: 'A', lastName: 'B' }, 'guardian');
-    expect(rpcArgs.request_child_link).toEqual([
-      { p_team_id: 't1', p_player_id: 'p1', p_first_name: null, p_last_name: null, p_relation: 'self' },
-      { p_team_id: 't1', p_player_id: null, p_first_name: 'A', p_last_name: 'B', p_relation: 'guardian' },
-    ]);
+  const teamless = { id: 'p7', first_name: '阿德', last_name: '林', bats: null, throws: null, user_id: 'u1' };
+  const team = { id: 't1', club_id: 'c1', name: 't1', short_name: null, color: null, archived_at: null, roster_memberships: [] };
+  afterEach(() => { delete rpcResults.club_teamless_players; });
+
+  it('tells the database whether the link is for myself or my child', async () => {
+    await repo().requestPlayerLink('p1', 'self');
+    await repo().createMyPlayer({ firstName: 'A', lastName: 'B' }, 'guardian');
+    expect(rpcArgs.request_player_link).toEqual([{ p_club_id: 'c1', p_player_id: 'p1', p_relation: 'self' }]);
+    expect(rpcArgs.create_my_player).toEqual([{ p_club_id: 'c1', p_first_name: 'A', p_last_name: 'B', p_relation: 'guardian' }]);
+  });
+
+  it('adds a player without a team through its own function', async () => {
+    await repo().addPlayer(null, { firstName: 'A', lastName: 'B', jersey: null, position: null, bats: 'L', throws: 'R' });
+    expect(rpcArgs.add_player).toBeUndefined();
+    expect(rpcArgs.add_club_player).toEqual([{ p_club_id: 'c1', p_first_name: 'A', p_last_name: 'B', p_bats: 'L', p_throws: 'R' }]);
+  });
+
+  it('includes players without a team in the club list, in my players and on the player page', async () => {
+    rpcResults.club_teamless_players = [teamless];
+    mockTables.teams = [team];
+    mockTables.players = [{ id: 'p7' }];
+    expect((await repo().listClubPlayers()).map((p) => [p.id, p.teamIds])).toEqual([['p7', []]]);
+    expect((await repo().getMe()).ownPlayers.map((p) => p.id)).toEqual(['p7']);
+    expect((await repo().getPlayer('p7')).firstName).toBe('阿德');
+  });
+
+  it('keeps others who are coming in the roll call of a practice', async () => {
+    mockTables.event_teams = [{ team_id: 't1' }];
+    mockTables.effective_rosters = [{ player_id: 'a' }];
+    mockAttendance.rows = [
+      { event_id: 'e1', player_id: 'guest', rsvp: 'yes', reason: null, checked_in: true },
+      { event_id: 'e1', player_id: 'late', rsvp: 'yes', reason: null, checked_in: false },
+    ];
+    await repo().setCheckIn('e1', 'late', true);
+    expect((rpcArgs.save_roll[0].p_present as string[]).sort()).toEqual(['guest', 'late']);
   });
 
   it('lists a club player on two teams once, with both teams', async () => {

@@ -8,7 +8,7 @@ import { TextField } from '@/components/form';
 import { ClubCircle } from '@/components/club-mark';
 import { MyPlayersCard } from '@/components/my-players-card';
 import { Avatar, Button, Card, Chip, Divider, Row, Screen, Segmented, SectionHeader, T } from '@/components/ui';
-import { useChildRequests, useClubAction, useMe, useTeams } from '@/data/queries';
+import { useChildRequests, useClubAction, useMe, useTeamJoins, useTeams } from '@/data/queries';
 import { LANGS, type Lang } from '@/data/types';
 import { LANGUAGE_NAMES, setLanguage } from '@/i18n';
 import { useLang } from '@/i18n/useLang';
@@ -34,6 +34,7 @@ export default function MeScreen() {
   const [draft, setDraft] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const requests = useChildRequests();
+  const joins = useTeamJoins();
   const unlink = useClubAction((repo, playerId: string) => repo.unlinkMe(playerId));
   const cancelReq = useClubAction((repo, id: string) => repo.cancelChildLink(id));
   const del = useClubAction((repo, _v: void) => repo.deleteMyAccount());
@@ -109,6 +110,7 @@ export default function MeScreen() {
       <MyPlayersCard
         me={me.data}
         requests={requests.data}
+        joins={joins.data}
         teamName={(id) => teams.data?.find((x) => x.id === id)?.name}
         onUnlink={(p) => askUnlink(`${p.firstName} ${p.lastName}`.trim(), p.id)}
         onCancel={(id) => tryIt(() => cancelReq.mutateAsync(id))}

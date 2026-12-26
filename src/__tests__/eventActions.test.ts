@@ -1,5 +1,5 @@
 import type { ClubEvent, MyContext, Player } from '@/data/types';
-import { eventActions } from '@/lib/event-actions';
+import { eventActions, repliers } from '@/lib/event-actions';
 
 const kid: Player = { id: 'kid', teamId: 't12', teamIds: ['t12', 't20'], firstName: 'Luca', lastName: 'M', jerseyNumber: '7', position: null, bats: null, throws: null, userId: null };
 const me = (over: Partial<MyContext> = {}): MyContext => ({ userId: 'u1', displayName: 'P', role: 'member', children: [], ownPlayers: [], ...over });
@@ -38,9 +38,26 @@ describe('eventActions', () => {
     expect(eventActions(ev(), me({ role: 'admin' }), now)).toMatchObject({ canCheckIn: true, canEdit: true });
   });
 
-  it("gives no reply to a member whose child isn't on any of the event's teams", () => {
-    expect(eventActions(ev({ teamIds: ['t15'] }), me({ children: [kid] }), now).canReply).toBe(false);
-    expect(eventActions(ev({ teamIds: [] }), me({ children: [kid] }), now).canReply).toBe(false);
+  it('lets any linked player reply to any practice, with or without a team', () => {
+    const teamless = { ...kid, teamId: null, teamIds: [] };
+    expect(eventActions(ev({ teamIds: ['t15'] }), me({ children: [kid] }), now).canReply).toBe(true);
+    expect(eventActions(ev({ teamIds: [] }), me({ ownPlayers: [teamless] }), now).canReply).toBe(true);
+  });
+
+  it('keeps an account without players read-only', () => {
+    expect(eventActions(ev(), me(), now)).toEqual(none);
+  });
+
+  it.each(['game', 'other'] as const)("gives no reply to a %s when the child isn't on any of its teams", (kind) => {
+    expect(eventActions(ev({ kind, teamIds: ['t15'] }), me({ children: [kid] }), now).canReply).toBe(false);
+    expect(eventActions(ev({ kind, teamIds: [] }), me({ children: [kid] }), now).canReply).toBe(false);
+  });
+
+  it('asks for a reply only for the players who can take part', () => {
+    const other = { ...kid, id: 'other', teamId: null, teamIds: [] };
+    const family = me({ children: [kid, other] });
+    expect(repliers(ev(), family).map((p) => p.id)).toEqual(['kid', 'other']);
+    expect(repliers(ev({ kind: 'game' }), family).map((p) => p.id)).toEqual(['kid']);
   });
 
   it('closes replies once the event is over', () => {

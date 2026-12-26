@@ -10,15 +10,18 @@ import { supabase } from '@/lib/supabase';
 import { loadGuestTeams, loadTeams } from '@/lib/teams';
 import { must } from '@/lib/use-load';
 
-import { rsvpToStatus, statusToRsvp, summarize, toClubEvent, toPost } from './mappers';
+import { attendingIds, rsvpToStatus, statusToRsvp, summarize, toClubEvent, toPost } from './mappers';
+import { hasTeam } from '@/lib/schedule';
 import type { ClubRepository, EventScope, PostFilter } from './repository';
-import { myPlayers, type Bats, type ChildPick, type ChildRequest, type Member, type NewPlayerInput, type Club, type ClubEvent, type EventInput, type GameListItem, type LinkRelation, type MyContext, type Player, type PostInput, type RsvpStatus, type SeasonStats, type Team, type Throws, type Venue } from './types';
+import { myPlayers, type Bats, type ChildRequest, type Member, type NewPlayerInput, type Club, type ClubEvent, type EventInput, type GameListItem, type LinkRelation, type MyContext, type Player, type PlayerName, type PostInput, type RsvpStatus, type SeasonStats, type Team, type TeamJoin, type Throws, type Venue } from './types';
+
+type PlayerRow = { id: string; first_name: string; last_name: string; bats: Bats | null; throws: Throws | null; user_id: string | null };
 
 type RosterRow = {
   team_id: string;
   jersey_number: number | null;
   position: string | null;
-  players: { id: string; first_name: string; last_name: string; bats: Bats | null; throws: Throws | null; user_id: string | null } | null;
+  players: PlayerRow | null;
 };
 
 const ROSTER_SELECT = 'team_id, jersey_number, position, players(id, first_name, last_name, bats, throws, user_id)';
@@ -41,6 +44,12 @@ function toPlayer(r: RosterRow): Player | null {
 }
 
 /** 同一位球員的多筆名單合成一筆，teamIds 列出所有球隊（teamId 是第一隊）。 */
+/** 還沒有球隊的球員。 */
+const teamlessPlayer = (p: PlayerRow): Player => ({
+  id: p.id, teamId: null, teamIds: [], firstName: p.first_name, lastName: p.last_name,
+  jerseyNumber: null, position: null, bats: p.bats, throws: p.throws, userId: p.user_id,
+});
+
 function mergeRosterRows(rows: RosterRow[]): Player[] {
   const byId = new Map<string, Player>();
   for (const r of rows) {
@@ -91,6 +100,9 @@ export class SupabaseRepository implements ClubRepository {
       : [];
     const ownIds = new Set(own.map((p) => p.id));
     const players = mergeRosterRows(rows);
+    // 有連結但不在任何球隊上的球員
+    const onTeam = new Set(players.map((p) => p.id));
+    if (all.some((id) => !onTeam.has(id))) players.push(...(await this.listTeamless()).filter((p) => all.includes(p.id)));
     return {
       userId: this.userId,
       displayName: this.displayName,
@@ -135,10 +147,17 @@ export class SupabaseRepository implements ClubRepository {
       .sort((a, b) => Number(a.jerseyNumber ?? 999) - Number(b.jerseyNumber ?? 999) || a.firstName.localeCompare(b.firstName));
   }
 
+  private async listTeamless(): Promise<Player[]> {
+    return (((await rpc('club_teamless_players', { p_club_id: this.clubId })) as PlayerRow[] | null) ?? []).map(teamlessPlayer);
+  }
+
   async listClubPlayers(): Promise<Player[]> {
     const teamIds = (await this.listTeams()).map((t) => t.id);
-    if (!teamIds.length) return [];
-    return mergeRosterRows(await must<RosterRow[]>(supabase.from('roster_memberships').select(ROSTER_SELECT).in('team_id', teamIds).is('end_date', null)));
+    const [rows, teamless] = await Promise.all([
+      teamIds.length ? must<RosterRow[]>(supabase.from('roster_memberships').select(ROSTER_SELECT).in('team_id', teamIds).is('end_date', null)) : [],
+      this.listTeamless(),
+    ]);
+    return [...mergeRosterRows(rows), ...teamless];
   }
 
   async getPlayer(playerId: string): Promise<Player> {
@@ -146,7 +165,7 @@ export class SupabaseRepository implements ClubRepository {
     const rows = await must<RosterRow[]>(
       supabase.from('roster_memberships').select(ROSTER_SELECT).eq('player_id', playerId).in('team_id', teamIds).is('end_date', null),
     );
-    const p = mergeRosterRows(rows)[0];
+    const p = mergeRosterRows(rows)[0] ?? (await this.listTeamless()).find((x) => x.id === playerId);
     if (!p) throw new Error('player not found');
     return p;
   }
@@ -156,7 +175,7 @@ export class SupabaseRepository implements ClubRepository {
     if (scope.kind === 'team') return events.filter((e) => e.teamIds.includes(scope.teamId));
     if (scope.kind === 'mine') {
       const me = await this.getMe();
-      if (canCoach(me.role)) return events;
+      if (canCoach(me.role) || !hasTeam(me)) return events;
       const mine = new Set(myPlayers(me).flatMap((p) => p.teamIds));
       return events.filter((e) => e.teamIds.length === 0 || e.teamIds.some((t) => mine.has(t)));
     }
@@ -177,7 +196,8 @@ export class SupabaseRepository implements ClubRepository {
     const roster = e.teamIds.length
       ? await must<{ player_id: string }[]>(supabase.from('roster_memberships').select('player_id').in('team_id', e.teamIds).is('end_date', null))
       : [];
-    return summarize(await this.listAttendance(eventId), [...new Set(roster.map((r) => r.player_id))]);
+    const rows = await this.listAttendance(eventId);
+    return summarize(rows, attendingIds(e.kind, roster.map((r) => r.player_id), rows));
   }
 
   async setRsvp(eventId: string, playerId: string, status: RsvpStatus, reason: string | null) {
@@ -198,13 +218,14 @@ export class SupabaseRepository implements ClubRepository {
   private rollQueue: Promise<unknown> = Promise.resolve();
 
   private async saveCheckIn(eventId: string, playerId: string, present: boolean) {
-    const teams = await must<{ team_id: string }[]>(supabase.from('event_teams').select('team_id').eq('event_id', eventId));
-    const roster = teams.length
-      ? await must<{ player_id: string }[]>(supabase.from('effective_rosters').select('player_id').in('team_id', teams.map((x) => x.team_id)))
+    const e = await this.getEvent(eventId);
+    const roster = e.teamIds.length
+      ? await must<{ player_id: string }[]>(supabase.from('effective_rosters').select('player_id').in('team_id', e.teamIds))
       : [];
-    // 只留現在還在名單上的球員：已離隊的球員會讓整筆點名被資料庫拒絕
-    const onTeam = new Set(roster.map((r) => r.player_id));
-    const now = new Set((await this.listAttendance(eventId)).filter((a) => a.checkedIn && onTeam.has(a.playerId)).map((a) => a.playerId));
+    // 只留現在點名名單上的人：已離隊的球員會讓整筆點名被資料庫拒絕
+    const rows = await this.listAttendance(eventId);
+    const onRoll = new Set(attendingIds(e.kind, roster.map((r) => r.player_id), rows));
+    const now = new Set(rows.filter((a) => a.checkedIn && onRoll.has(a.playerId)).map((a) => a.playerId));
     if (present) now.add(playerId);
     else now.delete(playerId);
     await rpc('save_roll', { p_event_id: eventId, p_present: [...now] });
@@ -474,7 +495,10 @@ export class SupabaseRepository implements ClubRepository {
   async setTeamStaff(teamId: string, userId: string, on: boolean) {
     await rpc('set_team_staff', { p_team_id: teamId, p_user_id: userId, p_on: on });
   }
-  async addPlayer(teamId: string, i: NewPlayerInput): Promise<string> {
+  async addPlayer(teamId: string | null, i: NewPlayerInput): Promise<string> {
+    if (!teamId) {
+      return (await rpc('add_club_player', { p_club_id: this.clubId, p_first_name: i.firstName, p_last_name: i.lastName, p_bats: i.bats ?? null, p_throws: i.throws ?? null })) as string;
+    }
     const id = (await rpc('add_player', {
       p_team_id: teamId, p_first_name: i.firstName, p_last_name: i.lastName, p_birth_year: null, p_bats: i.bats ?? null, p_throws: i.throws ?? null, p_jersey: i.jersey,
     })) as string;
@@ -487,32 +511,55 @@ export class SupabaseRepository implements ClubRepository {
   async endRosterEntry(teamId: string, playerId: string) {
     await rpc('end_roster_entry', { p_team_id: teamId, p_player_id: playerId });
   }
+  private async displayNames(userIds: string[]): Promise<Map<string, string>> {
+    const ids = [...new Set(userIds)];
+    const names = ids.length
+      ? await must<{ user_id: string; display_name: string }[]>(supabase.from('profiles').select('user_id, display_name').in('user_id', ids))
+      : [];
+    return new Map(names.map((n) => [n.user_id, n.display_name]));
+  }
   async listChildRequests(): Promise<ChildRequest[]> {
     const rows = await must<{
-      id: string; team_id: string; player_id: string | null; first_name: string | null; last_name: string | null; relation: LinkRelation;
+      id: string; team_id: string | null; player_id: string | null; first_name: string | null; last_name: string | null; relation: LinkRelation;
       status: ChildRequest['status']; requested_by: string; created_at: string;
     }[]>(
       supabase.from('child_link_requests').select('id, team_id, player_id, first_name, last_name, relation, status, requested_by, created_at')
         .eq('club_id', this.clubId).order('created_at', { ascending: false }),
     );
-    const ids = [...new Set(rows.map((r) => r.requested_by))];
-    const names = ids.length
-      ? await must<{ user_id: string; display_name: string }[]>(supabase.from('profiles').select('user_id, display_name').in('user_id', ids))
-      : [];
-    const name = new Map(names.map((n) => [n.user_id, n.display_name]));
+    const name = await this.displayNames(rows.map((r) => r.requested_by));
     return rows.map((r) => ({
       id: r.id, teamId: r.team_id, playerId: r.player_id, firstName: r.first_name, lastName: r.last_name, relation: r.relation,
       status: r.status, requestedBy: r.requested_by, requesterName: name.get(r.requested_by) ?? '—', createdAt: r.created_at,
     }));
   }
-  async requestChildLink(teamId: string, pick: ChildPick, relation: LinkRelation): Promise<string> {
-    return (await rpc('request_child_link', {
-      p_team_id: teamId,
-      p_player_id: 'playerId' in pick ? pick.playerId : null,
-      p_first_name: 'firstName' in pick ? pick.firstName : null,
-      p_last_name: 'lastName' in pick ? pick.lastName : null,
-      p_relation: relation,
-    })) as string;
+  async requestPlayerLink(playerId: string, relation: LinkRelation): Promise<string> {
+    return (await rpc('request_player_link', { p_club_id: this.clubId, p_player_id: playerId, p_relation: relation })) as string;
+  }
+  async createMyPlayer(name: PlayerName, relation: LinkRelation): Promise<string> {
+    return (await rpc('create_my_player', { p_club_id: this.clubId, p_first_name: name.firstName, p_last_name: name.lastName, p_relation: relation })) as string;
+  }
+  async addExistingPlayer(teamId: string, playerId: string, jersey: number | null) {
+    await rpc('add_existing_player', { p_team_id: teamId, p_player_id: playerId, p_jersey: jersey });
+  }
+  async listTeamJoins(): Promise<TeamJoin[]> {
+    const rows = await must<{ id: string; team_id: string; player_id: string; status: TeamJoin['status']; requested_by: string; created_at: string }[]>(
+      supabase.from('team_join_requests').select('id, team_id, player_id, status, requested_by, created_at')
+        .eq('club_id', this.clubId).order('created_at', { ascending: false }),
+    );
+    const name = await this.displayNames(rows.map((r) => r.requested_by));
+    return rows.map((r) => ({
+      id: r.id, teamId: r.team_id, playerId: r.player_id, status: r.status,
+      requestedBy: r.requested_by, requesterName: name.get(r.requested_by) ?? '—', createdAt: r.created_at,
+    }));
+  }
+  async requestTeamJoin(teamId: string, playerId: string): Promise<string> {
+    return (await rpc('request_team_join', { p_team_id: teamId, p_player_id: playerId })) as string;
+  }
+  async cancelTeamJoin(id: string) {
+    await rpc('cancel_team_join', { p_id: id });
+  }
+  async decideTeamJoin(id: string, approve: boolean, jersey: number | null) {
+    await rpc('decide_team_join', { p_id: id, p_approve: approve, p_jersey: jersey });
   }
   async cancelChildLink(id: string) {
     await rpc('cancel_child_link', { p_id: id });

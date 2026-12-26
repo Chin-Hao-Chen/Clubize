@@ -3,11 +3,11 @@ import { View } from 'react-native';
 
 import { ChoiceChips, MultiChips, TextField } from '@/components/form';
 import { Button, Card, SectionHeader, T } from '@/components/ui';
-import { useClubAction, useMembers, useTeamStaff } from '@/data/queries';
+import { useClubAction, useClubPlayers, useMembers, useTeams, useTeamStaff } from '@/data/queries';
 import type { Bats, Player, Throws } from '@/data/types';
 import { useLang } from '@/i18n/useLang';
 import { confirmAction, showError } from '@/lib/confirm';
-import { parseJersey } from '@/lib/members';
+import { parseJersey, rosterChoices } from '@/lib/members';
 
 const POSITIONS = ['P', 'C', '1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF', 'UT'] as const;
 
@@ -69,8 +69,52 @@ export function TeamCoaches({ teamId, isCoach }: { teamId: string; isCoach: bool
   );
 }
 
-/** 新增球員到這一隊。 */
-export function AddPlayerForm({ teamId, onDone }: { teamId: string; onDone: () => void }) {
+/** 把俱樂部裡還沒有球隊的球員加進這一隊；沒有這樣的球員時不顯示。 */
+export function AddExistingPlayer({ teamId }: { teamId: string }) {
+  const { t } = useLang();
+  const players = useClubPlayers();
+  const [playerId, setPlayerId] = useState<string | null>(null);
+  const [jersey, setJersey] = useState('');
+  const add = useClubAction((repo, v: { playerId: string; jersey: number | null }) => repo.addExistingPlayer(teamId, v.playerId, v.jersey));
+  const parsed = parseJersey(jersey);
+  const teamless = rosterChoices((players.data ?? []).filter((p) => !p.teamIds.length));
+  if (!teamless.length) return null;
+
+  const save = async () => {
+    if (!parsed.ok || !playerId) return;
+    if (await attempt(() => add.mutateAsync({ playerId, jersey: parsed.value }), t('common.error'))) {
+      setPlayerId(null); setJersey('');
+    }
+  };
+  return (
+    <View style={{ gap: 8 }}>
+      <T variant="bodyStrong">{t('join.fromClub')}</T>
+      <ChoiceChips options={teamless.map((p) => ({ key: p.id, label: `${p.firstName} ${p.lastName}`.trim() }))} value={playerId} onChange={setPlayerId} />
+      {playerId ? (
+        <>
+          <TextField label={t('requests.jerseyOptional')} value={jersey} onChangeText={setJersey} keyboardType="number-pad" maxLength={2} error={parsed.ok ? null : t('roster.badJersey')} />
+          <Button label={t('join.add')} icon="person-add-outline" onPress={save} disabled={!parsed.ok || add.isPending} />
+        </>
+      ) : null}
+    </View>
+  );
+}
+
+/** 在「球隊」分頁新增球員：可以選球隊，也可以先不分隊。 */
+export function AddClubPlayerForm({ onDone }: { onDone: () => void }) {
+  const { t } = useLang();
+  const teams = useTeams();
+  const [teamId, setTeamId] = useState('none');
+  return (
+    <View style={{ gap: 8 }}>
+      <ChoiceChips options={[{ key: 'none', label: t('join.noTeam') }, ...(teams.data ?? []).map((x) => ({ key: x.id, label: x.name }))]} value={teamId} onChange={setTeamId} />
+      <AddPlayerForm teamId={teamId === 'none' ? null : teamId} onDone={onDone} />
+    </View>
+  );
+}
+
+/** 新增球員到這一隊；teamId 為 null 時先不分隊，也就沒有背號與守備位置。 */
+export function AddPlayerForm({ teamId, onDone }: { teamId: string | null; onDone: () => void }) {
   const { t } = useLang();
   const positions = usePositionOptions();
   const [first, setFirst] = useState('');
@@ -81,7 +125,7 @@ export function AddPlayerForm({ teamId, onDone }: { teamId: string; onDone: () =
   const [throws, setThrows] = useState<Throws | 'none'>('none');
   const add = useClubAction((repo, v: { jersey: number | null }) =>
     repo.addPlayer(teamId, {
-      firstName: first.trim(), lastName: last.trim(), jersey: v.jersey, position,
+      firstName: first.trim(), lastName: last.trim(), jersey: teamId ? v.jersey : null, position: teamId ? position : null,
       bats: bats === 'none' ? null : bats, throws: throws === 'none' ? null : throws,
     }));
   const parsed = parseJersey(jersey);
@@ -101,8 +145,12 @@ export function AddPlayerForm({ teamId, onDone }: { teamId: string; onDone: () =
         <View style={{ flex: 1 }}><TextField label={t('roster.firstName')} value={first} onChangeText={setFirst} maxLength={40} /></View>
         <View style={{ flex: 1 }}><TextField label={t('roster.lastName')} value={last} onChangeText={setLast} maxLength={40} /></View>
       </View>
-      <TextField label={t('roster.jersey')} value={jersey} onChangeText={setJersey} keyboardType="number-pad" maxLength={2} error={parsed.ok ? null : t('roster.badJersey')} />
-      <ChoiceChips equal label={t('roster.position')} options={positions} value={position} onChange={setPosition} />
+      {teamId ? (
+        <>
+          <TextField label={t('roster.jersey')} value={jersey} onChangeText={setJersey} keyboardType="number-pad" maxLength={2} error={parsed.ok ? null : t('roster.badJersey')} />
+          <ChoiceChips equal label={t('roster.position')} options={positions} value={position} onChange={setPosition} />
+        </>
+      ) : null}
       <ChoiceChips<Bats | 'none'>
         label={t('roster.bats')}
         options={[{ key: 'R', label: t('roster.right') }, { key: 'L', label: t('roster.left') }, { key: 'S', label: t('roster.switch') }, { key: 'none', label: t('roster.unset') }]}

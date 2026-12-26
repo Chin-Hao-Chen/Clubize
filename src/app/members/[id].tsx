@@ -6,7 +6,7 @@ import { openPlayer } from '@/components/domain';
 import { ChoiceChips, MultiChips, TextField } from '@/components/form';
 import { Avatar, Button, Card, Divider, Empty, Loading, Row, Screen, Segmented, SectionHeader, T } from '@/components/ui';
 import { RequireRepo } from '@/data/DataProvider';
-import { useClubAction, useMe, useMembers, usePlayer, usePlayers, useStaffTeams, useTeams } from '@/data/queries';
+import { useClubAction, useClubPlayers, useMe, useMembers, usePlayer, usePlayers, useStaffTeams, useTeams } from '@/data/queries';
 import { useLang } from '@/i18n/useLang';
 import { logoInitial } from '@/lib/club-logo-initial';
 import { confirmAction, showError } from '@/lib/confirm';
@@ -59,6 +59,8 @@ function TeamsInCharge({ userId }: { userId: string }) {
   );
 }
 
+const NO_TEAM = 'none';
+
 function MemberScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { t, t2 } = useLang();
@@ -67,7 +69,10 @@ function MemberScreen() {
   const members = useMembers(allowed);
   const teams = useTeams();
   const [teamId, setTeamId] = useState<string | null>(null);
-  const players = usePlayers(teamId);
+  // 「沒有球隊」列出俱樂部裡還沒分隊的球員
+  const onTeam = usePlayers(teamId === NO_TEAM ? null : teamId);
+  const club = useClubPlayers();
+  const players = teamId === NO_TEAM ? { isLoading: club.isLoading, data: club.data?.filter((p) => !p.teamIds.length) } : onTeam;
   const [playerId, setPlayerId] = useState<string | null>(null);
   const [title, setTitle] = useState<string | null>(null);
   const run = useClubAction(async (repo, f: (r: typeof repo) => Promise<unknown>) => f(repo));
@@ -154,7 +159,7 @@ function MemberScreen() {
           <>
             <Divider />
             <T variant="small">{t('members.linkHint')}</T>
-            <ChoiceChips options={(teams.data ?? []).map((x) => ({ key: x.id, label: x.name }))} value={teamId} onChange={(k) => { setTeamId(k); setPlayerId(null); }} />
+            <ChoiceChips options={[...(teams.data ?? []).map((x) => ({ key: x.id, label: x.name })), { key: NO_TEAM, label: t('join.noTeam') }]} value={teamId} onChange={(k) => { setTeamId(k); setPlayerId(null); }} />
             {teamId ? (
               players.isLoading ? <Loading /> : (
                 <ChoiceChips

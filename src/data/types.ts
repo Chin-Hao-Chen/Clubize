@@ -32,8 +32,8 @@ export const POSITIONS: Position[] = ['P', 'C', '1B', '2B', '3B', 'SS', 'LF', 'C
 
 export type Player = {
   id: string;
-  /** 這筆資料所屬的球隊（在名單畫面就是那一隊）。 */
-  teamId: string;
+  /** 這筆資料所屬的球隊（在名單畫面就是那一隊）；沒有球隊時為 null。 */
+  teamId: string | null;
   /** 球員在這個俱樂部所在的所有球隊（一人多隊）。 */
   teamIds: string[];
   firstName: string;
@@ -225,10 +225,10 @@ export type ChildRequestStatus = 'pending' | 'approved' | 'declined' | 'cancelle
 /** 我和球員的關係：self 是球員本人，guardian 是家長。 */
 export type LinkRelation = 'self' | 'guardian';
 
-/** 連結球員的請求（本人或小孩）：選名單上的球員（playerId），或輸入新名字。 */
+/** 連結球員的請求（本人或小孩）：選已有的球員（playerId）；舊版 App 送的可能是新名字加球隊。 */
 export type ChildRequest = {
   id: string;
-  teamId: string;
+  teamId: string | null;
   playerId: string | null;
   firstName: string | null;
   lastName: string | null;
@@ -239,6 +239,17 @@ export type ChildRequest = {
   createdAt: string;
 };
 
-export type ChildPick = { playerId: string } | { firstName: string; lastName: string };
+export type PlayerName = { firstName: string; lastName: string };
+
+/** 申請讓一位已連結的球員加入球隊。 */
+export type TeamJoin = {
+  id: string;
+  teamId: string;
+  playerId: string;
+  status: ChildRequestStatus;
+  requestedBy: string;
+  requesterName: string;
+  createdAt: string;
+};
 
 export type NewPlayerInput = { firstName: string; lastName: string; jersey: number | null; position: string | null; bats?: Bats | null; throws?: Throws | null };

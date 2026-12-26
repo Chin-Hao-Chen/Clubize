@@ -54,3 +54,15 @@ describe('nextEventFor', () => {
     expect(nextEventFor('t99', [both])).toBeNull();
   });
 });
+
+describe('homeCards for a player without a team', () => {
+  const teamless: Player = { ...kid, teamId: null, teamIds: [] };
+  it('shows the next practice of any team, not a game they cannot join', () => {
+    const events = [{ ...ev('game', ['t12'], '2026-12-23T10:00:00Z'), kind: 'game' as const }, ev('practice', ['t15'], '2026-12-24T10:00:00Z')];
+    expect(homeCards(me({ ownPlayers: [teamless] }), events).children[0].event?.id).toBe('practice');
+  });
+  it('shows a club-wide event', () => {
+    const party = { ...ev('party', [], '2026-12-23T10:00:00Z'), kind: 'other' as const };
+    expect(homeCards(me({ ownPlayers: [teamless] }), [party]).children[0].event?.id).toBe('party');
+  });
+});
