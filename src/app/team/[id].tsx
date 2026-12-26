@@ -61,7 +61,7 @@ function TeamScreen() {
         />
       ) : null}
 
-      <TeamCoaches teamId={tm.id} isCoach={coach} />
+      <TeamCoaches teamId={tm.id} role={me.data?.role} />
 
       <Card>
         <SectionHeader title={t('team.schedule')} />

@@ -15,7 +15,7 @@
 
 ### Task 1: 資料庫
 - [x] 測試 `checks_join_team.sh`，加進 `run.sh`，先看它失敗
-- [x] 遷移 `20261226000002_join_team.sql`：`club_teamless_players(p_club_id)`、`create_my_player(p_club_id, p_first_name, p_last_name, p_relation)`、`add_club_player(p_club_id, p_first_name, p_last_name, p_bats, p_throws)`、`request_player_link(p_club_id, p_player_id, p_relation)`、`team_join_requests` 與 `request_team_join`／`cancel_team_join`／`decide_team_join`、`set_rsvp`／`set_check_in`／`save_roll`／`player_attendance`
+- [x] 遷移 `20261226000003_join_team.sql`：`club_teamless_players(p_club_id)`、`create_my_player(p_club_id, p_first_name, p_last_name, p_relation)`、`add_club_player(p_club_id, p_first_name, p_last_name, p_bats, p_throws)`、`request_player_link(p_club_id, p_player_id, p_relation)`、`team_join_requests` 與 `request_team_join`／`cancel_team_join`／`decide_team_join`、`set_rsvp`／`set_check_in`／`save_roll`／`player_attendance`
 
 ### Task 2: 資料層與規則
 - [x] Repository（Fake 與 Supabase）：上面每個函式一個方法；`getPlayer`、`getMe`、`listClubPlayers` 包含沒有球隊的球員；`getAttendanceSummary` 與點名包含回覆會來的外隊球員

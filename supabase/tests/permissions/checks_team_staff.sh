@@ -1,13 +1,14 @@
-# 每隊負責教練（只作顯示）：管理員與教練職員設定，對象必須是教練職員或管理員；成員看得到
+# 每隊負責教練（可以改該隊縮寫）：只有管理員能設定，對象必須是教練職員或管理員；成員看得到
 source "$(dirname "$0")/lib.sh"
 
 t a3 1 "select set_team_staff('$T3','$S3',true); select count(*) from team_staff where team_id='$T3'"
 t a3 0 "select set_team_staff('$T3','$S3',true); select set_team_staff('$T3','$S3',false); select count(*) from team_staff where team_id='$T3'"
 t a3 1 "select set_team_staff('$T3','$S3',true); select set_team_staff('$T3','$S3',true); select count(*) from team_staff where team_id='$T3'"
 t a3 ok "select set_team_staff('$T3','$A3',true)"
-# 教練職員也能設定；成員、外人、別俱樂部的管理員不行
-t s3 1 "select set_team_staff('$T3','$S3',true); select count(*) from team_staff where team_id='$T3'"
-t s3 0 "select set_team_staff('$T3','$S3',true); select set_team_staff('$T3','$S3',false); select count(*) from team_staff where team_id='$T3'"
+# 只有管理員能設定：教練職員不能指派自己或別人，也不能移除；成員、外人、別俱樂部的管理員都不行
+t s3 fail "select set_team_staff('$T3','$S3',true)"
+t s3 fail "select set_team_staff('$T3','$A3',true)"
+t s3 fail "$(as a3); select set_team_staff('$T3','$S3',true); $(as s3); select set_team_staff('$T3','$S3',false)"
 t s3 fail "select set_team_staff('$T3','$G3',true)"
 t g3 fail "select set_team_staff('$T3','$S3',true)"
 t x fail "select set_team_staff('$T3','$S3',true)"

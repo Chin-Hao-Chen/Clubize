@@ -17,7 +17,7 @@ export function rosterChoices(players: Player[]): Player[] {
 /**
  * 成員詳情頁能做什麼。
  * 管理員可以改所有人（最後一位管理員除外）與移除；教練職員只能讓別人在「成員」與「教練職員」之間調整，
- * 不能碰管理員，也不能改自己（避免誤觸後改不回來）。兩者都能綁定球員與家長、指派負責球隊。
+ * 不能碰管理員，也不能改自己（避免誤觸後改不回來）。兩者都能綁定球員與家長；指派負責球隊只有管理員可以。
  */
 export function memberActions(
   target: Member,
@@ -33,7 +33,7 @@ export function memberActions(
     canChangeRole: roleOptions.length > 0,
     canRemove: admin && !lastAdmin,
     canLink: coach,
-    canAssignTeams: coach && target.role !== 'member',
+    canAssignTeams: admin && target.role !== 'member',
     lastAdmin,
     roleOptions,
   };
