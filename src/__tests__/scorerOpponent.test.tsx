@@ -128,3 +128,9 @@ test('攻守紀錄表：對手打者守位顯示 –，列出上場投手與失�
   expect(text()).toContain('失誤：游擊手 1');
   expect(text()).toContain('另有 1 次失誤');
 });
+
+test('打者成績寫安打、得分；投手成績寫被安、失分', async () => {
+  await show(<Scorer ctx={context(slotLineup(1, 9))} onDone={() => {}} />);
+  expect(text()).toContain('0打數0安打0打點0得分0保送0三振');
+  expect(text()).toContain('0投球數0.0局數0被安0三振0保送0失分');
+});
