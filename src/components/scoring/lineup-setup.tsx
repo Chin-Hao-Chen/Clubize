@@ -15,7 +15,7 @@ import { supabase } from '@/lib/supabase';
 type Draft = { order: string[]; def: Record<string, Pos>; pitcher: string | null };
 
 // 依名單預填：回覆會到的球員優先，其次照背號，最多 9 人；守位用球員登記的第一個還沒被用掉的位置
-function prefill(roster: RosterPlayer[], going: string[], max: number): Draft {
+export function prefill(roster: RosterPlayer[], going: string[], max: number): Draft {
   const coming = going.length ? roster.filter((p) => going.includes(p.id)) : roster;
   const picked = coming.slice(0, Math.min(9, max));
   const order = picked.map((p) => p.id);

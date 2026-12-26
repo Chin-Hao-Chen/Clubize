@@ -10,12 +10,13 @@ export type Announcement = {
   body: string;
   pinned: boolean;
   image_path: string | null;
+  needs_ack: boolean;
   created_at: string;
   updated_at: string;
   announcement_teams: { team_id: string; teams: { name: string } | null }[];
 };
 
-const SELECT = 'id, club_id, author_id, title, body, pinned, image_path, created_at, updated_at, announcement_teams(team_id, teams(name))';
+const SELECT = 'id, club_id, author_id, title, body, pinned, image_path, needs_ack, created_at, updated_at, announcement_teams(team_id, teams(name))';
 
 // 置頂在前，其餘新到舊
 export async function loadAnnouncements(clubId: string, limit = 100): Promise<Announcement[]> {

@@ -8,6 +8,7 @@ import { useAttendanceRate, usePlayer, useTeams } from '@/data/queries';
 import { useLang } from '@/i18n/useLang';
 import { attendanceRate } from '@/lib/calendar';
 import { logoInitial } from '@/lib/club-logo-initial';
+import { positionsLabel } from '@/lib/positions';
 
 /** 球員頁：背號、姓名、球隊、守備位置、打擊／投球習慣、今年練習出席率。成績在比賽記分接上後顯示。 */
 function PlayerScreen() {
@@ -32,7 +33,7 @@ function PlayerScreen() {
           <View style={{ flex: 1, gap: 2 }}>
             <T variant="title">{name}</T>
             <T variant="small">
-              {[(teams.data ?? []).filter((x) => p.teamIds.includes(x.id)).map((x) => x.name).join('、') || null, p.position ? t(`positions.${p.position}`, { defaultValue: p.position }) : null].filter(Boolean).join(' · ')}
+              {[(teams.data ?? []).filter((x) => p.teamIds.includes(x.id)).map((x) => x.name).join('、') || null, positionsLabel(p.position, (x) => t(`positions.${x}`, { defaultValue: x }))].filter(Boolean).join(' · ')}
             </T>
             {p.bats && p.throws ? (
               <T variant="small">{t('player.batsThrows', { bats: t(`hand.${p.bats}`), throws: t(`hand.${p.throws}`) })}</T>

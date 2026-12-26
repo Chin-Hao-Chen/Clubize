@@ -4,7 +4,7 @@ import type { Role } from '@/lib/roles';
 import { attendingIds, summarize } from './mappers';
 import { hasTeam } from '@/lib/schedule';
 import type { ClubRepository, EventScope, PostFilter } from './repository';
-import { myPlayers, type Attendance, type ChildRequest, type Member, type NewPlayerInput, type Club, type ClubEvent, type EventInput, type LinkRelation, type MyContext, type Player, type PlayerName, type Post, type PostInput, type RsvpStatus, type Team, type TeamJoin, type Venue } from './types';
+import { myPlayers, type Attendance, type ChildRequest, type Member, type NewPlayerInput, type Club, type ClubEvent, type EventInput, type LinkRelation, type MyContext, type MyRead, type Player, type PlayerName, type Post, type PostInput, type Reader, type RsvpStatus, type Team, type TeamJoin, type Venue } from './types';
 
 export type FakeData = {
   club: Club;
@@ -14,6 +14,8 @@ export type FakeData = {
   events: ClubEvent[];
   attendance: Attendance[];
   posts: Post[];
+  myReads?: MyRead[];
+  readers?: Record<string, Reader[]>;
   venues: Venue[];
   notifications: AppNotification[];
   members?: Member[];
@@ -150,6 +152,15 @@ export class FakeRepository implements ClubRepository {
   }
   async deletePost(id: string) {
     this.data.posts = this.data.posts.filter((p) => p.id !== id);
+  }
+  async listMyReads() {
+    return this.data.myReads ?? [];
+  }
+  async confirmRead(postId: string) {
+    this.data.myReads = (this.data.myReads ?? []).map((r) => (r.postId === postId ? { ...r, readAt: r.readAt ?? new Date().toISOString() } : r));
+  }
+  async getReadReport(postId: string) {
+    return this.data.readers?.[postId] ?? [];
   }
   async uploadPostImage(localUri: string) {
     return { path: `fake/${localUri}`, url: localUri };

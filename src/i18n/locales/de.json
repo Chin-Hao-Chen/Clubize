@@ -55,7 +55,17 @@
     "confirmRead": "Ich habe das gelesen",
     "readConfirmed": "Gelesen bestätigt",
     "readReceipt": "Von {{read}} von {{total}} gelesen",
-    "empty": "Noch keine News."
+    "empty": "Noch keine News.",
+    "ackNeeded": "Bitte bestätige, dass du das gelesen hast.",
+    "pendingAcks": "Bitte bestätigen",
+    "needsAck": "Lesen bestätigen",
+    "askAck": "Lesebestätigung verlangen",
+    "askAckHint": "Empfänger tippen auf „Ich habe das gelesen“, und du siehst, wer noch fehlt.",
+    "showNames": "Namen zeigen",
+    "hideNames": "Ausblenden",
+    "readBy": "Gelesen ({{n}})",
+    "unreadBy": "Noch nicht gelesen ({{n}})",
+    "noName": "Ohne Namen"
   },
   "postKind": {
     "news": "News",
@@ -376,7 +386,9 @@
     "right": "Rechts",
     "left": "Links",
     "switch": "Beidseitig",
-    "unset": "Keine Angabe"
+    "unset": "Keine Angabe",
+    "positionsHint": "Bis zu {{max}} Positionen. Die erste ist die Hauptposition.",
+    "positionsPicked": "Reihenfolge: {{list}}"
   },
   "requests": {
     "title": "Spieler-Anfragen",

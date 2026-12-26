@@ -59,6 +59,7 @@ export function PostRow({ post, teams }: { post: Post; teams?: Team[] }) {
       <View style={{ flex: 1, gap: 4 }}>
         <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
           {post.pinned ? <Chip label={t('news.pinned')} tone="warn" /> : null}
+          {post.needsAck ? <Chip label={t('news.needsAck')} tone="warn" /> : null}
           <T variant="caption">{`${audience} · ${formatDayMonth(post.createdAt, lang)}`}</T>
         </View>
         <T variant="bodyStrong" numberOfLines={2}>{post.title}</T>

@@ -309,3 +309,20 @@ describe('SupabaseRepository player links', () => {
     expect(list.map((p) => [p.id, p.teamIds])).toEqual([['p1', ['t1', 't2']]]);
   });
 });
+
+describe('SupabaseRepository announcements that need confirming', () => {
+  it('saves the switch with the post', async () => {
+    rpcResults.save_announcement = 'a1';
+    await repo().savePost(null, { teamIds: [], title: ' 停練 ', body: '下雨', pinned: false, imagePath: null, needsAck: true });
+    expect(rpcArgs.save_announcement[0]).toMatchObject({ p_title: '停練', p_needs_ack: true });
+  });
+
+  it('confirms and reads who confirmed', async () => {
+    await repo().confirmRead('a1');
+    expect(rpcArgs.confirm_announcement_read[0]).toEqual({ p_id: 'a1' });
+    rpcResults.my_announcement_reads = [{ announcement_id: 'a1', title: '停練', read_at: null }];
+    expect(await repo().listMyReads()).toEqual([{ postId: 'a1', title: '停練', readAt: null }]);
+    rpcResults.announcement_read_report = [{ user_id: 'u2', name: '林媽', read_at: null }];
+    expect(await repo().getReadReport('a1')).toEqual([{ userId: 'u2', name: '林媽', readAt: null }]);
+  });
+});

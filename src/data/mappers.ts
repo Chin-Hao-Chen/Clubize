@@ -70,5 +70,6 @@ export function toPost(a: Announcement, imageUrl: string | null): Post {
     teamIds: a.announcement_teams.map((t) => t.team_id),
     createdAt: a.created_at,
     authorId: a.author_id,
+    needsAck: a.needs_ack,
   };
 }

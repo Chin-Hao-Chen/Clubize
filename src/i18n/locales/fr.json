@@ -59,7 +59,17 @@
     "confirmRead": "J'ai lu cet avis",
     "readConfirmed": "Lecture confirmée",
     "readReceipt": "Lu par {{read}} sur {{total}}",
-    "empty": "Aucune nouvelle pour l'instant."
+    "empty": "Aucune nouvelle pour l'instant.",
+    "ackNeeded": "Merci de confirmer que vous avez lu cet avis.",
+    "pendingAcks": "À confirmer",
+    "needsAck": "Lecture à confirmer",
+    "askAck": "Demander une confirmation de lecture",
+    "askAckHint": "Les destinataires touchent « J'ai lu cet avis » et vous voyez qui ne l'a pas encore lu.",
+    "showNames": "Voir les noms",
+    "hideNames": "Masquer",
+    "readBy": "Lu ({{n}})",
+    "unreadBy": "Pas encore lu ({{n}})",
+    "noName": "Sans nom"
   },
   "postKind": {
     "news": "Nouvelle",
@@ -382,7 +392,9 @@
     "right": "Droite",
     "left": "Gauche",
     "switch": "Les deux",
-    "unset": "Non renseigné"
+    "unset": "Non renseigné",
+    "positionsHint": "Jusqu'à {{max}} positions. La première est la principale.",
+    "positionsPicked": "Ordre : {{list}}"
   },
   "requests": {
     "title": "Demandes de joueurs",

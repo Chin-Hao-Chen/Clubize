@@ -2,10 +2,11 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
+import { PendingAcks } from '@/components/announcement-ack';
 import { EventRow, openEvent, PostRow } from '@/components/domain';
 import { LiveGames } from '@/components/live-game-card';
 import { Button, Card, Chip, Divider, Empty, ErrorView, Loading, Screen, SectionHeader, T } from '@/components/ui';
-import { useAttendance, useAttendanceSummary, useChildRequests, useEvents, useMe, usePosts, useTeamJoins, useTeams } from '@/data/queries';
+import { useAttendance, useAttendanceSummary, useChildRequests, useEvents, useMe, useMyReads, usePosts, useTeamJoins, useTeams } from '@/data/queries';
 import type { ClubEvent, Player } from '@/data/types';
 import { useLang } from '@/i18n/useLang';
 import { formatTime, upcomingRange } from '@/lib/dates';
@@ -21,6 +22,7 @@ export default function HomeScreen() {
   const range = upcomingRange(new Date(), 60);
   const events = useEvents({ kind: 'mine' }, range);
   const posts = usePosts('all', { limit: 3 });
+  const reads = useMyReads();
   const [pulls, setPulls] = useState(0);
 
   if (me.isLoading || events.isLoading) return <Loading />;
@@ -31,6 +33,7 @@ export default function HomeScreen() {
     me.refetch();
     events.refetch();
     posts.refetch();
+    reads.refetch();
     setPulls((n) => n + 1);
   };
   const list = events.data ?? [];
@@ -40,6 +43,8 @@ export default function HomeScreen() {
   return (
     <Screen onRefresh={refresh}>
       <LiveGames pulls={pulls} />
+
+      <PendingAcks />
 
       {cards.coach ? <CoachCard event={nextClubEvent} /> : null}
 

@@ -13,7 +13,7 @@ import { must } from '@/lib/use-load';
 import { attendingIds, rsvpToStatus, statusToRsvp, summarize, toClubEvent, toPost } from './mappers';
 import { hasTeam } from '@/lib/schedule';
 import type { ClubRepository, EventScope, PostFilter } from './repository';
-import { myPlayers, type Bats, type ChildRequest, type Member, type NewPlayerInput, type Club, type ClubEvent, type EventInput, type GameListItem, type LinkRelation, type MyContext, type Player, type PlayerName, type PostInput, type RsvpStatus, type SeasonStats, type Team, type TeamJoin, type Throws, type Venue } from './types';
+import { myPlayers, type Bats, type ChildRequest, type Member, type NewPlayerInput, type Club, type ClubEvent, type EventInput, type GameListItem, type LinkRelation, type MyContext, type MyRead, type Player, type PlayerName, type PostInput, type Reader, type RsvpStatus, type SeasonStats, type Team, type TeamJoin, type Throws, type Venue } from './types';
 
 type PlayerRow = { id: string; first_name: string; last_name: string; bats: Bats | null; throws: Throws | null; user_id: string | null };
 
@@ -62,7 +62,7 @@ function mergeRosterRows(rows: RosterRow[]): Player[] {
   return [...byId.values()];
 }
 
-export type ClubInfo = { id: string; name: string; logoUrl: string | null; role: Role };
+export type ClubInfo = { id: string; name: string; logoUrl: string | null; role: Role; description?: string | null };
 
 /** 對應新共享資料庫的資料存取。範圍是一個俱樂部、一位登入者。 */
 export class SupabaseRepository implements ClubRepository {
@@ -413,7 +413,22 @@ export class SupabaseRepository implements ClubRepository {
       p_pinned: i.pinned,
       p_team_ids: i.teamIds,
       p_image_path: i.imagePath,
+      p_needs_ack: i.needsAck,
     })) as string;
+  }
+
+  async listMyReads(): Promise<MyRead[]> {
+    const rows = (await rpc('my_announcement_reads', { p_club_id: this.clubId })) as { announcement_id: string; title: string; read_at: string | null }[] | null;
+    return (rows ?? []).map((r) => ({ postId: r.announcement_id, title: r.title, readAt: r.read_at }));
+  }
+
+  async confirmRead(postId: string) {
+    await rpc('confirm_announcement_read', { p_id: postId });
+  }
+
+  async getReadReport(postId: string): Promise<Reader[]> {
+    const rows = (await rpc('announcement_read_report', { p_id: postId })) as { user_id: string; name: string; read_at: string | null }[] | null;
+    return (rows ?? []).map((r) => ({ userId: r.user_id, name: r.name, readAt: r.read_at }));
   }
 
   async deletePost(postId: string) {

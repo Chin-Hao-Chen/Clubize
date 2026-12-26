@@ -14,6 +14,7 @@ import { logoInitial } from '@/lib/club-logo-initial';
 import { childErrorKey } from '@/lib/children';
 import { showError } from '@/lib/confirm';
 import { upcomingRange } from '@/lib/dates';
+import { positionsLabel } from '@/lib/positions';
 import { canCoach } from '@/lib/roles';
 
 /** 球隊頁：負責教練、接下來 3 個活動與球員名單；教練職員可以編輯名單。 */
@@ -86,7 +87,7 @@ function TeamScreen() {
               <Row
                 left={<Avatar url={null} text={p.jerseyNumber ?? logoInitial(p.firstName)} />}
                 title={`${p.firstName} ${p.lastName}`.trim()}
-                subtitle={p.position ? t(`positions.${p.position}`, { defaultValue: p.position }) : undefined}
+                subtitle={positionsLabel(p.position, (x) => t(`positions.${x}`, { defaultValue: x })) ?? undefined}
                 onPress={() => (editing ? setSelected(selected === p.id ? null : p.id) : openPlayer(p.id))}
               />
               {editing && selected === p.id ? <RosterEntryEditor teamId={tm.id} player={p} onDone={() => setSelected(null)} /> : null}

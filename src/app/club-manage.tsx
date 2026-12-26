@@ -11,7 +11,7 @@ import { useClubs } from '@/lib/clubs';
 import { canManage } from '@/lib/roles';
 import { supabase } from '@/lib/supabase';
 
-// 俱樂部設定（只有管理員）：名稱、logo。邀請成員在「成員」頁
+// 俱樂部設定（只有管理員）：名稱、簡介、logo。邀請成員在「成員」頁
 export default function ClubManageScreen() {
   const { t } = useI18n();
   const { current, refresh } = useClubs();
@@ -20,6 +20,7 @@ export default function ClubManageScreen() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [name, setName] = useState<string | null>(null);
+  const [about, setAbout] = useState<string | null>(null);
 
 
   // 呼叫資料庫函式；成功後重新整理，失敗顯示錯誤
@@ -66,6 +67,24 @@ export default function ClubManageScreen() {
             onPress={() =>
               run('rename', () => supabase.from('clubs').update({ name: name!.trim() }).eq('id', clubId), async () => {
                 setName(null);
+                await refresh();
+              })
+            }
+          />
+        </Card>
+      </Section>
+
+      <Section title={t('club.about')}>
+        <Card>
+          <Field label={t('club.aboutHint')} value={about ?? current.description ?? ''} onChangeText={setAbout} maxLength={500} multiline style={{ minHeight: 120, textAlignVertical: 'top' }} />
+          <Button
+            label={t('common.save')}
+            variant="secondary"
+            disabled={about === null || about.trim() === (current.description ?? '')}
+            busy={busy === 'about'}
+            onPress={() =>
+              run('about', () => supabase.from('clubs').update({ description: about!.trim() || null }).eq('id', clubId), async () => {
+                setAbout(null);
                 await refresh();
               })
             }

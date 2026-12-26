@@ -55,7 +55,17 @@
     "confirmRead": "I have read this",
     "readConfirmed": "Read confirmed",
     "readReceipt": "Read by {{read}} of {{total}}",
-    "empty": "No news yet."
+    "empty": "No news yet.",
+    "ackNeeded": "Please confirm that you have read this.",
+    "pendingAcks": "Please confirm",
+    "needsAck": "Confirm reading",
+    "askAck": "Ask people to confirm",
+    "askAckHint": "Recipients tap “I have read this”, and you can see who hasn't.",
+    "showNames": "Show names",
+    "hideNames": "Hide",
+    "readBy": "Read ({{n}})",
+    "unreadBy": "Not read yet ({{n}})",
+    "noName": "No name"
   },
   "postKind": {
     "news": "News",
@@ -376,7 +386,9 @@
     "right": "Right",
     "left": "Left",
     "switch": "Switch",
-    "unset": "Not set"
+    "unset": "Not set",
+    "positionsHint": "Pick up to {{max}}. The first one is the main position.",
+    "positionsPicked": "Order: {{list}}"
   },
   "requests": {
     "title": "Player requests",

@@ -12,11 +12,13 @@ import type {
   GameListItem,
   Member,
   MyContext,
+  MyRead,
   NewPlayerInput,
   Player,
   PlayerName,
   Post,
   PostInput,
+  Reader,
   RsvpStatus,
   SeasonStats,
   Team,
@@ -60,6 +62,11 @@ export interface ClubRepository {
   getPost(postId: string): Promise<Post>;
   savePost(postId: string | null, input: PostInput): Promise<string>;
   deletePost(postId: string): Promise<void>;
+  /** 需要我確認的公告，包含已經確認的。 */
+  listMyReads(): Promise<MyRead[]>;
+  confirmRead(postId: string): Promise<void>;
+  /** 誰讀了、誰還沒讀：只有管理員與教練。 */
+  getReadReport(postId: string): Promise<Reader[]>;
   uploadPostImage(localUri: string): Promise<{ path: string; url: string }>;
 
   // 成員與角色（第 2 批）
