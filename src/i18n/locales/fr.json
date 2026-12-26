@@ -197,7 +197,7 @@
     "unread": "Non lu"
   },
   "me": {
-    "children": "Mes enfants",
+    "children": "Mes joueurs",
     "coachOf": "Coach de {{teams}}",
     "appearance": "Apparence",
     "themeLight": "Clair",
