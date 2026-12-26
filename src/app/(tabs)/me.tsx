@@ -4,12 +4,12 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { openPlayer } from '@/components/domain';
 import { TextField } from '@/components/form';
 import { ClubCircle } from '@/components/club-mark';
+import { MyPlayersCard } from '@/components/my-players-card';
 import { Avatar, Button, Card, Chip, Divider, Row, Screen, Segmented, SectionHeader, T } from '@/components/ui';
-import { useChildRequests, useClubAction, useMe, usePlayer, useTeams } from '@/data/queries';
-import { LANGS, type ChildRequest, type Lang } from '@/data/types';
+import { useChildRequests, useClubAction, useMe, useTeams } from '@/data/queries';
+import { LANGS, type Lang } from '@/data/types';
 import { LANGUAGE_NAMES, setLanguage } from '@/i18n';
 import { useLang } from '@/i18n/useLang';
 import { canChangePassword, signInMethods } from '@/lib/account';
@@ -34,7 +34,6 @@ export default function MeScreen() {
   const [draft, setDraft] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const requests = useChildRequests();
-  const myPending = (requests.data ?? []).filter((r) => r.status === 'pending' && r.requestedBy === me.data?.userId);
   const unlink = useClubAction((repo, playerId: string) => repo.unlinkMe(playerId));
   const cancelReq = useClubAction((repo, id: string) => repo.cancelChildLink(id));
   const del = useClubAction((repo, _v: void) => repo.deleteMyAccount());
@@ -74,7 +73,6 @@ export default function MeScreen() {
 
   const children = me.data?.children ?? [];
   const own = me.data?.ownPlayers ?? [];
-  const teamName = (id: string) => teams.data?.find((x) => x.id === id)?.name;
 
   return (
     <Screen>
@@ -108,28 +106,14 @@ export default function MeScreen() {
         )}
       </Card>
 
-      <Card>
-        <SectionHeader title={t('me.children')} />
-        {[...own, ...children].map((c, i) => {
-          const full = `${c.firstName} ${c.lastName}`.trim();
-          return (
-            <View key={c.id}>
-              {i > 0 ? <Divider /> : null}
-              <Row
-                left={<Avatar url={null} text={c.jerseyNumber ?? logoInitial(c.firstName)} />}
-                title={full}
-                subtitle={c.teamIds.map(teamName).filter(Boolean).join('、')}
-                onPress={() => openPlayer(c.id)}
-              />
-              <Button label={t('addChild.unlink')} variant="secondary" icon="unlink-outline" onPress={() => askUnlink(full, c.id)} disabled={unlink.isPending} />
-            </View>
-          );
-        })}
-        {myPending.map((r) => (
-          <PendingRequest key={r.id} req={r} teamName={teamName(r.teamId) ?? ''} onCancel={() => tryIt(() => cancelReq.mutateAsync(r.id))} />
-        ))}
-        <Button label={t('addChild.title')} variant="secondary" icon="person-add-outline" onPress={() => router.push('/add-child')} />
-      </Card>
+      <MyPlayersCard
+        me={me.data}
+        requests={requests.data}
+        teamName={(id) => teams.data?.find((x) => x.id === id)?.name}
+        onUnlink={(p) => askUnlink(`${p.firstName} ${p.lastName}`.trim(), p.id)}
+        onCancel={(id) => tryIt(() => cancelReq.mutateAsync(id))}
+        busy={unlink.isPending}
+      />
 
       <Card>
         <SectionHeader title={t2('me.myClubs')} />
@@ -201,21 +185,5 @@ export default function MeScreen() {
 
       <T variant="caption" style={{ textAlign: 'center' }}>{t('me.version', { version: Constants.expoConfig?.version ?? '' })}</T>
     </Screen>
-  );
-}
-
-/** 我送出、還在等教練核准的新增小孩請求。 */
-function PendingRequest({ req, teamName, onCancel }: { req: ChildRequest; teamName: string; onCancel: () => void }) {
-  const { t } = useLang();
-  const player = usePlayer(req.playerId ?? '');
-  const name = req.playerId
-    ? player.data ? `${player.data.firstName} ${player.data.lastName}`.trim() : '…'
-    : `${req.firstName ?? ''} ${req.lastName ?? ''}`.trim();
-  return (
-    <View style={{ gap: 6 }}>
-      <Divider />
-      <Row left={<Avatar url={null} text={logoInitial(name || '?')} />} title={name} subtitle={[t('addChild.waiting'), teamName].filter(Boolean).join(' · ')} />
-      <Button label={t('addChild.cancel')} variant="secondary" onPress={onCancel} />
-    </View>
   );
 }

@@ -379,7 +379,7 @@
     "unset": "Keine Angabe"
   },
   "requests": {
-    "title": "Kinder-Anfragen",
+    "title": "Spieler-Anfragen",
     "pending_other": "{{count}} Anfragen offen",
     "none": "Keine offenen Anfragen.",
     "existing": "{{parent}} gibt an, Elternteil von {{child}} zu sein ({{team}})",
@@ -389,8 +389,10 @@
     "jerseyOptional": "Nummer (optional)",
     "pending_one": "{{count}} Anfrage offen",
     "teamArchived": "Dieses Team ist archiviert, die Anfrage kann nicht angenommen werden.",
-    "requesterLeft": "Der Elternteil hat den Club verlassen.",
-    "alreadyDecided": "Diese Anfrage wurde schon bearbeitet."
+    "requesterLeft": "Die Person hat den Club verlassen.",
+    "alreadyDecided": "Diese Anfrage wurde schon bearbeitet.",
+    "existingSelf": "{{parent}} gibt an, selbst {{child}} zu sein ({{team}})",
+    "newSelf": "{{parent}} möchte als Spieler {{child}} zu {{team}}"
   },
   "addChild": {
     "title": "Mein Kind hinzufügen",
@@ -407,6 +409,16 @@
     "unlinkTitle": "Verknüpfung mit {{name}} lösen?",
     "unlinkBody": "Du bekommst keine Termine und Mitteilungen mehr für diesen Spieler.",
     "alreadyLinked": "Du bist bereits mit diesem Spieler verknüpft.",
-    "notOnTeam": "Dieser Spieler ist nicht mehr im Team."
+    "notOnTeam": "Dieser Spieler ist nicht mehr im Team.",
+    "selfTitle": "Ich spiele selbst",
+    "self": "Ich",
+    "child": "Kind",
+    "search": "Namen suchen",
+    "noMatch": "Kein Spieler mit diesem Namen.",
+    "linked": "Verknüpft",
+    "teamRequired": "Bitte ein Team wählen.",
+    "playerTaken": "Dieser Spieler ist bereits mit einem anderen Konto verknüpft.",
+    "alreadyPlayer": "Dieses Konto ist in diesem Club bereits mit einem Spieler verknüpft.",
+    "selfPending": "Deine eigene Anfrage wartet bereits auf Bestätigung."
   }
 }

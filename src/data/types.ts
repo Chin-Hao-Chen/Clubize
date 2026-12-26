@@ -222,13 +222,17 @@ export type Member = {
 
 export type ChildRequestStatus = 'pending' | 'approved' | 'declined' | 'cancelled';
 
-/** 家長的新增小孩請求：選名單上的球員（playerId），或輸入新名字。 */
+/** 我和球員的關係：self 是球員本人，guardian 是家長。 */
+export type LinkRelation = 'self' | 'guardian';
+
+/** 連結球員的請求（本人或小孩）：選名單上的球員（playerId），或輸入新名字。 */
 export type ChildRequest = {
   id: string;
   teamId: string;
   playerId: string | null;
   firstName: string | null;
   lastName: string | null;
+  relation: LinkRelation;
   status: ChildRequestStatus;
   requestedBy: string;
   requesterName: string;

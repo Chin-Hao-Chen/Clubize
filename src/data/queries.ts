@@ -52,6 +52,12 @@ export function usePlayers(teamId: string | null | undefined) {
   return useQuery({ queryKey: [useKey(), 'players', teamId], queryFn: () => repo.listPlayers(teamId!), enabled: !!teamId });
 }
 
+/** 全俱樂部的球員，不分球隊。 */
+export function useClubPlayers() {
+  const repo = useRepo();
+  return useQuery({ queryKey: [useKey(), 'clubPlayers'], queryFn: () => repo.listClubPlayers() });
+}
+
 export function usePlayer(playerId: string) {
   const repo = useRepo();
   return useQuery({ queryKey: [useKey(), 'player', playerId], queryFn: () => repo.getPlayer(playerId), enabled: !!playerId });

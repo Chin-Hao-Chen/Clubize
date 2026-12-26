@@ -3,7 +3,7 @@ import type { Role } from '@/lib/roles';
 
 import { summarize } from './mappers';
 import type { ClubRepository, EventScope, PostFilter } from './repository';
-import { myPlayers, type Attendance, type ChildPick, type ChildRequest, type Member, type NewPlayerInput, type Club, type ClubEvent, type EventInput, type MyContext, type Player, type Post, type PostInput, type RsvpStatus, type Team, type Venue } from './types';
+import { myPlayers, type Attendance, type ChildPick, type ChildRequest, type Member, type NewPlayerInput, type Club, type ClubEvent, type EventInput, type LinkRelation, type MyContext, type Player, type Post, type PostInput, type RsvpStatus, type Team, type Venue } from './types';
 
 export type FakeData = {
   club: Club;
@@ -50,6 +50,10 @@ export class FakeRepository implements ClubRepository {
   }
   async listPlayers(teamId: string) {
     return this.data.players.filter((p) => p.teamIds.includes(teamId)).map((p) => ({ ...p, teamId }));
+  }
+  async listClubPlayers() {
+    const active = new Set((await this.listTeams()).map((t) => t.id));
+    return this.data.players.filter((p) => p.teamIds.some((t) => active.has(t)));
   }
   async getPlayer(id: string) {
     const p = this.data.players.find((x) => x.id === id);
@@ -188,6 +192,8 @@ export class FakeRepository implements ClubRepository {
   async linkPlayerUser(playerId: string, userId: string | null) {
     const p = await this.getPlayer(playerId);
     p.userId = userId;
+    const others = this.data.me.ownPlayers.filter((x) => x.id !== playerId);
+    this.data.me.ownPlayers = userId === this.data.me.userId ? [...others, p] : others;
   }
   async addGuardian(playerId: string, userId: string) {
     const m = this.members.find((x) => x.userId === userId);
@@ -235,16 +241,16 @@ export class FakeRepository implements ClubRepository {
   async listChildRequests() {
     return this.requests;
   }
-  async requestChildLink(teamId: string, pick: ChildPick) {
+  async requestChildLink(teamId: string, pick: ChildPick, relation: LinkRelation) {
     const playerId = 'playerId' in pick ? pick.playerId : null;
-    const same = playerId && this.requests.find((r) => r.status === 'pending' && r.playerId === playerId && r.requestedBy === this.data.me.userId);
+    const same = playerId && this.requests.find((r) => r.status === 'pending' && r.playerId === playerId && r.relation === relation && r.requestedBy === this.data.me.userId);
     if (same) return same.id;
     const id = `r${++this.seq}`;
     this.requests.push({
       id, teamId, playerId,
       firstName: 'firstName' in pick ? pick.firstName : null,
       lastName: 'lastName' in pick ? pick.lastName : null,
-      status: 'pending', requestedBy: this.data.me.userId, requesterName: this.data.me.displayName, createdAt: new Date().toISOString(),
+      relation, status: 'pending', requestedBy: this.data.me.userId, requesterName: this.data.me.displayName, createdAt: new Date().toISOString(),
     });
     return id;
   }
@@ -259,7 +265,8 @@ export class FakeRepository implements ClubRepository {
     r.status = approve ? 'approved' : 'declined';
     if (!approve) return null;
     const playerId = r.playerId ?? (await this.addPlayer(r.teamId, { firstName: r.firstName ?? '', lastName: r.lastName ?? '', jersey, position: null }));
-    await this.addGuardian(playerId, r.requestedBy);
+    if (r.relation === 'self') await this.linkPlayerUser(playerId, r.requestedBy);
+    else await this.addGuardian(playerId, r.requestedBy);
     return playerId;
   }
   async deleteMyAccount() {

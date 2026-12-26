@@ -12,7 +12,7 @@ import { must } from '@/lib/use-load';
 
 import { rsvpToStatus, statusToRsvp, summarize, toClubEvent, toPost } from './mappers';
 import type { ClubRepository, EventScope, PostFilter } from './repository';
-import { myPlayers, type Bats, type ChildPick, type ChildRequest, type Member, type NewPlayerInput, type Club, type ClubEvent, type EventInput, type GameListItem, type MyContext, type Player, type PostInput, type RsvpStatus, type SeasonStats, type Team, type Throws, type Venue } from './types';
+import { myPlayers, type Bats, type ChildPick, type ChildRequest, type Member, type NewPlayerInput, type Club, type ClubEvent, type EventInput, type GameListItem, type LinkRelation, type MyContext, type Player, type PostInput, type RsvpStatus, type SeasonStats, type Team, type Throws, type Venue } from './types';
 
 type RosterRow = {
   team_id: string;
@@ -133,6 +133,12 @@ export class SupabaseRepository implements ClubRepository {
       .map(toPlayer)
       .filter((p): p is Player => !!p)
       .sort((a, b) => Number(a.jerseyNumber ?? 999) - Number(b.jerseyNumber ?? 999) || a.firstName.localeCompare(b.firstName));
+  }
+
+  async listClubPlayers(): Promise<Player[]> {
+    const teamIds = (await this.listTeams()).map((t) => t.id);
+    if (!teamIds.length) return [];
+    return mergeRosterRows(await must<RosterRow[]>(supabase.from('roster_memberships').select(ROSTER_SELECT).in('team_id', teamIds).is('end_date', null)));
   }
 
   async getPlayer(playerId: string): Promise<Player> {
@@ -483,10 +489,10 @@ export class SupabaseRepository implements ClubRepository {
   }
   async listChildRequests(): Promise<ChildRequest[]> {
     const rows = await must<{
-      id: string; team_id: string; player_id: string | null; first_name: string | null; last_name: string | null;
+      id: string; team_id: string; player_id: string | null; first_name: string | null; last_name: string | null; relation: LinkRelation;
       status: ChildRequest['status']; requested_by: string; created_at: string;
     }[]>(
-      supabase.from('child_link_requests').select('id, team_id, player_id, first_name, last_name, status, requested_by, created_at')
+      supabase.from('child_link_requests').select('id, team_id, player_id, first_name, last_name, relation, status, requested_by, created_at')
         .eq('club_id', this.clubId).order('created_at', { ascending: false }),
     );
     const ids = [...new Set(rows.map((r) => r.requested_by))];
@@ -495,16 +501,17 @@ export class SupabaseRepository implements ClubRepository {
       : [];
     const name = new Map(names.map((n) => [n.user_id, n.display_name]));
     return rows.map((r) => ({
-      id: r.id, teamId: r.team_id, playerId: r.player_id, firstName: r.first_name, lastName: r.last_name,
+      id: r.id, teamId: r.team_id, playerId: r.player_id, firstName: r.first_name, lastName: r.last_name, relation: r.relation,
       status: r.status, requestedBy: r.requested_by, requesterName: name.get(r.requested_by) ?? '—', createdAt: r.created_at,
     }));
   }
-  async requestChildLink(teamId: string, pick: ChildPick): Promise<string> {
+  async requestChildLink(teamId: string, pick: ChildPick, relation: LinkRelation): Promise<string> {
     return (await rpc('request_child_link', {
       p_team_id: teamId,
       p_player_id: 'playerId' in pick ? pick.playerId : null,
       p_first_name: 'firstName' in pick ? pick.firstName : null,
       p_last_name: 'lastName' in pick ? pick.lastName : null,
+      p_relation: relation,
     })) as string;
   }
   async cancelChildLink(id: string) {

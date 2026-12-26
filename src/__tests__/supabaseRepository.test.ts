@@ -257,3 +257,25 @@ describe('SupabaseRepository.listLiveGames', () => {
     expect(games).toEqual([expect.objectContaining({ id: 'g1', homeTeamId: 'th', awayTeamId: 'ta' })]);
   });
 });
+
+describe('SupabaseRepository player links', () => {
+  it('tells the database whether the request is for myself or my child', async () => {
+    delete rpcArgs.request_child_link;
+    await repo().requestChildLink('t1', { playerId: 'p1' }, 'self');
+    await repo().requestChildLink('t1', { firstName: 'A', lastName: 'B' }, 'guardian');
+    expect(rpcArgs.request_child_link).toEqual([
+      { p_team_id: 't1', p_player_id: 'p1', p_first_name: null, p_last_name: null, p_relation: 'self' },
+      { p_team_id: 't1', p_player_id: null, p_first_name: 'A', p_last_name: 'B', p_relation: 'guardian' },
+    ]);
+  });
+
+  it('lists a club player on two teams once, with both teams', async () => {
+    const players = { id: 'p1', first_name: 'A', last_name: 'B', bats: null, throws: null, user_id: null };
+    mockTables.teams = ['t1', 't2'].map((id) => ({ id, club_id: 'c1', name: id, short_name: null, color: null, archived_at: null, roster_memberships: [] }));
+    mockTables.roster_memberships = ['t1', 't2'].map((team_id) => ({ team_id, jersey_number: 1, position: null, players }));
+    const list = await repo().listClubPlayers();
+    delete mockTables.teams;
+    delete mockTables.roster_memberships;
+    expect(list.map((p) => [p.id, p.teamIds])).toEqual([['p1', ['t1', 't2']]]);
+  });
+});
