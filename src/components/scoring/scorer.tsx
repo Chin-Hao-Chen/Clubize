@@ -215,9 +215,9 @@ export function Scorer({ ctx, onDone }: { ctx: GameContext; onDone: () => void }
             <StatCells
               cells={[
                 [t('score.stat.ab'), bl.ab],
-                [t('score.stat.h'), bl.h],
+                [t('score.stat.batH'), bl.h],
                 [t('score.stat.rbi'), bl.rbi],
-                [t('score.stat.r'), bl.r],
+                [t('score.stat.batR'), bl.r],
                 [t('score.stat.bb'), bl.bb],
                 [t('score.stat.k'), bl.k],
               ]}
