@@ -1,0 +1,14 @@
+# 每次合併到 main，就把最新版發布到 Expo 雲端（main 頻道）。
+# 手機上的 Expo Go 掃一次 QR code 後，之後打開就會載入最新版。
+name: 發布到 Expo Go
+
+on:
+  push:
+    branches: ['main']
+
+jobs:
+  publish_update:
+    name: 發布更新（main 頻道）
+    type: update
+    params:
+      channel: main

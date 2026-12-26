@@ -3,6 +3,9 @@
     "name": "Clubize",
     "slug": "clubize-76utsst4z9g6vvhhbssc",
     "version": "1.0.0",
+    "runtimeVersion": {
+      "policy": "sdkVersion"
+    },
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "clubize",
@@ -60,6 +63,9 @@
       "eas": {
         "projectId": "9aa6fe19-a5b3-4f00-b86a-4fe37b20a097"
       }
+    },
+    "updates": {
+      "url": "https://u.expo.dev/9aa6fe19-a5b3-4f00-b86a-4fe37b20a097"
     }
   }
 }
