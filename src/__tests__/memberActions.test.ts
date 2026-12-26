@@ -32,13 +32,13 @@ describe('memberActions', () => {
     expect(memberActions(m('u1', 'staff'), { userId: 'u1', role: 'staff' }, 1)).toMatchObject({ canChangeRole: false, roleOptions: [] });
   });
 
-  it('lets admins and staff assign teams to staff and admins, not to plain members', () => {
-    for (const role of ['admin', 'staff'] as const) {
-      expect(memberActions(m('u2', 'staff'), { userId: 'u1', role }, 1).canAssignTeams).toBe(true);
-      expect(memberActions(m('u3', 'admin'), { userId: 'u1', role }, 1).canAssignTeams).toBe(true);
-      expect(memberActions(m('u4', 'member'), { userId: 'u1', role }, 1).canAssignTeams).toBe(false);
-    }
-    expect(memberActions(m('u2', 'staff'), { userId: 'u1', role: 'member' }, 1).canAssignTeams).toBe(false);
+  it('lets only admins assign teams, and only to staff and admins', () => {
+    const can = (target: Member, role: Member['role']) => memberActions(target, { userId: 'u1', role }, 1).canAssignTeams;
+    expect(can(m('u2', 'staff'), 'admin')).toBe(true);
+    expect(can(m('u3', 'admin'), 'admin')).toBe(true);
+    expect(can(m('u4', 'member'), 'admin')).toBe(false);
+    for (const role of ['staff', 'member'] as const) expect(can(m('u2', 'staff'), role)).toBe(false);
+    expect(can(m('u1', 'staff'), 'staff')).toBe(false);
   });
 
   it('gives a plain member nothing', () => {

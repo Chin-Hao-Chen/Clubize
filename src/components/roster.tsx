@@ -8,6 +8,7 @@ import type { Bats, Player, Throws } from '@/data/types';
 import { useLang } from '@/i18n/useLang';
 import { confirmAction, showError } from '@/lib/confirm';
 import { parseJersey } from '@/lib/members';
+import { canCoach, canManage, type Role } from '@/lib/roles';
 
 const POSITIONS = ['P', 'C', '1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF', 'UT'] as const;
 
@@ -26,12 +27,13 @@ async function attempt(f: () => Promise<unknown>, errorTitle: string): Promise<b
   }
 }
 
-/** 負責教練：所有人看得到名字；管理員與教練職員可以指定。 */
-export function TeamCoaches({ teamId, isCoach }: { teamId: string; isCoach: boolean }) {
+/** 負責教練：所有人看得到名字；只有管理員可以指定。 */
+export function TeamCoaches({ teamId, role }: { teamId: string; role: Role | undefined }) {
   const { t } = useLang();
   const staff = useTeamStaff(teamId);
   // 成員名單（職稱、可指定的人）只有教練職員讀得到。
-  const members = useMembers(isCoach);
+  const members = useMembers(canCoach(role));
+  const canAssign = canManage(role);
   const set = useClubAction((repo, v: { userId: string; on: boolean }) => repo.setTeamStaff(teamId, v.userId, v.on));
   const [editing, setEditing] = useState(false);
   const ids = (staff.data ?? []).map((x) => x.userId);
@@ -49,8 +51,8 @@ export function TeamCoaches({ teamId, isCoach }: { teamId: string; isCoach: bool
     <Card>
       <SectionHeader
         title={t('members.headCoaches')}
-        actionLabel={isCoach ? (editing ? t('common.done') : t('members.pickCoaches')) : undefined}
-        onAction={isCoach ? () => setEditing((x) => !x) : undefined}
+        actionLabel={canAssign ? (editing ? t('common.done') : t('members.pickCoaches')) : undefined}
+        onAction={canAssign ? () => setEditing((x) => !x) : undefined}
       />
       {editing ? (
         <>
