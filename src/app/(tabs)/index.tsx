@@ -104,7 +104,7 @@ function ChildCard({ child, event }: { child: Player; event: ClubEvent | null })
   );
 }
 
-/** 教練與管理員：待核准的新增小孩、下一個活動還有幾人沒回覆，以及新增活動、發公告。 */
+/** 教練與管理員：待核准的球員請求、下一個活動還有幾人沒回覆，以及新增活動、發公告。 */
 function CoachCard({ event }: { event: ClubEvent | null }) {
   const { colors } = useTheme();
   const { t } = useLang();

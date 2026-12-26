@@ -71,18 +71,33 @@ describe('repository contract (FakeRepository)', () => {
 
   it('returns the same pending request when a parent asks twice for the same child', async () => {
     const repo = new FakeRepository(data());
-    const a = await repo.requestChildLink('t12', { playerId: 'p2' });
-    expect(await repo.requestChildLink('t12', { playerId: 'p2' })).toBe(a);
+    const a = await repo.requestChildLink('t12', { playerId: 'p2' }, 'guardian');
+    expect(await repo.requestChildLink('t12', { playerId: 'p2' }, 'guardian')).toBe(a);
     expect((await repo.listChildRequests()).filter((r) => r.status === 'pending')).toHaveLength(1);
   });
 
   it('adds a new child to my children once a coach approves it', async () => {
     const repo = new FakeRepository(data());
-    const id = await repo.requestChildLink('t15', { firstName: '小明', lastName: '王' });
+    const id = await repo.requestChildLink('t15', { firstName: '小明', lastName: '王' }, 'guardian');
     const playerId = await repo.decideChildLink(id, true, 12);
     const me = await repo.getMe();
     expect(me.children.map((c) => c.firstName)).toContain('小明');
     expect((await repo.listPlayers('t15')).find((p) => p.id === playerId)?.jerseyNumber).toBe('12');
+  });
+
+  it('makes me the player, not a parent, once a coach approves my own request', async () => {
+    const repo = new FakeRepository(data());
+    const id = await repo.requestChildLink('t12', { playerId: 'p2' }, 'self');
+    await repo.decideChildLink(id, true, null);
+    const me = await repo.getMe();
+    expect(me.ownPlayers.map((p) => p.id)).toEqual(['p2']);
+    expect(me.children.map((p) => p.id)).toEqual(['kid']);
+  });
+
+  it('lists the players of every team in the club once each', async () => {
+    const d = data();
+    d.players[1].teamIds = ['t12', 't15'];
+    expect((await new FakeRepository(d).listClubPlayers()).map((p) => p.id).sort()).toEqual(['kid', 'p2', 'p3']);
   });
 
   it('removes a child from my list when I unlink myself', async () => {

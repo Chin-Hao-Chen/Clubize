@@ -385,7 +385,7 @@
     "unset": "Non renseigné"
   },
   "requests": {
-    "title": "Demandes d'enfants",
+    "title": "Demandes de joueurs",
     "pending_other": "{{count}} demandes à traiter",
     "none": "Aucune demande en attente.",
     "existing": "{{parent}} dit être parent de {{child}} ({{team}})",
@@ -395,8 +395,10 @@
     "jerseyOptional": "Numéro (facultatif)",
     "pending_one": "{{count}} demande à traiter",
     "teamArchived": "Cette équipe est archivée, la demande ne peut pas être approuvée.",
-    "requesterLeft": "Le parent qui a envoyé la demande a quitté le club.",
-    "alreadyDecided": "Cette demande a déjà été traitée."
+    "requesterLeft": "La personne qui a envoyé la demande a quitté le club.",
+    "alreadyDecided": "Cette demande a déjà été traitée.",
+    "existingSelf": "{{parent}} dit être {{child}} ({{team}})",
+    "newSelf": "{{parent}} veut rejoindre {{team}} comme joueur {{child}}"
   },
   "addChild": {
     "title": "Ajouter mon enfant",
@@ -413,6 +415,16 @@
     "unlinkTitle": "Retirer le lien avec {{name}} ?",
     "unlinkBody": "Vous ne recevrez plus ses événements ni notifications.",
     "alreadyLinked": "Vous êtes déjà lié à ce joueur.",
-    "notOnTeam": "Ce joueur ne fait plus partie de cette équipe."
+    "notOnTeam": "Ce joueur ne fait plus partie de cette équipe.",
+    "selfTitle": "Je suis joueur",
+    "self": "Moi",
+    "child": "Enfant",
+    "search": "Rechercher un nom",
+    "noMatch": "Aucun joueur à ce nom.",
+    "linked": "Lié",
+    "teamRequired": "Choisissez une équipe.",
+    "playerTaken": "Ce joueur est déjà lié à un autre compte.",
+    "alreadyPlayer": "Ce compte est déjà lié à un joueur de ce club.",
+    "selfPending": "Vous avez déjà une demande en attente pour vous-même."
   }
 }

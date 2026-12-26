@@ -6,6 +6,7 @@ import type {
   AttendanceSummary,
   ChildPick,
   ChildRequest,
+  LinkRelation,
   Club,
   ClubEvent,
   EventInput,
@@ -37,6 +38,8 @@ export interface ClubRepository {
   listTeams(): Promise<Team[]>;
   getTeam(teamId: string): Promise<Team>;
   listPlayers(teamId: string): Promise<Player[]>;
+  /** 全俱樂部各隊名單上的球員，一人多隊只列一次。 */
+  listClubPlayers(): Promise<Player[]>;
   getPlayer(playerId: string): Promise<Player>;
 
   listEvents(scope: EventScope, opts: { from: string; to: string }): Promise<ClubEvent[]>;
@@ -76,7 +79,7 @@ export interface ClubRepository {
   updateRosterEntry(teamId: string, playerId: string, jersey: number | null, position: string | null): Promise<void>;
   endRosterEntry(teamId: string, playerId: string): Promise<void>;
   listChildRequests(): Promise<ChildRequest[]>;
-  requestChildLink(teamId: string, pick: ChildPick): Promise<string>;
+  requestChildLink(teamId: string, pick: ChildPick, relation: LinkRelation): Promise<string>;
   cancelChildLink(id: string): Promise<void>;
   /** 核准回傳球員 id；拒絕回傳 null。 */
   decideChildLink(id: string, approve: boolean, jersey: number | null): Promise<string | null>;

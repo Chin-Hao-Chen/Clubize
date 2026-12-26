@@ -379,18 +379,20 @@
     "unset": "Not set"
   },
   "requests": {
-    "title": "Child requests",
-    "pending_other": "{{count}} child requests to review",
+    "title": "Player requests",
+    "pending_other": "{{count}} player requests to review",
     "none": "No requests waiting.",
     "existing": "{{parent}} says they are a parent of {{child}} ({{team}})",
     "newChild": "{{parent}} wants to add {{child}} to {{team}}",
     "approve": "Approve",
     "decline": "Decline",
     "jerseyOptional": "Number (optional)",
-    "pending_one": "{{count}} child request to review",
+    "pending_one": "{{count}} player request to review",
     "teamArchived": "This team is archived, so the request cannot be approved.",
-    "requesterLeft": "The parent who sent this has left the club.",
-    "alreadyDecided": "This request was already handled."
+    "requesterLeft": "The person who sent this has left the club.",
+    "alreadyDecided": "This request was already handled.",
+    "existingSelf": "{{parent}} says they are {{child}} ({{team}})",
+    "newSelf": "{{parent}} wants to join {{team}} as the player {{child}}"
   },
   "addChild": {
     "title": "Add my child",
@@ -407,6 +409,16 @@
     "unlinkTitle": "Unlink {{name}}?",
     "unlinkBody": "You will stop getting this player's events and notifications. You can ask again later.",
     "alreadyLinked": "You are already linked to this player.",
-    "notOnTeam": "This player is no longer on this team."
+    "notOnTeam": "This player is no longer on this team.",
+    "selfTitle": "I'm a player",
+    "self": "Me",
+    "child": "Child",
+    "search": "Search names",
+    "noMatch": "No player with that name.",
+    "linked": "Linked",
+    "teamRequired": "Please choose a team.",
+    "playerTaken": "This player is already linked to another account.",
+    "alreadyPlayer": "This account is already linked to a player in this club.",
+    "selfPending": "You already have a request for yourself waiting."
   }
 }

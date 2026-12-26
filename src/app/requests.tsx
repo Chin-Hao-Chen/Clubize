@@ -13,13 +13,14 @@ import { showError } from '@/lib/confirm';
 import { parseJersey } from '@/lib/members';
 import { canCoach } from '@/lib/roles';
 
-/** 一筆新增小孩請求：選名單上的球員只需核准；輸入新名字時可以順便給背號。 */
+/** 一筆連結球員的請求（本人或小孩）：選名單上的球員只需核准；輸入新名字時可以順便給背號。 */
 function RequestCard({ req, teamName }: { req: ChildRequest; teamName: string }) {
   const { t } = useLang();
   const player = usePlayer(req.playerId ?? '');
   const [jersey, setJersey] = useState('');
   const decide = useClubAction((repo, v: { approve: boolean; jersey: number | null }) => repo.decideChildLink(req.id, v.approve, v.jersey));
   const isNew = !req.playerId;
+  const text = req.relation === 'self' ? (isNew ? 'requests.newSelf' : 'requests.existingSelf') : isNew ? 'requests.newChild' : 'requests.existing';
   const child = isNew
     ? `${req.firstName ?? ''} ${req.lastName ?? ''}`.trim()
     : player.data ? `${player.data.firstName} ${player.data.lastName}`.trim() : '…';
@@ -38,7 +39,7 @@ function RequestCard({ req, teamName }: { req: ChildRequest; teamName: string })
   return (
     <Card>
       <T variant="bodyStrong">
-        {t(isNew ? 'requests.newChild' : 'requests.existing', { parent: req.requesterName || '—', child, team: teamName })}
+        {t(text, { parent: req.requesterName || '—', child, team: teamName })}
       </T>
       {isNew ? (
         <TextField label={t('requests.jerseyOptional')} value={jersey} onChangeText={setJersey} keyboardType="number-pad" maxLength={2} error={parsed.ok ? null : t('roster.badJersey')} />
@@ -55,7 +56,7 @@ function RequestCard({ req, teamName }: { req: ChildRequest; teamName: string })
   );
 }
 
-/** 待核准的新增小孩請求：管理員與教練職員處理。 */
+/** 待核准的球員請求：管理員與教練職員處理。 */
 function RequestsScreen() {
   const { t } = useLang();
   const me = useMe();

@@ -6,7 +6,7 @@ export function sortMembers(members: Member[]): Member[] {
   return [...members].sort((a, b) => ROLES.indexOf(a.role) - ROLES.indexOf(b.role) || a.name.localeCompare(b.name));
 }
 
-/** 新增小孩時可選的球員：同一人在多隊只列一次，依名字排序。 */
+/** 連結球員時可選的球員：同一人在多隊只列一次，依名字排序。 */
 export function rosterChoices(players: Player[]): Player[] {
   const seen = new Set<string>();
   return players

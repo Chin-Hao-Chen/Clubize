@@ -373,22 +373,24 @@
     "unset": "不填"
   },
   "requests": {
-    "title": "新增小孩待核准",
-    "pending_other": "{{count}} 筆新增小孩待核准",
+    "title": "球員申請待核准",
+    "pending_other": "{{count}} 筆球員申請待核准",
     "none": "沒有待核准的請求。",
     "existing": "{{parent}} 說自己是 {{child}} 的家長（{{team}}）",
     "newChild": "{{parent}} 想新增小孩 {{child}} 到 {{team}}",
     "approve": "核准",
     "decline": "拒絕",
     "jerseyOptional": "背號（可不填）",
-    "pending_one": "{{count}} 筆新增小孩待核准",
+    "pending_one": "{{count}} 筆球員申請待核准",
     "teamArchived": "這支球隊已經封存，無法核准。",
-    "requesterLeft": "送出請求的家長已經離開俱樂部。",
-    "alreadyDecided": "這筆請求已經處理過了。"
+    "requesterLeft": "送出請求的人已經離開俱樂部。",
+    "alreadyDecided": "這筆請求已經處理過了。",
+    "existingSelf": "{{parent}} 說自己就是 {{child}}（{{team}}）",
+    "newSelf": "{{parent}} 想把自己加為球員 {{child}}，加入 {{team}}"
   },
   "addChild": {
     "title": "新增小孩",
-    "team": "小孩在哪一隊？",
+    "team": "在哪一隊？",
     "pick": "從名單選",
     "notListed": "名單上沒有，輸入名字",
     "send": "送出給教練核准",
@@ -401,6 +403,16 @@
     "unlinkTitle": "要解除和 {{name}} 的綁定嗎？",
     "unlinkBody": "你會收不到這位球員的活動與通知。之後可以再送出請求。",
     "alreadyLinked": "你已經和這位球員綁定了。",
-    "notOnTeam": "這位球員已經不在這支球隊的名單上。"
+    "notOnTeam": "這位球員已經不在這支球隊的名單上。",
+    "selfTitle": "球員本人",
+    "self": "本人",
+    "child": "小孩",
+    "search": "搜尋名字",
+    "noMatch": "找不到這個名字。",
+    "linked": "已綁定",
+    "teamRequired": "請選擇球隊。",
+    "playerTaken": "這位球員已經綁定其他帳號了。",
+    "alreadyPlayer": "這個帳號在俱樂部裡已經有球員本人了。",
+    "selfPending": "你已經有一筆本人申請在等核准。"
   }
 }
