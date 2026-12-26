@@ -19,20 +19,20 @@
 - 選滿 4 個守位再點：不改變；取消主守位後，下一個變主守位。
 
 ### Task 1: 資料庫
-- [ ] 測試 `checks_announcement_reads.sh`、`checks_positions_description.sh`，先失敗
-- [ ] `20261226000004_club_description.sql`：`clubs.description text`（≤500）、欄位 update 權限
-- [ ] `20261226000005_multi_position.sql`：position ≤20 字、最多 4 個
-- [ ] `20261226000006_announcement_reads.sql`：`announcements.needs_ack`、`announcement_reads`、`save_announcement(…, p_needs_ack boolean)`、`confirm_announcement_read(p_id uuid)`、`my_announcement_reads(p_club_id uuid) → (announcement_id, title, read_at)`、`announcement_read_report(p_id uuid) → (user_id, name, read_at)`
+- [x] 測試 `checks_announcement_reads.sh`、`checks_positions_description.sh`，先失敗
+- [x] `20261226000004_club_description.sql`：`clubs.description text`（≤500）、欄位 update 權限
+- [x] `20261226000005_multi_position.sql`：position ≤20 字、最多 4 個
+- [x] `20261226000006_announcement_reads.sql`：`announcements.needs_ack`、`announcement_reads`、`save_announcement(…, p_needs_ack boolean)`、`confirm_announcement_read(p_id uuid)`、`my_announcement_reads(p_club_id uuid) → (announcement_id, title, read_at)`、`announcement_read_report(p_id uuid) → (user_id, name, read_at)`
 
 ### Task 2: 俱樂部簡介
-- [ ] `Club.description: string | null`；`club-about` 元件；俱樂部設定欄位；換俱樂部資料時更新快取
+- [x] `Club.description: string | null`；`club-about` 元件；俱樂部設定欄位；換俱樂部資料時更新快取
 
 ### Task 3: 多守位
-- [ ] `src/lib/positions.ts`：`parsePositions(s: string | null): string[]`、`joinPositions(list: string[]): string | null`、`limitPositions(prev: string[], next: string[]): string[]`；名單、球員頁、新增與編輯表單
+- [x] `src/lib/positions.ts`：`parsePositions(s: string | null): string[]`、`joinPositions(list: string[]): string | null`、`limitPositions(prev: string[], next: string[]): string[]`；名單、球員頁、新增與編輯表單
 
 ### Task 4: 公告
-- [ ] `Post.needsAck`、`PostInput.needsAck`；repository `listMyReads()`、`confirmRead(postId)`、`getReadReport(postId)`
-- [ ] `src/components/announcement-ack.tsx`：`AckButton`、`ReadReport`、`PendingAcks`；編輯開關、公告頁、首頁、清單標籤
+- [x] `Post.needsAck`、`PostInput.needsAck`；repository `listMyReads()`、`confirmRead(postId)`、`getReadReport(postId)`
+- [x] `src/components/announcement-ack.tsx`：`AckButton`、`ReadReport`、`PendingAcks`；編輯開關、公告頁、首頁、清單標籤
 
 ### Task 5: 驗證
-- [ ] 全部測試、型別、lint、iOS 打包、權限測試、瀏覽器接測試資料庫走一遍
+- [x] 全部測試、型別、lint、iOS 打包、權限測試、瀏覽器接測試資料庫走一遍
