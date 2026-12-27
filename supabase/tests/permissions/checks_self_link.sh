@@ -2,33 +2,31 @@
 source "$(dirname "$0")/lib.sh"
 
 O1M="$(su_ "insert into public.club_members (club_id, user_id, role) values ('$C3','$O1','member')")"
-SELF_PM="select request_child_link('$T3','$PM',null,null,'self')"
-SELF_PK="select request_child_link('$T3','$PK',null,null,'self')"
-SELF_NEW="select request_child_link('$T3',null,'小明','王','self')"
+SELF_PM="select request_player_link('$C3','$PM','self')"
+SELF_PK="select request_player_link('$C3','$PK','self')"
+# 舊版 App 留下的請求：只有新名字、沒有球員
+SELF_NEW="$(su_ "insert into public.child_link_requests (club_id, team_id, requested_by, first_name, last_name, relation) values ('$C3','$T3','$G3','小明','王','self')")"
 ID="(select id from child_link_requests where requested_by='$G3' and status='pending')"
 OWNER="select coalesce(user_id::text,'none') from players"
 
-# 送出：記下關係；沒有傳關係（舊版 App）就是家長；不認得的關係拒絕
+# 送出：記下關係；不認得或沒填的關係拒絕
 t g3 self "$SELF_PM; select relation from child_link_requests where requested_by='$G3'"
-t g3 guardian "select request_child_link('$T3','$PM',null,null); select relation from child_link_requests where requested_by='$G3'"
-t g3 fail "select request_child_link('$T3','$PM',null,null,'coach')"
-t g3 fail "select request_child_link('$T3','$PM',null,null,null)"
+t g3 guardian "select request_player_link('$C3','$PM','guardian'); select relation from child_link_requests where requested_by='$G3'"
+t g3 fail "select request_player_link('$C3','$PM','coach')"
+t g3 fail "select request_player_link('$C3','$PM',null)"
 t x fail "$SELF_PM"
 # 送出後還沒核准：不會綁定
 t g3 none "$SELF_PM; $OWNER where id='$PM'"
 # 重複送同一位：同一筆；已經有一筆待核准時不能再申請另一位
-t g3 t "select (select request_child_link('$T3','$PM',null,null,'self')) = (select request_child_link('$T3','$PM',null,null,'self'))"
-t g3 t "select (select request_child_link('$T3',null,'小明','王','self')) = (select request_child_link('$T3',null,' 小明','王 ','self'))"
+t g3 t "select (select request_player_link('$C3','$PM','self')) = (select request_player_link('$C3','$PM','self'))"
 t g3 fail "$SELF_PM; $SELF_PK"
-t g3 fail "$SELF_PM; $SELF_NEW"
 # 本人和小孩是不同的請求，可以同時待核准
-t g3 2 "$SELF_PM; select request_child_link('$T3','$PM',null,null); select count(*) from child_link_requests where requested_by='$G3' and status='pending'"
+t g3 2 "$SELF_PM; select request_player_link('$C3','$PM','guardian'); select count(*) from child_link_requests where requested_by='$G3' and status='pending'"
 # 取消後可以重新申請
 t g3 1 "$SELF_PM; select cancel_child_link($ID); $SELF_PK; select count(*) from child_link_requests where status='pending'"
 # 球員已綁定別人、我已經是這個俱樂部的球員本人：拒絕
 t g3 fail "$(su_ "update public.players set user_id='$O1' where id='$PM'"); $SELF_PM"
 t g3 fail "$(su_ "update public.players set user_id='$G3' where id='$PM'"); $SELF_PK"
-t g3 fail "$(su_ "update public.players set user_id='$G3' where id='$PM'"); $SELF_NEW"
 # 在別的俱樂部是球員本人，不影響這裡
 t p1 self "$(su_ "insert into public.club_members (club_id, user_id, role) values ('$C3','$P1','member')"); $SELF_PM; select relation from child_link_requests where requested_by='$P1'"
 

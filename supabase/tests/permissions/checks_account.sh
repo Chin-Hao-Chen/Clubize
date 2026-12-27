@@ -7,8 +7,8 @@ t g3 '0|0|0|0' "$DEL; reset role; select (select count(*) from club_members wher
 t g3 1 "$DEL; select count(*) from players where id='$PK'"
 # 本人綁定的球員：保留球員、解除綁定
 t g3 t "$(su_ "update public.players set user_id='$G3' where id='$PM'"); $DEL; reset role; select user_id is null from players where id='$PM'"
-# 待核准的新增小孩請求一併取消（請求者帳號刪除後整筆消失）
-t g3 0 "select request_child_link('$T3',null,'小明','王'); $DEL; reset role; select count(*) from child_link_requests where first_name='小明'"
+# 待核准的連結小孩請求一併取消（請求者帳號刪除後整筆消失）
+t g3 0 "select request_player_link('$C3','$PM','guardian'); $DEL; reset role; select count(*) from child_link_requests where player_id='$PM'"
 # 負責教練也一併移除
 t s3 0 "$(as a3); select set_team_staff('$T3','$S3',true); $(as s3); $DEL; reset role; select count(*) from team_staff where user_id='$S3'"
 # 唯一管理員不能刪
