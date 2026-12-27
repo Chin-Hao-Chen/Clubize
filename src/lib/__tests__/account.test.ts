@@ -1,4 +1,4 @@
-import { canChangePassword, signInMethods } from '@/lib/account';
+import { canChangePassword, pendingEmail, signInMethods } from '@/lib/account';
 
 test('從 app_metadata 判斷登入方式', () => {
   expect(signInMethods({ app_metadata: { providers: ['email'] } })).toEqual(['email']);
@@ -13,4 +13,12 @@ test('只有 email 登入的人才能修改密碼', () => {
   expect(canChangePassword(['google'])).toBe(false);
   expect(canChangePassword(['email', 'google'])).toBe(true);
   expect(canChangePassword([])).toBe(false);
+});
+
+test('還在等確認的新 Email', () => {
+  expect(pendingEmail({ email: 'a@x.com', new_email: 'b@x.com' })).toBe('b@x.com');
+  expect(pendingEmail({ email: 'b@x.com', new_email: 'b@x.com' })).toBeNull();
+  expect(pendingEmail({ email: 'a@x.com', new_email: '' })).toBeNull();
+  expect(pendingEmail({ email: 'a@x.com' })).toBeNull();
+  expect(pendingEmail(null)).toBeNull();
 });

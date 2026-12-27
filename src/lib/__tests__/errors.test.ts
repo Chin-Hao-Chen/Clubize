@@ -35,3 +35,7 @@ test('新登入錯誤四種語言都有', () => {
     }
   }
 });
+
+test('更換 Email 時對方已使用同一個 Email', () => {
+  expect(friendlyError({ message: 'A user with this email address has already been registered', status: 422 })).toBe('errors.alreadyRegistered');
+});

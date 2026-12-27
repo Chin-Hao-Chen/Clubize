@@ -40,16 +40,25 @@ const render = () =>
     </DataProvider>,
   );
 
-describe('Me screen account section', () => {
+describe('Me screen order', () => {
   it.each([
-    ['en', 'Sign out', 'Leave this club'],
-    ['zh-Hant', '登出', '退出這個俱樂部'],
-  ])('offers sign out but no way to leave the club (%s)', async (lang, signOut, leave) => {
+    ['zh-Hant', ['我的俱樂部', '加入其他俱樂部', '建立其他俱樂部', '我的球員', '外觀', '語言', '帳號', 'Pat']],
+    ['en', ['My clubs', 'Join another club', 'Create another club', 'My players', 'Appearance', 'Language', 'Account', 'Pat']],
+  ])('is clubs, players, appearance, language, account (%s)', async (lang, titles) => {
     await i18n.changeLanguage(lang);
     const html = render();
-    expect(html).toContain(signOut);
-    expect(html).toContain('Lausanne Mariners');
-    expect(html).not.toContain(leave);
+    const at = titles.map((title) => html.indexOf(`>${title}<`));
+    expect(at).not.toContain(-1);
+    expect(at).toEqual([...at].sort((x, y) => x - y));
+  });
+
+  it.each([
+    ['en', ['Sign out', 'Edit name', 'Change password', 'Delete account', 'Leave this club']],
+    ['zh-Hant', ['登出', '修改名字', '修改密碼', '刪除帳號', '退出這個俱樂部']],
+  ])('keeps account actions off this tab (%s)', async (lang, actions) => {
+    await i18n.changeLanguage(lang);
+    const html = render();
+    for (const action of actions) expect(html).not.toContain(action);
   });
 });
 

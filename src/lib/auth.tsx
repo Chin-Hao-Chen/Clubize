@@ -1,7 +1,9 @@
 import type { Session } from '@supabase/supabase-js';
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
+import { AppState } from 'react-native';
 
 import type { PlayerName } from '@/data/types';
+import { pendingEmail } from '@/lib/account';
 import { useAuthLinkListener } from '@/lib/auth-link';
 import { supabase } from '@/lib/supabase';
 
@@ -17,6 +19,8 @@ type AuthState = {
   profile: Profile | null;
   saveName: (name: PlayerName) => Promise<void>;
   signOut: () => Promise<void>;
+  /** 重新讀取帳號：Email 可能已在別的裝置上確認。 */
+  refreshUser: () => Promise<void>;
 };
 
 const AuthContext = createContext<AuthState>({
@@ -25,6 +29,7 @@ const AuthContext = createContext<AuthState>({
   profile: null,
   saveName: async () => {},
   signOut: async () => {},
+  refreshUser: async () => {},
 });
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -83,10 +88,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await supabase.auth.signOut();
   }, []);
 
+  const refreshUser = useCallback(async () => {
+    const { error } = await supabase.auth.refreshSession();
+    if (error) throw new Error(error.message);
+  }, []);
+
+  // 等待確認新 Email 時，回到 App 就重新讀取；沒有網路就等下次
+  const waiting = !!pendingEmail(session?.user);
+  useEffect(() => {
+    if (!waiting) return;
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') refreshUser().catch(() => undefined);
+    });
+    return () => sub.remove();
+  }, [waiting, refreshUser]);
+
   const ready = sessionReady && (!userId || profileFor === userId);
   // 換帳號或登出時，不沿用上一個帳號的個人資料
   const myProfile = userId && profileFor === userId ? profile : null;
-  return <AuthContext.Provider value={{ session, ready, profile: myProfile, saveName, signOut }}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={{ session, ready, profile: myProfile, saveName, signOut, refreshUser }}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth() {
