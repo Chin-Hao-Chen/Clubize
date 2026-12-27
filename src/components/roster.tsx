@@ -152,7 +152,7 @@ export function AddToTeam({ teamId }: { teamId: string }) {
   );
 }
 
-/** 在「球隊」分頁新增球員：可以選球隊，也可以先不分隊。 */
+/** 在「球隊」頁新增球員：可以選球隊，也可以先不分隊。 */
 export function AddClubPlayerForm({ onDone }: { onDone: () => void }) {
   const { t } = useLang();
   const teams = useTeams();

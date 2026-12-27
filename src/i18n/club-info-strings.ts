@@ -1,11 +1,18 @@
-// 首頁左上角選單：球場資訊、官方帳號
+// 左上角選單：球隊、球員、球場資訊、官方帳號
 
 export const clubInfoEn = {
   menu: {
     open: 'Open menu',
     close: 'Close menu',
+    teams: 'Teams',
+    players: 'Players',
     venues: 'Fields',
     links: 'Official accounts',
+  },
+  playerList: {
+    search: 'Search name or number',
+    none: 'No players on a team yet.',
+    noMatch: 'No player matches.',
   },
   venues: {
     title: 'Fields',
@@ -43,8 +50,15 @@ export const clubInfoFr: typeof clubInfoEn = {
   menu: {
     open: 'Ouvrir le menu',
     close: 'Fermer le menu',
+    teams: 'Équipes',
+    players: 'Joueurs',
     venues: 'Terrains',
     links: 'Comptes officiels',
+  },
+  playerList: {
+    search: 'Rechercher un nom ou un numéro',
+    none: 'Aucun joueur dans une équipe pour le moment.',
+    noMatch: 'Aucun joueur trouvé.',
   },
   venues: {
     title: 'Terrains',
@@ -82,8 +96,15 @@ export const clubInfoDe: typeof clubInfoEn = {
   menu: {
     open: 'Menü öffnen',
     close: 'Menü schließen',
+    teams: 'Teams',
+    players: 'Spieler',
     venues: 'Spielfelder',
     links: 'Offizielle Kanäle',
+  },
+  playerList: {
+    search: 'Name oder Nummer suchen',
+    none: 'Noch keine Spieler in einem Team.',
+    noMatch: 'Kein Spieler gefunden.',
   },
   venues: {
     title: 'Spielfelder',
@@ -121,8 +142,15 @@ export const clubInfoZhHant: typeof clubInfoEn = {
   menu: {
     open: '開啟選單',
     close: '關閉選單',
+    teams: '球隊',
+    players: '球員',
     venues: '球場資訊',
     links: '官方帳號',
+  },
+  playerList: {
+    search: '搜尋姓名或背號',
+    none: '還沒有球員在球隊裡。',
+    noMatch: '找不到符合的球員。',
   },
   venues: {
     title: '球場資訊',
