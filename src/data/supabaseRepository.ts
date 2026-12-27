@@ -62,6 +62,8 @@ function mergeRosterRows(rows: RosterRow[]): Player[] {
   return [...byId.values()];
 }
 
+const STAT_PAGE = 1000;
+
 export type ClubInfo = { id: string; name: string; logoUrl: string | null; role: Role; description?: string | null };
 
 /** 對應新共享資料庫的資料存取。範圍是一個俱樂部、一位登入者。 */
@@ -325,6 +327,36 @@ export class SupabaseRepository implements ClubRepository {
 
   async getPlayerStats(playerId: string): Promise<SeasonStats[]> {
     return toSeasonStats(await must<StatRow[]>(supabase.from('player_season_stats').select('stat, total, year').eq('player_id', playerId)));
+  }
+
+  async listPlayerStats(playerIds: string[]): Promise<Record<string, SeasonStats[]>> {
+    // 球員 id 會放進網址，一次太多會超過長度上限
+    const groups = Array.from({ length: Math.ceil(playerIds.length / 100) }, (_, i) => playerIds.slice(i * 100, (i + 1) * 100));
+    const rows = (await Promise.all(groups.map((ids) => this.readStatRows(ids)))).flat();
+    const byPlayer = new Map<string, StatRow[]>();
+    for (const r of rows) {
+      const list = byPlayer.get(r.player_id);
+      if (list) list.push(r);
+      else byPlayer.set(r.player_id, [r]);
+    }
+    return Object.fromEntries([...byPlayer].map(([id, list]) => [id, toSeasonStats(list)]));
+  }
+
+  /** 伺服器一次最多回 1000 列，成績多時要一頁一頁讀完；排序固定，換頁才不會漏掉或重複。 */
+  private async readStatRows(playerIds: string[]) {
+    const all: (StatRow & { player_id: string })[] = [];
+    for (;;) {
+      const page = await must<typeof all>(
+        supabase
+          .from('player_season_stats')
+          .select('player_id, stat, total, year')
+          .in('player_id', playerIds)
+          .order('player_id').order('year').order('kind').order('season_id').order('competition').order('stat')
+          .range(all.length, all.length + STAT_PAGE - 1),
+      );
+      all.push(...page);
+      if (page.length < STAT_PAGE) return all;
+    }
   }
 
   async listGuestTeams(): Promise<{ id: string; name: string }[]> {

@@ -90,6 +90,12 @@ function AppStack() {
         <Stack.Screen name="invite/[code]" options={{ title: t2('invite.title') }} />
         <Stack.Screen name="club-manage" options={{ title: t2('club.manage') }} />
         <Stack.Screen name="change-password" options={{ title: t2('me.changePassword') }} />
+        <Stack.Screen name="teams" options={{ title: t2('menu.teams') }} />
+        <Stack.Screen name="players" options={{ title: t2('menu.players') }} />
+        <Stack.Screen name="venues" options={{ title: t2('menu.venues') }} />
+        <Stack.Screen name="venue-edit" options={{ title: t2('venues.edit') }} />
+        <Stack.Screen name="links" options={{ title: t2('menu.links') }} />
+        <Stack.Screen name="link-edit" options={{ title: t2('clubLinks.edit') }} />
         <Stack.Screen name="team/[id]" options={{ title: '' }} />
         <Stack.Screen name="player/[id]" options={{ title: t('player.title') }} />
         <Stack.Screen name="event/[id]" options={{ title: t('event.title') }} />

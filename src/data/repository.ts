@@ -118,6 +118,8 @@ export interface ClubRepository {
   listLiveGames(): Promise<GameListItem[]>;
   /** 球員每季成績（只算每場的正式記錄）。 */
   getPlayerStats(playerId: string): Promise<SeasonStats[]>;
+  /** 多位球員的每季成績，以球員 id 為鍵；沒有成績的球員不在裡面。 */
+  listPlayerStats(playerIds: string[]): Promise<Record<string, SeasonStats[]>>;
 
   listNotifications(): Promise<AppNotification[]>;
   markNotificationRead(id: string): Promise<void>;

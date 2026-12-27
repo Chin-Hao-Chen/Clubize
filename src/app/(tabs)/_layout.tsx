@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ClubHeaderTitle, HOME_HEADER_HEIGHT } from '@/components/club-mark';
 import { NotificationBell } from '@/components/domain';
+import { SideMenuButton } from '@/components/side-menu';
 import { Loading, type IconName } from '@/components/ui';
 import { useMaybeRepo } from '@/data/DataProvider';
 import { useLang } from '@/i18n/useLang';
@@ -47,6 +48,7 @@ export default function TabLayout() {
         headerTintColor: colors.onHeader,
         headerTitleStyle: { fontWeight: '700' },
         headerTitleAlign: 'center',
+        headerLeft: () => <SideMenuButton />,
         headerRight: () => <NotificationBell />,
         tabBarActiveTintColor: colors.navy,
         tabBarInactiveTintColor: colors.muted,
@@ -61,9 +63,9 @@ export default function TabLayout() {
           tabBarIcon: icon('home-outline', 'home'),
         }}
       />
-      <Tabs.Screen name="teams" options={{ title: t('tabs.teams'), tabBarIcon: icon('people-outline', 'people') }} />
       <Tabs.Screen name="schedule" options={{ title: t('tabs.schedule'), tabBarIcon: icon('calendar-outline', 'calendar') }} />
       <Tabs.Screen name="games" options={{ title: t('tabs.games'), tabBarIcon: icon('baseball-outline', 'baseball') }} />
+      <Tabs.Screen name="records" options={{ title: t('tabs.records'), tabBarIcon: icon('stats-chart-outline', 'stats-chart') }} />
       <Tabs.Screen name="me" options={{ title: t('tabs.me'), tabBarIcon: icon('person-circle-outline', 'person-circle') }} />
     </Tabs>
   );

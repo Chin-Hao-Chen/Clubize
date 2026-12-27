@@ -4,8 +4,10 @@ import { View } from 'react-native';
 import { ClubIntro } from '@/components/club-about';
 import { openTeam } from '@/components/domain';
 import { TextField } from '@/components/form';
+import { HeaderBell } from '@/components/header-bell';
 import { AddClubPlayerForm } from '@/components/roster';
 import { Badge, Button, Card, Chip, Divider, Empty, ErrorView, Loading, Row, Screen, SectionHeader } from '@/components/ui';
+import { RequireRepo } from '@/data/DataProvider';
 import { useClub, useClubAction, useMe, useTeams } from '@/data/queries';
 import { myPlayers } from '@/data/types';
 import { useLang } from '@/i18n/useLang';
@@ -13,8 +15,8 @@ import { logoInitial } from '@/lib/club-logo-initial';
 import { showError } from '@/lib/confirm';
 import { canCoach } from '@/lib/roles';
 
-/** 球隊分頁：俱樂部名稱與 logo，下方是所有（未封存的）球隊。 */
-export default function TeamsScreen() {
+/** 選單「球隊」：俱樂部名稱與 logo，下方是所有（未封存的）球隊。 */
+function TeamsScreen() {
   const { t } = useLang();
   const club = useClub();
   const teams = useTeams();
@@ -29,6 +31,7 @@ export default function TeamsScreen() {
 
   return (
     <Screen onRefresh={() => { club.refetch(); teams.refetch(); }}>
+      <HeaderBell />
       <ClubIntro club={c} />
 
       <Card>
@@ -92,4 +95,9 @@ function AddTeam() {
       </View>
     </Card>
   );
+}
+
+/** 還沒載入俱樂部時（冷啟動直接開這頁）先顯示載入中。 */
+export default function TeamsRoute() {
+  return <RequireRepo fallback={<Loading />}><TeamsScreen /></RequireRepo>;
 }

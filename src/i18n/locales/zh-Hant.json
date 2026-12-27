@@ -14,10 +14,10 @@
   },
   "tabs": {
     "home": "首頁",
-    "teams": "球隊",
     "schedule": "行程",
     "me": "我",
-    "games": "比賽"
+    "games": "比賽",
+    "records": "紀錄"
   },
   "header": {
     "notifications": "通知",

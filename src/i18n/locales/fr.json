@@ -14,10 +14,10 @@
   },
   "tabs": {
     "home": "Accueil",
-    "teams": "Équipes",
     "schedule": "Calendrier",
     "me": "Moi",
-    "games": "Matchs"
+    "games": "Matchs",
+    "records": "Stats"
   },
   "header": {
     "notifications": "Notifications",

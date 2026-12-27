@@ -1,11 +1,25 @@
-// 首頁左上角選單：球場資訊、官方帳號
+// 左上角選單：球隊、球員、球場資訊、官方帳號，以及紀錄分頁
 
 export const clubInfoEn = {
   menu: {
     open: 'Open menu',
     close: 'Close menu',
+    teams: 'Teams',
+    players: 'Players',
     venues: 'Fields',
     links: 'Official accounts',
+  },
+  records: {
+    batting: 'Batting',
+    pitching: 'Pitching',
+    hint: 'Tap a column to sort, or a player to open their page.',
+    sortedDesc: '{column}, sorted high to low',
+    sortedAsc: '{column}, sorted low to high',
+  },
+  playerList: {
+    search: 'Search name or number',
+    none: 'No players on a team yet.',
+    noMatch: 'No player matches.',
   },
   venues: {
     title: 'Fields',
@@ -43,8 +57,22 @@ export const clubInfoFr: typeof clubInfoEn = {
   menu: {
     open: 'Ouvrir le menu',
     close: 'Fermer le menu',
+    teams: 'Équipes',
+    players: 'Joueurs',
     venues: 'Terrains',
     links: 'Comptes officiels',
+  },
+  records: {
+    batting: 'Frappe',
+    pitching: 'Lancer',
+    hint: 'Touchez une colonne pour trier, ou un joueur pour ouvrir sa page.',
+    sortedDesc: '{column}, tri décroissant',
+    sortedAsc: '{column}, tri croissant',
+  },
+  playerList: {
+    search: 'Rechercher un nom ou un numéro',
+    none: 'Aucun joueur dans une équipe pour le moment.',
+    noMatch: 'Aucun joueur trouvé.',
   },
   venues: {
     title: 'Terrains',
@@ -82,8 +110,22 @@ export const clubInfoDe: typeof clubInfoEn = {
   menu: {
     open: 'Menü öffnen',
     close: 'Menü schließen',
+    teams: 'Teams',
+    players: 'Spieler',
     venues: 'Spielfelder',
     links: 'Offizielle Kanäle',
+  },
+  records: {
+    batting: 'Schlagen',
+    pitching: 'Pitching',
+    hint: 'Spalte antippen zum Sortieren, Spieler antippen für die Spielerseite.',
+    sortedDesc: '{column}, absteigend sortiert',
+    sortedAsc: '{column}, aufsteigend sortiert',
+  },
+  playerList: {
+    search: 'Name oder Nummer suchen',
+    none: 'Noch keine Spieler in einem Team.',
+    noMatch: 'Kein Spieler gefunden.',
   },
   venues: {
     title: 'Spielfelder',
@@ -121,8 +163,22 @@ export const clubInfoZhHant: typeof clubInfoEn = {
   menu: {
     open: '開啟選單',
     close: '關閉選單',
+    teams: '球隊',
+    players: '球員',
     venues: '球場資訊',
     links: '官方帳號',
+  },
+  records: {
+    batting: '打擊成績',
+    pitching: '投球成績',
+    hint: '點欄位名稱可以換排序，點球員看個人頁。',
+    sortedDesc: '{column}，由高到低',
+    sortedAsc: '{column}，由低到高',
+  },
+  playerList: {
+    search: '搜尋姓名或背號',
+    none: '還沒有球員在球隊裡。',
+    noMatch: '找不到符合的球員。',
   },
   venues: {
     title: '球場資訊',
