@@ -2,7 +2,8 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 
 import { AckCard, PendingAcksCard, ReadReportCard } from '@/components/announcement-ack';
-import { ClubAbout } from '@/components/club-about';
+import { ClubIntro } from '@/components/club-about';
+import { SwitchRow } from '@/components/form';
 import i18n from '@/i18n';
 
 jest.mock('react-native', () => jest.requireActual('react-native-web'));
@@ -62,9 +63,25 @@ describe('read report', () => {
 });
 
 describe('club description', () => {
-  it('shows the text, and nothing when it is empty', () => {
-    expect(renderToStaticMarkup(<ClubAbout text={'洛桑的棒球俱樂部\n歡迎新手'} />)).toContain('歡迎新手');
-    expect(renderToStaticMarkup(<ClubAbout text={null} />)).toBe('');
-    expect(renderToStaticMarkup(<ClubAbout text="  " />)).toBe('');
+  const club = (description: string | null) => renderToStaticMarkup(<ClubIntro club={{ name: 'Mariners', logoUrl: null, description }} />);
+  it('shows the heading and the text', () => {
+    const html = club('洛桑的棒球俱樂部\n歡迎新手');
+    expect(html).toContain('俱樂部簡介');
+    expect(html).toContain('歡迎新手');
+  });
+  it('shows only the club name when there is no description', () => {
+    for (const html of [club(null), club('  ')]) {
+      expect(html).toContain('Mariners');
+      expect(html).not.toContain('俱樂部簡介');
+    }
+  });
+});
+
+describe('switch', () => {
+  it('uses the on colour when it is on', () => {
+    const on = jest.requireActual('@/theme/palette').lightPalette.switchOn;
+    const rgb = [1, 3, 5].map((i) => parseInt(on.slice(i, i + 2), 16)).join(',');
+    expect(renderToStaticMarkup(<SwitchRow label="x" value onChange={noop} />)).toContain(`rgba(${rgb},`);
+    expect(renderToStaticMarkup(<SwitchRow label="x" value={false} onChange={noop} />)).not.toContain(`rgba(${rgb},`);
   });
 });

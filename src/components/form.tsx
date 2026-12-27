@@ -160,7 +160,7 @@ export function SwitchRow({ label, hint, value, onChange }: { label: string; hin
         <T variant="bodyStrong">{label}</T>
         {hint ? <T variant="caption">{hint}</T> : null}
       </View>
-      <Switch value={value} onValueChange={onChange} accessibilityLabel={label} trackColor={{ true: colors.navy }} />
+      <Switch value={value} onValueChange={onChange} accessibilityLabel={label} trackColor={{ true: colors.switchOn }} />
     </View>
   );
 }

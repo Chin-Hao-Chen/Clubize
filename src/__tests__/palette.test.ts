@@ -1,7 +1,7 @@
 import { Colors } from '@/constants/theme';
 import { darkPalette, lightPalette, type Palette } from '@/theme/palette';
 
-const MAP: Record<Exclude<keyof Palette, 'header' | 'onHeader'>, keyof typeof Colors.light> = {
+const MAP: Record<Exclude<keyof Palette, 'header' | 'onHeader' | 'switchOn'>, keyof typeof Colors.light> = {
   bg: 'background',
   card: 'backgroundElement',
   ink: 'text',
@@ -28,7 +28,7 @@ const MAP: Record<Exclude<keyof Palette, 'header' | 'onHeader'>, keyof typeof Co
 
 describe('palette', () => {
   it('maps every palette value from Colors', () => {
-    for (const [field, token] of Object.entries(MAP) as [Exclude<keyof Palette, 'header' | 'onHeader'>, keyof typeof Colors.light][]) {
+    for (const [field, token] of Object.entries(MAP) as [Exclude<keyof Palette, 'header' | 'onHeader' | 'switchOn'>, keyof typeof Colors.light][]) {
       expect([field, lightPalette[field]]).toEqual([field, Colors.light[token]]);
       expect([field, darkPalette[field]]).toEqual([field, Colors.dark[token]]);
     }

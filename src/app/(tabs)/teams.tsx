@@ -1,12 +1,11 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { ClubAbout } from '@/components/club-about';
-import { ClubCircle } from '@/components/club-mark';
+import { ClubIntro } from '@/components/club-about';
 import { openTeam } from '@/components/domain';
 import { TextField } from '@/components/form';
 import { AddClubPlayerForm } from '@/components/roster';
-import { Badge, Button, Card, Chip, Divider, Empty, ErrorView, Loading, Row, Screen, SectionHeader, T } from '@/components/ui';
+import { Badge, Button, Card, Chip, Divider, Empty, ErrorView, Loading, Row, Screen, SectionHeader } from '@/components/ui';
 import { useClub, useClubAction, useMe, useTeams } from '@/data/queries';
 import { myPlayers } from '@/data/types';
 import { useLang } from '@/i18n/useLang';
@@ -30,16 +29,7 @@ export default function TeamsScreen() {
 
   return (
     <Screen onRefresh={() => { club.refetch(); teams.refetch(); }}>
-      <Card>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <ClubCircle name={c.name} url={c.logoUrl} size={76} rowSize={56} />
-          <View style={{ flex: 1, gap: 2 }}>
-            <T variant="small">{t('club.overview')}</T>
-            <T variant="title">{c.name}</T>
-          </View>
-        </View>
-        <ClubAbout text={c.description} />
-      </Card>
+      <ClubIntro club={c} />
 
       <Card>
         <SectionHeader title={t('club.ourTeams')} />
