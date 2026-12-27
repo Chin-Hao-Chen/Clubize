@@ -115,9 +115,12 @@ function Board<L>({ rows, columns, initial }: { rows: BoardRow<L>[]; columns: Co
             onPress={() => openPlayer(p.id)}
             accessibilityRole="button"
             style={({ pressed }) => [styles.tr, { borderBottomColor: colors.line2 }, pressed && { opacity: 0.6 }]}>
-            <Text numberOfLines={2} style={[styles.name, { color: colors.ink }]}>
-              {[p.jerseyNumber ? `#${p.jerseyNumber}` : null, `${p.firstName} ${p.lastName}`.trim()].filter(Boolean).join(' ')}
-            </Text>
+            {/* 上下留白放在外層：放在文字上時，太長的名字會露出被截掉的第三行 */}
+            <View style={styles.name}>
+              <Text numberOfLines={2} style={[styles.nameText, { color: colors.ink }]}>
+                {[p.jerseyNumber ? `#${p.jerseyNumber}` : null, `${p.firstName} ${p.lastName}`.trim()].filter(Boolean).join(' ')}
+              </Text>
+            </View>
             {columns.map((c) => (
               <Text key={c.key} numberOfLines={1} style={[styles.cell, { color: colors.ink, fontWeight: c.key === sort.column.key ? '700' : '400' }]}>
                 {c.format(line)}
@@ -134,7 +137,8 @@ function Board<L>({ rows, columns, initial }: { rows: BoardRow<L>[]; columns: Co
 const styles = StyleSheet.create({
   card: { paddingVertical: 4, paddingHorizontal: 12, gap: 0 },
   tr: { flexDirection: 'row', alignItems: 'center', minHeight: 44, borderBottomWidth: StyleSheet.hairlineWidth },
-  name: { flex: 2.1, minWidth: 0, paddingVertical: 8, fontSize: 13, fontWeight: '600' },
+  name: { flex: 2.1, minWidth: 0, paddingVertical: 8 },
+  nameText: { fontSize: 13, fontWeight: '600' },
   head: { flex: 1, minWidth: 0, minHeight: 44, alignItems: 'flex-end', justifyContent: 'center' },
   headText: { fontSize: 12, fontWeight: '700', borderBottomWidth: 2, paddingBottom: 2, textAlign: 'right' },
   arrow: { fontSize: 8, lineHeight: 10 },
