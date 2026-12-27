@@ -1,8 +1,9 @@
 import { PrivacyNotice } from '@/components/onboarding/PrivacyNotice';
-import { Card, Screen } from '@/components/ui';
+import { Card, Loading, Screen } from '@/components/ui';
+import { RequireRepo } from '@/data/DataProvider';
 import { useClub } from '@/data/queries';
 
-export default function PrivacyScreen() {
+function PrivacyScreen() {
   const club = useClub();
   return (
     <Screen>
@@ -10,5 +11,13 @@ export default function PrivacyScreen() {
         <PrivacyNotice clubName={club.data?.name ?? ''} />
       </Card>
     </Screen>
+  );
+}
+
+export default function PrivacyRoute() {
+  return (
+    <RequireRepo fallback={<Loading />}>
+      <PrivacyScreen />
+    </RequireRepo>
   );
 }

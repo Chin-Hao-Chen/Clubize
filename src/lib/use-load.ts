@@ -38,15 +38,3 @@ export async function must<T>(query: PromiseLike<{ data: unknown; error: { messa
   if (error) throw new Error(error.message);
   return data as T;
 }
-
-export function formatDateTime(iso: string, locale?: string): string {
-  return new Date(iso).toLocaleString(locale, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-}
-
-// 解析「2027-04-12 14:00」為本地時間
-export function parseDateTime(text: string): Date | null {
-  const m = text.trim().match(/^(\d{4})-(\d{1,2})-(\d{1,2})[ T](\d{1,2}):(\d{2})$/);
-  if (!m) return null;
-  const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5]));
-  return Number.isNaN(d.getTime()) ? null : d;
-}

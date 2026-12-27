@@ -28,22 +28,12 @@
     "nextFor": "Next up for {{name}}",
     "reply": "Reply",
     "yourReply": "Your reply: {{status}}",
-    "coachTodo": "{{team}} · Coach to-dos",
     "noReplyCount_one": "player hasn't replied",
     "noReplyCount_other": "players haven't replied",
-    "unreadCount_one": "family hasn't read the notice",
-    "unreadCount_other": "families haven't read the notice",
     "viewAttendance": "See attendance",
     "latestNews": "Latest news",
     "nothingUpcoming": "Nothing scheduled yet.",
-    "adminTools": "Club admin",
-    "coachTools": "Coach tools",
-    "approvalsPending_one": "{{count}} join request waiting",
-    "approvalsPending_other": "{{count}} join requests waiting",
-    "joinTitle": "Part of the club?",
-    "joinGuest": "You're looking around as a fan. Club staff, parents and players can create an account and ask the club to join.",
-    "joinFan": "Coach, parent or player? Ask the club to join.",
-    "joinButton": "Join the club"
+    "coachTools": "Coach tools"
   },
   "news": {
     "title": "News",
@@ -51,7 +41,6 @@
     "filterClub": "Club",
     "filterMine": "My teams",
     "pinned": "Pinned",
-    "onlyEnglish": "Available in English only",
     "confirmRead": "I have read this",
     "readConfirmed": "Read confirmed",
     "readReceipt": "Read by {{read}} of {{total}}",
@@ -67,23 +56,13 @@
     "unreadBy": "Not read yet ({{n}})",
     "noName": "No name"
   },
-  "postKind": {
-    "news": "News",
-    "notice": "Notice",
-    "report": "Game report",
-    "tryout": "Tryouts"
-  },
   "club": {
     "overview": "Club overview",
-    "founded": "Founded {{year}}",
-    "homeField": "Home field: {{name}}",
     "ourTeams": "Our teams"
   },
   "team": {
     "players_one": "{{count}} player",
     "players_other": "{{count}} players",
-    "record": "{{w}}–{{l}} W–L",
-    "headCoach": "Head coach: {{name}}",
     "schedule": "Team schedule",
     "roster": "Roster",
     "mine": "My team",
@@ -96,7 +75,6 @@
   },
   "player": {
     "title": "Player",
-    "since": "With the club since {{year}}",
     "season": "{{year}} season",
     "career": "Career",
     "batting": "Batting",
@@ -131,31 +109,24 @@
   },
   "stats": {
     "g": "G",
-    "ab": "AB",
-    "r": "R",
     "h": "H",
     "hr": "HR",
     "rbi": "RBI",
-    "bb": "BB",
-    "so": "SO",
     "sb": "SB",
     "avg": "AVG",
     "obp": "OBP",
-    "slg": "SLG",
     "ops": "OPS",
     "ip": "IP",
     "era": "ERA",
     "whip": "WHIP",
     "wl": "W–L",
-    "k": "K",
-    "sv": "SV"
+    "k": "K"
   },
   "schedule": {
     "myTeams": "My teams",
     "allTeams": "All teams",
     "empty": "Nothing scheduled.",
-    "upcoming": "Upcoming",
-    "past": "Past"
+    "upcoming": "Upcoming"
   },
   "eventType": {
     "game": "Game",
@@ -195,14 +166,10 @@
     "present": "Present"
   },
   "notifications": {
-    "title": "Notifications",
-    "markAll": "Mark all as read",
-    "empty": "You're all caught up.",
-    "unread": "Unread"
+    "title": "Notifications"
   },
   "me": {
     "children": "My players",
-    "coachOf": "Coach of {{teams}}",
     "appearance": "Appearance",
     "themeLight": "Light",
     "themeDark": "Dark",
@@ -214,45 +181,14 @@
     "deleteConfirm": "Delete",
     "signOut": "Sign out",
     "version": "Version {{version}}",
-    "guest": "Guest",
-    "guestBody": "You're browsing without an account. You can see public news, teams and the public schedule.",
-    "signInOrCreate": "Sign in or create an account",
-    "clubAdmin": "Club admin",
     "parentOf": "Parent of {{names}}",
     "deleteLastAdmin": "You are the only admin of a club. Make someone else admin before deleting your account."
-  },
-  "auth": {
-    "title": "Sign in",
-    "intro": "Enter your e-mail address and we'll send you a sign-in code.",
-    "email": "E-mail",
-    "sendCode": "Send code",
-    "code": "Code from the e-mail",
-    "verify": "Sign in",
-    "sent": "We sent a code to {{email}}.",
-    "password": "Password (at least 8 characters)",
-    "signIn": "Sign in",
-    "createAccount": "Create account",
-    "checkEmail": "Account created. Confirm it with the link we sent to {{email}}, then sign in.",
-    "useCode": "Sign in with an e-mail code instead",
-    "usePassword": "Sign in with a password instead",
-    "introPassword": "Sign in with your e-mail address and password, or create an account.",
-    "createAs": "Create your account: {{role}}",
-    "approvalNote": "After you create your account, tell the club who you are. You can use the app once the club approves you.",
-    "privacyNote": "By creating an account you accept the privacy notice."
   },
   "roles": {
     "staff": "Club staff",
     "parent": "Parent",
     "player": "Player",
     "fan": "Fan"
-  },
-  "visibility": {
-    "public": "Everyone",
-    "members": "Club members",
-    "team": "Team only",
-    "publicHint": "Also visible to fans without an account.",
-    "membersHint": "Visible to approved members of the club.",
-    "teamHint": "Visible to the team's players, parents and coaches."
   },
   "privacy": {
     "title": "Privacy notice",
@@ -272,7 +208,6 @@
     "yourClub": "Your club"
   },
   "form": {
-    "datePlaceholder": "YYYY/MM/DD",
     "dateHint": "Year/month/day, e.g. 2026/12/20",
     "badDate": "Enter a date like 2026/12/20.",
     "badTime": "Enter a time like 18:30."
@@ -287,9 +222,6 @@
     "team": "Team",
     "postFor": "Post for",
     "type": "Type",
-    "kind": "Kind",
-    "opponent": "Opponent",
-    "vs": "vs {{opponent}}",
     "titleField": "Title",
     "eventTitlePlaceholder": "e.g. Batting practice",
     "date": "Date",
@@ -298,17 +230,9 @@
     "meet": "Meet at",
     "meetPoint": "Meeting point",
     "clubTime": "Times use your phone's time zone (24-hour clock).",
-    "locationName": "Place",
-    "address": "Address",
-    "addressPlaceholder": "Street, postcode, town",
-    "visibility": "Who can see it",
-    "summary": "Summary",
-    "summaryHint": "One line shown in lists (optional).",
     "body": "Text",
     "pinned": "Pin to the top",
     "pinnedHint": "Stays above newer posts.",
-    "requiresAck": "Ask to confirm reading",
-    "requiresAckHint": "Parents and players tap \"I've read this\"; coaches see who has.",
     "notifyNew": "The team gets a notification when you save.",
     "notifyChange": "If you change the time or place, the team gets a notification.",
     "notifyPost": "The readers get a notification when you publish.",
@@ -346,8 +270,6 @@
     "jobTitle": "Title",
     "jobTitleHint": "e.g. Head coach, Pitching coach",
     "saveTitle": "Save title",
-    "isPlayer": "Player: {{names}}",
-    "isParent": "Parent of {{names}}",
     "links": "Player and parent links",
     "linkHint": "Pick a team, then a player, and choose whether this member is the player or a parent.",
     "asPlayer": "Is this player",
@@ -416,7 +338,6 @@
     "pick": "Pick from the roster",
     "notListed": "New player",
     "send": "Send to the coach",
-    "sent": "Sent. Your child appears under My players once a coach approves.",
     "waiting": "Waiting for a coach",
     "cancel": "Cancel request",
     "unlink": "Unlink",

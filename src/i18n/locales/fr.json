@@ -29,25 +29,13 @@
     "nextFor": "Prochain rendez-vous de {{name}}",
     "reply": "Répondre",
     "yourReply": "Votre réponse : {{status}}",
-    "coachTodo": "{{team}} · À faire",
     "noReplyCount_one": "joueur sans réponse",
     "noReplyCount_many": "joueurs sans réponse",
     "noReplyCount_other": "joueurs sans réponse",
-    "unreadCount_one": "famille n'a pas lu l'avis",
-    "unreadCount_many": "familles n'ont pas lu l'avis",
-    "unreadCount_other": "familles n'ont pas lu l'avis",
     "viewAttendance": "Voir les présences",
     "latestNews": "Dernières nouvelles",
     "nothingUpcoming": "Rien de prévu pour l'instant.",
-    "adminTools": "Admin du club",
-    "coachTools": "Outils de l'entraîneur",
-    "approvalsPending_one": "{{count}} demande d'adhésion en attente",
-    "approvalsPending_many": "{{count}} demandes d'adhésion en attente",
-    "approvalsPending_other": "{{count}} demandes d'adhésion en attente",
-    "joinTitle": "Vous faites partie du club ?",
-    "joinGuest": "Vous visitez en tant que fan. Staff, parents et joueurs peuvent créer un compte et demander à rejoindre le club.",
-    "joinFan": "Entraîneur, parent ou joueur ? Demandez à rejoindre le club.",
-    "joinButton": "Rejoindre le club"
+    "coachTools": "Outils de l'entraîneur"
   },
   "news": {
     "title": "Nouvelles",
@@ -55,7 +43,6 @@
     "filterClub": "Club",
     "filterMine": "Mes équipes",
     "pinned": "Épinglé",
-    "onlyEnglish": "Disponible en anglais uniquement",
     "confirmRead": "J'ai lu cet avis",
     "readConfirmed": "Lecture confirmée",
     "readReceipt": "Lu par {{read}} sur {{total}}",
@@ -71,24 +58,14 @@
     "unreadBy": "Pas encore lu ({{n}})",
     "noName": "Sans nom"
   },
-  "postKind": {
-    "news": "Nouvelle",
-    "notice": "Avis",
-    "report": "Compte rendu",
-    "tryout": "Recrutement"
-  },
   "club": {
     "overview": "Présentation du club",
-    "founded": "Fondé en {{year}}",
-    "homeField": "Terrain : {{name}}",
     "ourTeams": "Nos équipes"
   },
   "team": {
     "players_one": "{{count}} joueur",
     "players_many": "{{count}} joueurs",
     "players_other": "{{count}} joueurs",
-    "record": "{{w}}–{{l}} V–D",
-    "headCoach": "Entraîneur principal : {{name}}",
     "schedule": "Calendrier de l'équipe",
     "roster": "Effectif",
     "mine": "Mon équipe",
@@ -101,7 +78,6 @@
   },
   "player": {
     "title": "Joueur",
-    "since": "Au club depuis {{year}}",
     "season": "Saison {{year}}",
     "career": "Carrière",
     "batting": "Frappe",
@@ -136,31 +112,24 @@
   },
   "stats": {
     "g": "MJ",
-    "ab": "AB",
-    "r": "PM",
     "h": "CS",
     "hr": "CC",
     "rbi": "PP",
-    "bb": "BB",
-    "so": "RB",
     "sb": "BV",
     "avg": "MOY",
     "obp": "OBP",
-    "slg": "SLG",
     "ops": "OPS",
     "ip": "ML",
     "era": "MPM",
     "whip": "WHIP",
     "wl": "V–D",
-    "k": "RB",
-    "sv": "SV"
+    "k": "RB"
   },
   "schedule": {
     "myTeams": "Mes équipes",
     "allTeams": "Toutes les équipes",
     "empty": "Rien de prévu.",
-    "upcoming": "À venir",
-    "past": "Passés"
+    "upcoming": "À venir"
   },
   "eventType": {
     "game": "Match",
@@ -201,14 +170,10 @@
     "present": "Présent"
   },
   "notifications": {
-    "title": "Notifications",
-    "markAll": "Tout marquer comme lu",
-    "empty": "Vous êtes à jour.",
-    "unread": "Non lu"
+    "title": "Notifications"
   },
   "me": {
     "children": "Mes joueurs",
-    "coachOf": "Coach de {{teams}}",
     "appearance": "Apparence",
     "themeLight": "Clair",
     "themeDark": "Sombre",
@@ -220,45 +185,14 @@
     "deleteConfirm": "Supprimer",
     "signOut": "Se déconnecter",
     "version": "Version {{version}}",
-    "guest": "Invité",
-    "guestBody": "Vous naviguez sans compte. Vous voyez les actualités, équipes et le calendrier publics.",
-    "signInOrCreate": "Se connecter ou créer un compte",
-    "clubAdmin": "Admin du club",
     "parentOf": "Parent de {{names}}",
     "deleteLastAdmin": "Vous êtes le seul administrateur d'un club. Nommez quelqu'un d'autre avant de supprimer votre compte."
-  },
-  "auth": {
-    "title": "Connexion",
-    "intro": "Saisissez votre adresse e-mail et nous vous enverrons un code de connexion.",
-    "email": "E-mail",
-    "sendCode": "Envoyer le code",
-    "code": "Code reçu par e-mail",
-    "verify": "Se connecter",
-    "sent": "Nous avons envoyé un code à {{email}}.",
-    "password": "Mot de passe (8 caractères minimum)",
-    "signIn": "Se connecter",
-    "createAccount": "Créer un compte",
-    "checkEmail": "Compte créé. Confirmez-le avec le lien envoyé à {{email}}, puis connectez-vous.",
-    "useCode": "Se connecter avec un code par e-mail",
-    "usePassword": "Se connecter avec un mot de passe",
-    "introPassword": "Connectez-vous avec votre e-mail et votre mot de passe, ou créez un compte.",
-    "createAs": "Créer votre compte : {{role}}",
-    "approvalNote": "Après la création du compte, dites au club qui vous êtes. Vous pourrez utiliser l'app dès que le club vous aura approuvé.",
-    "privacyNote": "En créant un compte, vous acceptez la déclaration de confidentialité."
   },
   "roles": {
     "staff": "Staff du club",
     "parent": "Parent",
     "player": "Joueur·euse",
     "fan": "Fan"
-  },
-  "visibility": {
-    "public": "Tout le monde",
-    "members": "Membres du club",
-    "team": "Équipe seulement",
-    "publicHint": "Visible aussi par les fans sans compte.",
-    "membersHint": "Visible par les membres approuvés du club.",
-    "teamHint": "Visible par les joueurs, parents et entraîneurs de l'équipe."
   },
   "privacy": {
     "title": "Déclaration de confidentialité",
@@ -278,7 +212,6 @@
     "yourClub": "Votre club"
   },
   "form": {
-    "datePlaceholder": "AAAA/MM/JJ",
     "dateHint": "Année/mois/jour, p. ex. 2026/12/20",
     "badDate": "Saisissez une date comme 2026/12/20.",
     "badTime": "Saisissez une heure comme 18:30."
@@ -293,9 +226,6 @@
     "team": "Équipe",
     "postFor": "Publier pour",
     "type": "Type",
-    "kind": "Genre",
-    "opponent": "Adversaire",
-    "vs": "contre {{opponent}}",
     "titleField": "Titre",
     "eventTitlePlaceholder": "p. ex. Entraînement de frappe",
     "date": "Date",
@@ -304,17 +234,9 @@
     "meet": "Rendez-vous",
     "meetPoint": "Lieu de rendez-vous",
     "clubTime": "Heures selon le fuseau horaire du téléphone (format 24 h).",
-    "locationName": "Lieu",
-    "address": "Adresse",
-    "addressPlaceholder": "Rue, NPA, localité",
-    "visibility": "Qui peut voir",
-    "summary": "Résumé",
-    "summaryHint": "Une ligne affichée dans les listes (facultatif).",
     "body": "Texte",
     "pinned": "Épingler en haut",
     "pinnedHint": "Reste au-dessus des publications plus récentes.",
-    "requiresAck": "Demander une confirmation de lecture",
-    "requiresAckHint": "Parents et joueurs touchent « J'ai lu » ; les entraîneurs voient qui l'a fait.",
     "notifyNew": "L'équipe reçoit une notification à l'enregistrement.",
     "notifyChange": "Si vous changez l'heure ou le lieu, l'équipe reçoit une notification.",
     "notifyPost": "Les lecteurs reçoivent une notification à la publication.",
@@ -352,8 +274,6 @@
     "jobTitle": "Fonction",
     "jobTitleHint": "p. ex. entraîneur principal",
     "saveTitle": "Enregistrer",
-    "isPlayer": "Joueur : {{names}}",
-    "isParent": "Parent de {{names}}",
     "links": "Liens joueur et parents",
     "linkHint": "Choisissez une équipe puis un joueur, et indiquez si ce membre est le joueur ou un parent.",
     "asPlayer": "Est ce joueur",
@@ -422,7 +342,6 @@
     "pick": "Choisir dans l'effectif",
     "notListed": "Nouveau joueur",
     "send": "Envoyer à l'entraîneur",
-    "sent": "Envoyé. Votre enfant apparaîtra après validation par un entraîneur.",
     "waiting": "En attente de l'entraîneur",
     "cancel": "Annuler la demande",
     "unlink": "Retirer le lien",

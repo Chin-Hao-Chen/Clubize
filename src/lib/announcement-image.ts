@@ -27,10 +27,6 @@ export async function uploadAnnouncementImage(clubId: string, uri: string): Prom
   return path;
 }
 
-export async function removeAnnouncementImage(path: string | null | undefined): Promise<void> {
-  if (path) await supabase.storage.from(BUCKET).remove([path]);
-}
-
 // 私人空間的圖片用一小時有效的簽名網址顯示
 export async function signImages(paths: (string | null)[]): Promise<Record<string, string>> {
   const list = [...new Set(paths.filter((p): p is string => !!p))];

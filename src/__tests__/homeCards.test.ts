@@ -1,5 +1,5 @@
 import type { ClubEvent, MyContext, Player } from '@/data/types';
-import { homeCards, nextEventFor } from '@/lib/home-cards';
+import { homeCards } from '@/lib/home-cards';
 
 const kid: Player = { id: 'kid', teamId: 't12', teamIds: ['t12'], firstName: 'Luca', lastName: 'M', jerseyNumber: '7', position: null, bats: null, throws: null, userId: null };
 const me = (over: Partial<MyContext> = {}): MyContext => ({ userId: 'u1', displayName: 'P', role: 'member', children: [], ownPlayers: [], ...over });
@@ -43,15 +43,6 @@ describe('homeCards with a child on two teams', () => {
     const twoTeams: Player = { ...kid, teamIds: ['t12', 't15'] };
     const events = [ev('U15', ['t15'], '2026-12-23T10:00:00Z'), ev('U12', ['t12'], '2026-12-24T10:00:00Z')];
     expect(homeCards(me({ children: [twoTeams] }), events).children[0].event).toBe(events[0]);
-  });
-});
-
-describe('nextEventFor', () => {
-  it('finds a multi-team event for each of its teams', () => {
-    const both = ev('both', ['t12', 't15'], '2026-12-23T10:00:00Z');
-    expect(nextEventFor('t12', [both])).toBe(both);
-    expect(nextEventFor('t15', [both])).toBe(both);
-    expect(nextEventFor('t99', [both])).toBeNull();
   });
 });
 

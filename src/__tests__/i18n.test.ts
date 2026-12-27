@@ -52,9 +52,9 @@ describe('device language', () => {
   it('restores saved language', async () => {
     const storage = jest.requireMock('@react-native-async-storage/async-storage') as { getItem: jest.Mock };
     storage.getItem.mockResolvedValueOnce('fr');
-    const { restoreLanguage, currentLang } = jest.requireActual('@/i18n') as typeof import('@/i18n');
+    const { restoreLanguage, default: i18n } = jest.requireActual('@/i18n') as typeof import('@/i18n');
     await restoreLanguage();
-    expect(currentLang()).toBe('fr');
+    expect(i18n.language).toBe('fr');
   });
 
   it('names the four languages', () => {

@@ -22,7 +22,6 @@ export const clubInfoEn = {
     noMatch: 'No player matches.',
   },
   venues: {
-    title: 'Fields',
     none: 'No fields yet.',
     add: 'Add field',
     edit: 'Edit field',
@@ -33,7 +32,6 @@ export const clubInfoEn = {
     openMap: 'Open in Maps',
   },
   clubLinks: {
-    title: 'Official accounts',
     none: 'No official accounts yet.',
     add: 'Add link',
     edit: 'Edit link',
@@ -75,7 +73,6 @@ export const clubInfoFr: typeof clubInfoEn = {
     noMatch: 'Aucun joueur trouvé.',
   },
   venues: {
-    title: 'Terrains',
     none: 'Aucun terrain pour le moment.',
     add: 'Ajouter un terrain',
     edit: 'Modifier le terrain',
@@ -86,7 +83,6 @@ export const clubInfoFr: typeof clubInfoEn = {
     openMap: 'Ouvrir dans Plans',
   },
   clubLinks: {
-    title: 'Comptes officiels',
     none: 'Aucun compte officiel pour le moment.',
     add: 'Ajouter un lien',
     edit: 'Modifier le lien',
@@ -128,7 +124,6 @@ export const clubInfoDe: typeof clubInfoEn = {
     noMatch: 'Kein Spieler gefunden.',
   },
   venues: {
-    title: 'Spielfelder',
     none: 'Noch keine Spielfelder.',
     add: 'Spielfeld hinzufügen',
     edit: 'Spielfeld bearbeiten',
@@ -139,7 +134,6 @@ export const clubInfoDe: typeof clubInfoEn = {
     openMap: 'In Karten öffnen',
   },
   clubLinks: {
-    title: 'Offizielle Kanäle',
     none: 'Noch keine offiziellen Kanäle.',
     add: 'Link hinzufügen',
     edit: 'Link bearbeiten',
@@ -181,7 +175,6 @@ export const clubInfoZhHant: typeof clubInfoEn = {
     noMatch: '找不到符合的球員。',
   },
   venues: {
-    title: '球場資訊',
     none: '還沒有球場資料。',
     add: '新增球場',
     edit: '編輯球場',
@@ -192,7 +185,6 @@ export const clubInfoZhHant: typeof clubInfoEn = {
     openMap: '用地圖開啟',
   },
   clubLinks: {
-    title: '官方帳號',
     none: '尚未設定官方帳號。',
     add: '新增連結',
     edit: '編輯連結',

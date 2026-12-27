@@ -169,21 +169,6 @@ export function SwitchRow({ label, hint, value, onChange }: { label: string; hin
   );
 }
 
-/** A checkbox with a label, e.g. for accepting the privacy notice. */
-export function Checkbox({ label, value, onChange }: { label: ReactNode; value: boolean; onChange: (v: boolean) => void }) {
-  const { colors } = useTheme();
-  return (
-    <Pressable
-      onPress={() => onChange(!value)}
-      accessibilityRole="checkbox"
-      accessibilityState={{ checked: value }}
-      style={styles.checkRow}>
-      <Ionicons name={value ? 'checkbox' : 'square-outline'} size={24} color={value ? colors.navy : colors.muted} />
-      <View style={{ flex: 1 }}>{typeof label === 'string' ? <T variant="small">{label}</T> : label}</View>
-    </Pressable>
-  );
-}
-
 const styles = StyleSheet.create({
   input: { minHeight: 48, borderWidth: 1, borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: 10, fontSize: 16 },
   multiline: { minHeight: 120, textAlignVertical: 'top' },
@@ -194,5 +179,4 @@ const styles = StyleSheet.create({
   },
   equalChip: { width: '23%', flexGrow: 0, justifyContent: 'center', paddingHorizontal: space.xs },
   switchRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 48 },
-  checkRow: { flexDirection: 'row', alignItems: 'flex-start', gap: space.sm, paddingVertical: space.xs },
 });

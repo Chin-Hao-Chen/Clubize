@@ -1,7 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Image } from 'expo-image';
-import { router, type Href } from 'expo-router';
-import { useState, type ComponentProps, type ReactNode } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, TextInput, View, type TextInputProps, type ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -153,14 +151,6 @@ export function Button({
   );
 }
 
-export function Row({ children, gap = Spacing.two }: { children: ReactNode; gap?: number }) {
-  return <View style={{ flexDirection: 'row', gap, alignItems: 'center' }}>{children}</View>;
-}
-
-export function Grow({ children }: { children: ReactNode }) {
-  return <View style={{ flex: 1 }}>{children}</View>;
-}
-
 export function Field({ label, style, ...props }: TextInputProps & { label: string }) {
   const theme = useTheme();
   return (
@@ -209,53 +199,6 @@ export function EmptyState({ icon, text }: { icon: IconName; text: string }) {
   );
 }
 
-// 列表項目：左側圖示或徽章、標題、副標題、右側箭頭
-export function ListItem({
-  title,
-  subtitle,
-  href,
-  onPress,
-  leading,
-  trailing,
-  trailingAction,
-}: {
-  trailingAction?: boolean;
-  title: string;
-  subtitle?: string;
-  href?: Href;
-  onPress?: () => void;
-  leading?: ReactNode;
-  trailing?: ReactNode;
-}) {
-  const theme = useTheme();
-  const press = onPress ?? (href ? () => router.push(href) : undefined);
-  // 右側如果本身可點（例如追蹤星號，trailingAction），放在可點區塊外面，避免網頁版出現 <button> 包 <button>；
-  // 其他右側內容（狀態標籤、勾選圓圈）留在可點區塊內，點到也算點整列
-  return (
-    <View style={[styles.listItem, { backgroundColor: theme.backgroundElement, borderColor: theme.border }]}>
-      <Pressable
-        accessibilityRole={press ? 'button' : undefined}
-        disabled={!press}
-        onPress={press}
-        style={({ pressed }) => [styles.listItemMain, { opacity: pressed ? 0.6 : 1 }]}>
-        {leading}
-        <View style={{ flex: 1, gap: 2 }}>
-          <ThemedText type="headline" numberOfLines={2} style={{ fontSize: 16, lineHeight: 22, fontWeight: 800 }}>
-            {title}
-          </ThemedText>
-          {subtitle ? (
-            <ThemedText type="small" themeColor="textSecondary" numberOfLines={2}>
-              {subtitle}
-            </ThemedText>
-          ) : null}
-        </View>
-        {trailingAction ? (!trailing && press ? <Icon name="chevron-forward" size={18} /> : null) : (trailing ?? (press ? <Icon name="chevron-forward" size={18} /> : null))}
-      </Pressable>
-      {trailingAction ? trailing : null}
-    </View>
-  );
-}
-
 export function IconTile({ name, tone = 'brand' }: { name: IconName; tone?: 'brand' | 'accent' | 'success' }) {
   const theme = useTheme();
   const bg = { brand: theme.brandSoft, accent: theme.accentSoft, success: theme.successSoft }[tone];
@@ -263,49 +206,6 @@ export function IconTile({ name, tone = 'brand' }: { name: IconName; tone?: 'bra
   return (
     <View style={[styles.tile, { backgroundColor: bg }]}>
       <Ionicons name={name} size={20} color={fg} />
-    </View>
-  );
-}
-
-// 草野球的隊色選項，加上幾個常見隊色
-const badgePalette = [Colors.light.brand, '#C0392B', '#2B6CB0', '#B7791F', '#7C4DBD', '#1B2A41', '#2F6B4F', '#0E7490'];
-
-// 依名稱固定配一個隊色（之後可改成球隊自己設定的代表色）
-export function teamColor(name: string) {
-  const hash = [...name].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
-  return badgePalette[hash % badgePalette.length];
-}
-
-// 球隊徽章／頭像：有上傳的隊徽或照片就顯示圖片，否則用名稱縮寫與固定配色
-export function TeamBadge({ name, size = 40, uri }: { name: string; size?: number; uri?: string | null }) {
-  if (uri) return <Image source={{ uri }} style={{ width: size, height: size, borderRadius: size / 2 }} contentFit="cover" />;
-  const color = teamColor(name);
-  const initials = name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => [...w][0])
-    .join('')
-    .toUpperCase();
-  return (
-    <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: color, alignItems: 'center', justifyContent: 'center' }}>
-      <ThemedText style={{ color: '#fff', fontWeight: 900, fontSize: size * 0.36, lineHeight: size * 0.44 }}>{initials}</ThemedText>
-    </View>
-  );
-}
-
-export type PillTone = 'neutral' | 'brand' | 'accent' | 'success' | 'warning' | 'lamp';
-
-export function Pill({ label, tone = 'neutral', dot }: { label: string; tone?: PillTone; dot?: boolean }) {
-  const theme = useTheme();
-  const bg = { neutral: theme.backgroundSelected, brand: theme.brandSoft, accent: theme.accentSoft, success: theme.successSoft, warning: theme.warningSoft, lamp: theme.lamp }[tone];
-  const fg = { neutral: theme.textSecondary, brand: theme.brand, accent: theme.accent, success: theme.success, warning: theme.warning, lamp: Colors.light.text }[tone];
-  return (
-    <View style={[styles.pill, { backgroundColor: bg }]}>
-      {dot ? <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: fg }} /> : null}
-      <ThemedText type="small" style={{ color: fg, fontWeight: 700, fontSize: 12, lineHeight: 16 }}>
-        {label}
-      </ThemedText>
     </View>
   );
 }
@@ -365,11 +265,6 @@ export function Segmented<T extends string>({
   );
 }
 
-// 草野球風格不用陰影，只靠細框線分層；保留這個函式讓既有元件不必改
-export function shadow(_color: string): ViewStyle {
-  return {};
-}
-
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   content: {
@@ -389,10 +284,7 @@ const styles = StyleSheet.create({
   input: { borderRadius: Radius.sm, borderWidth: Line, paddingHorizontal: 12, minHeight: 48, paddingVertical: 10, fontSize: 16 },
   banner: { flexDirection: 'row', gap: 8, alignItems: 'center', padding: 12, borderRadius: Radius.md },
   empty: { alignItems: 'center', gap: 8, paddingVertical: 22, paddingHorizontal: 14, borderRadius: Radius.md, borderWidth: Line, borderStyle: 'dashed' },
-  listItem: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 14, borderRadius: Radius.md, borderWidth: Line },
-  listItemMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12 },
   tile: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  pill: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 4, borderRadius: Radius.pill, alignSelf: 'flex-start' },
   segmented: { flexDirection: 'row', padding: 3, borderRadius: Radius.md, gap: 3, borderWidth: Line },
   segment: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 38, borderRadius: 9 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
@@ -401,71 +293,3 @@ const styles = StyleSheet.create({
   equalChip: { width: '23%', flexGrow: 0, alignItems: 'center', paddingHorizontal: 4 },
   chip: { paddingHorizontal: 12, paddingVertical: 9, borderRadius: Radius.sm, borderWidth: Line },
 });
-
-// 收合的新增表單：平常只顯示一個「＋ 新增…」按鈕，點開才顯示欄位
-export function AddPanel({ label, children, open: initial = false }: { label: string; children: (close: () => void) => ReactNode; open?: boolean }) {
-  const theme = useTheme();
-  const [open, setOpen] = useState(initial);
-  if (!open) {
-    return (
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => setOpen(true)}
-        style={({ pressed }) => [addStyles.collapsed, { borderColor: theme.border, opacity: pressed ? 0.7 : 1 }]}>
-        <Ionicons name="add" size={20} color={theme.text} />
-        <ThemedText type="smallBold">
-          {label}
-        </ThemedText>
-      </Pressable>
-    );
-  }
-  return (
-    <Card>
-      <View style={addStyles.header}>
-        <ThemedText type="headline">{label}</ThemedText>
-        <Pressable accessibilityRole="button" onPress={() => setOpen(false)} hitSlop={10}>
-          <Ionicons name="close" size={22} color={theme.textSecondary} />
-        </Pressable>
-      </View>
-      {children(() => setOpen(false))}
-    </Card>
-  );
-}
-
-const addStyles = StyleSheet.create({
-  collapsed: { flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center', minHeight: 50, padding: 12, borderRadius: Radius.md, borderWidth: Line, borderStyle: 'dashed' },
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-});
-
-// 可複選的標籤（例如活動的球隊）
-export function MultiChips({
-  options,
-  value,
-  onChange,
-}: {
-  options: { value: string; label: string }[];
-  value: string[];
-  onChange: (v: string[]) => void;
-}) {
-  const theme = useTheme();
-  return (
-    <View style={styles.chips}>
-      {options.map((o) => {
-        const on = value.includes(o.value);
-        return (
-          <Pressable
-            key={o.value}
-            accessibilityRole="checkbox"
-            accessibilityState={{ checked: on }}
-            onPress={() => onChange(on ? value.filter((v) => v !== o.value) : [...value, o.value])}
-            style={[styles.chip, { flexDirection: 'row', gap: 6, alignItems: 'center', backgroundColor: on ? theme.brand : theme.backgroundElement, borderColor: on ? theme.brand : theme.border }]}>
-            {on ? <Ionicons name="checkmark" size={14} color={theme.textOnBrand} /> : null}
-            <ThemedText type="small" numberOfLines={1} style={{ fontWeight: on ? 800 : 600, color: on ? theme.textOnBrand : theme.text }}>
-              {o.label}
-            </ThemedText>
-          </Pressable>
-        );
-      })}
-    </View>
-  );
-}

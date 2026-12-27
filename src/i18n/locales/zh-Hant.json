@@ -27,19 +27,11 @@
     "nextFor": "{{name}} 的下一個活動",
     "reply": "回覆",
     "yourReply": "你的回覆：{{status}}",
-    "coachTodo": "{{team}} · 教練待辦",
     "noReplyCount_other": "人尚未回覆出席",
-    "unreadCount_other": "個家庭尚未讀公告",
     "viewAttendance": "查看出席",
     "latestNews": "最新公告",
     "nothingUpcoming": "目前沒有排定的活動。",
-    "adminTools": "俱樂部管理",
-    "coachTools": "教練工具",
-    "approvalsPending_other": "{{count}} 筆加入申請待處理",
-    "joinTitle": "是俱樂部的一員嗎？",
-    "joinGuest": "你目前以訪客身分瀏覽。職員、家長和球員可以建立帳號並申請加入俱樂部。",
-    "joinFan": "是教練、家長或球員嗎？申請加入俱樂部。",
-    "joinButton": "加入俱樂部"
+    "coachTools": "教練工具"
   },
   "news": {
     "title": "公告",
@@ -47,7 +39,6 @@
     "filterClub": "全俱樂部",
     "filterMine": "我的球隊",
     "pinned": "置頂",
-    "onlyEnglish": "僅提供英文",
     "confirmRead": "我已讀",
     "readConfirmed": "已確認閱讀",
     "readReceipt": "已讀 {{read}}／{{total}}",
@@ -63,22 +54,12 @@
     "unreadBy": "還沒讀（{{n}}）",
     "noName": "未填名字"
   },
-  "postKind": {
-    "news": "消息",
-    "notice": "通知",
-    "report": "賽後報導",
-    "tryout": "選拔"
-  },
   "club": {
     "overview": "俱樂部簡介",
-    "founded": "成立於 {{year}} 年",
-    "homeField": "主場：{{name}}",
     "ourTeams": "我們的球隊"
   },
   "team": {
     "players_other": "{{count}} 位球員",
-    "record": "{{w}} 勝 {{l}} 敗",
-    "headCoach": "總教練：{{name}}",
     "schedule": "球隊行程",
     "roster": "球員名單",
     "mine": "我的球隊",
@@ -91,7 +72,6 @@
   },
   "player": {
     "title": "球員",
-    "since": "{{year}} 年加入俱樂部",
     "season": "{{year}} 球季",
     "career": "生涯",
     "batting": "打擊",
@@ -126,31 +106,24 @@
   },
   "stats": {
     "g": "出賽",
-    "ab": "打數",
-    "r": "得分",
     "h": "安打",
     "hr": "全壘打",
     "rbi": "打點",
-    "bb": "四壞",
-    "so": "三振",
     "sb": "盜壘",
     "avg": "打擊率",
     "obp": "上壘率",
-    "slg": "長打率",
     "ops": "OPS",
     "ip": "局數",
     "era": "防禦率",
     "whip": "WHIP",
     "wl": "勝–敗",
-    "k": "三振",
-    "sv": "救援"
+    "k": "三振"
   },
   "schedule": {
     "myTeams": "我的球隊",
     "allTeams": "所有球隊",
     "empty": "沒有排定的活動。",
-    "upcoming": "即將到來",
-    "past": "已結束"
+    "upcoming": "即將到來"
   },
   "eventType": {
     "game": "比賽",
@@ -189,14 +162,10 @@
     "present": "到場"
   },
   "notifications": {
-    "title": "通知",
-    "markAll": "全部標為已讀",
-    "empty": "沒有新的通知。",
-    "unread": "未讀"
+    "title": "通知"
   },
   "me": {
     "children": "我的球員",
-    "coachOf": "{{teams}} 教練",
     "appearance": "外觀",
     "themeLight": "淺色",
     "themeDark": "深色",
@@ -208,45 +177,14 @@
     "deleteConfirm": "刪除",
     "signOut": "登出",
     "version": "版本 {{version}}",
-    "guest": "訪客",
-    "guestBody": "你目前沒有登入，只能看到公開的公告、球隊和行程。",
-    "signInOrCreate": "登入或建立帳號",
-    "clubAdmin": "俱樂部管理員",
     "parentOf": "{{names}} 的家長",
     "deleteLastAdmin": "你是這個俱樂部唯一的管理員，請先把管理員交給別人。"
-  },
-  "auth": {
-    "title": "登入",
-    "intro": "輸入你的 Email，我們會寄登入碼給你。",
-    "email": "Email",
-    "sendCode": "寄送登入碼",
-    "code": "信中的登入碼",
-    "verify": "登入",
-    "sent": "登入碼已寄到 {{email}}。",
-    "password": "密碼（至少 8 個字元）",
-    "signIn": "登入",
-    "createAccount": "建立帳號",
-    "checkEmail": "帳號已建立。請點我們寄到 {{email}} 的連結完成確認，再登入。",
-    "useCode": "改用 Email 登入碼",
-    "usePassword": "改用密碼登入",
-    "introPassword": "用 Email 和密碼登入，或建立新帳號。",
-    "createAs": "建立帳號：{{role}}",
-    "approvalNote": "建立帳號後，請告訴俱樂部你是誰。俱樂部核准後就能使用 App。",
-    "privacyNote": "建立帳號即表示你同意隱私權說明。"
   },
   "roles": {
     "staff": "俱樂部職員",
     "parent": "家長",
     "player": "球員",
     "fan": "球迷"
-  },
-  "visibility": {
-    "public": "所有人",
-    "members": "俱樂部成員",
-    "team": "僅限球隊",
-    "publicHint": "沒有帳號的球迷也看得到。",
-    "membersHint": "俱樂部成員看得到。",
-    "teamHint": "該隊球員、家長和教練看得到。"
   },
   "privacy": {
     "title": "隱私權說明",
@@ -266,7 +204,6 @@
     "yourClub": "你的俱樂部"
   },
   "form": {
-    "datePlaceholder": "YYYY/MM/DD",
     "dateHint": "年/月/日，例如 2026/12/20",
     "badDate": "請輸入像 2026/12/20 的日期。",
     "badTime": "請輸入像 18:30 的時間。"
@@ -281,9 +218,6 @@
     "team": "球隊",
     "postFor": "發給",
     "type": "類型",
-    "kind": "種類",
-    "opponent": "對手",
-    "vs": "對 {{opponent}}",
     "titleField": "標題",
     "eventTitlePlaceholder": "例如：打擊練習",
     "date": "日期",
@@ -292,17 +226,9 @@
     "meet": "集合時間",
     "meetPoint": "集合地點",
     "clubTime": "時間依手機所在時區，24 小時制。",
-    "locationName": "地點",
-    "address": "地址",
-    "addressPlaceholder": "街道、郵遞區號、城市",
-    "visibility": "誰看得到",
-    "summary": "摘要",
-    "summaryHint": "清單中顯示的一行字（可不填）。",
     "body": "內容",
     "pinned": "置頂",
     "pinnedHint": "會固定在較新的公告上方。",
-    "requiresAck": "要求確認閱讀",
-    "requiresAckHint": "家長和球員點「我已閱讀」；教練看得到誰讀了。",
     "notifyNew": "儲存後球隊會收到通知。",
     "notifyChange": "改了時間或地點，球隊會收到通知。",
     "notifyPost": "發布後讀者會收到通知。",
@@ -340,8 +266,6 @@
     "jobTitle": "職稱",
     "jobTitleHint": "例如：總教練、投手教練",
     "saveTitle": "儲存職稱",
-    "isPlayer": "本人：{{names}}",
-    "isParent": "家長：{{names}}",
     "links": "球員與家長綁定",
     "linkHint": "選球隊，再選球員，指定這位成員是球員本人或家長。",
     "asPlayer": "設為本人",
@@ -410,7 +334,6 @@
     "pick": "從名單選",
     "notListed": "新建球員",
     "send": "送出給教練核准",
-    "sent": "已送出，等教練核准後就會出現在「我的球員」。",
     "waiting": "等待教練核准",
     "cancel": "取消請求",
     "unlink": "解除綁定",

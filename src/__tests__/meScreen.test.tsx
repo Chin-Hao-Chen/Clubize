@@ -104,12 +104,4 @@ describe('Me screen players section', () => {
     expect(html).toContain(title);
     expect(html).not.toContain(oldTitle);
   });
-
-  it.each([
-    ['zh-Hant', '「我的球員」'],
-    ['en', 'under My players'],
-  ])('is named the same in the request confirmation (%s)', async (lang, title) => {
-    await i18n.changeLanguage(lang);
-    expect(i18n.t('addChild.sent')).toContain(title);
-  });
 });

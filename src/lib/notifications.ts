@@ -10,12 +10,6 @@ export async function loadNotifications(clubId: string, limit = 100): Promise<Ap
   );
 }
 
-export async function countUnread(clubId: string): Promise<number> {
-  const { count, error } = await supabase.from('notifications').select('id', { count: 'exact', head: true }).eq('club_id', clubId).is('read_at', null);
-  if (error) throw new Error(error.message);
-  return count ?? 0;
-}
-
 export function markRead(ids: string[]) {
   return rpc('mark_notifications_read', { p_ids: ids });
 }
