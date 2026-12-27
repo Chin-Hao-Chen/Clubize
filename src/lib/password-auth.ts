@@ -52,3 +52,17 @@ export async function setNewPassword(password: string): Promise<void> {
   const { error } = await supabase.auth.updateUser({ password });
   check(error);
 }
+
+// 更換 Email 送出前先在畫面上擋下，回傳 i18n key
+export function emailProblem(next: string, current: string): string | null {
+  const address = norm(next);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) return 'errors.emailInvalid';
+  if (address === norm(current)) return 'errors.sameEmail';
+  return null;
+}
+
+// 寄出確認信；點了信裡的連結才會真的換成新的 Email
+export async function changeEmail(email: string): Promise<void> {
+  const { error } = await supabase.auth.updateUser({ email: norm(email) }, { emailRedirectTo: authRedirectUrl });
+  check(error);
+}

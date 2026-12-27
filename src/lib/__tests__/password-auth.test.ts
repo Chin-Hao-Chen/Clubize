@@ -10,7 +10,7 @@ jest.mock('@/lib/auth-link', () => ({ authRedirectUrl: 'exp://x/--/auth-callback
 jest.mock('@/lib/supabase', () => ({ supabase: { get auth() { return mockAuth; } } }));
 
 // eslint-disable-next-line import/first -- 要在 jest.mock 之後載入
-import { passwordProblem, resendConfirmation, sendResetLink, setNewPassword, signInWithPassword, signUp } from '@/lib/password-auth';
+import { changeEmail, emailProblem, passwordProblem, resendConfirmation, sendResetLink, setNewPassword, signInWithPassword, signUp } from '@/lib/password-auth';
 
 const ok = { data: {}, error: null };
 beforeEach(() => {
@@ -80,4 +80,21 @@ test('設定新密碼', async () => {
 test('設定新密碼失敗丟出', async () => {
   mockAuth.updateUser.mockResolvedValue({ data: {}, error: { message: 'New password should be different from the old password.' } });
   await expect(setNewPassword('samepass1')).rejects.toMatchObject({ message: 'New password should be different from the old password.' });
+});
+
+test('emailProblem 擋下格式不對與沒有改變的 Email', () => {
+  expect(emailProblem('ann', 'old@x.com')).toBe('errors.emailInvalid');
+  expect(emailProblem('ann@x', 'old@x.com')).toBe('errors.emailInvalid');
+  expect(emailProblem(' Old@X.com ', 'old@x.com')).toBe('errors.sameEmail');
+  expect(emailProblem(' ann@x.com ', 'old@x.com')).toBeNull();
+});
+
+test('更換 Email：寄出確認信，連結回到 App', async () => {
+  await changeEmail(' Ann@X.com ');
+  expect(mockAuth.updateUser).toHaveBeenCalledWith({ email: 'ann@x.com' }, { emailRedirectTo: 'exp://x/--/auth-callback' });
+});
+
+test('更換 Email 失敗丟出', async () => {
+  mockAuth.updateUser.mockResolvedValue({ data: {}, error: { message: 'A user with this email address has already been registered', status: 422 } });
+  await expect(changeEmail('ann@x.com')).rejects.toMatchObject({ status: 422 });
 });

@@ -1,7 +1,7 @@
 import { act } from 'react';
 import { createRoot, type Root, type TestInstance } from 'test-renderer';
 
-import MeScreen from '@/app/(tabs)/me';
+import AccountScreen from '@/app/account';
 import ProfileNameScreen from '@/app/profile-name';
 import { RosterEntryEditor } from '@/components/roster';
 import type { Player } from '@/data/types';
@@ -67,8 +67,8 @@ describe('account name', () => {
     expect(mockSaveName).toHaveBeenCalledWith({ firstName: '小明', lastName: '王' });
   });
 
-  it('edits both on the Me tab, starting from what is saved', async () => {
-    await show(<MeScreen />);
+  it('edits both on the account page, starting from what is saved', async () => {
+    await show(<AccountScreen />);
     await press('修改名字');
     expect([input('名字').value, input('姓氏').value]).toEqual(['小明', '王']);
     expect([input('名字').maxLength, input('姓氏').maxLength]).toEqual([40, 40]);

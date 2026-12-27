@@ -13,3 +13,8 @@ export function signInMethods(user: UserLike): SignInMethod[] {
 
 // 用 email 登入的人才有密碼可以改
 export const canChangePassword = (methods: SignInMethod[]) => methods.includes('email');
+
+// 已申請更換、還沒點確認信的新 Email；確認前仍用舊的登入
+export function pendingEmail(user: { email?: string; new_email?: string } | null | undefined): string | null {
+  return user?.new_email && user.new_email !== user.email ? user.new_email : null;
+}

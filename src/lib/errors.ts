@@ -10,7 +10,7 @@ export function friendlyError(err: { message: string; status?: number }): string
   if (msg.includes('not coach')) return 'errors.notCoach';
   if (msg.includes('invalid login credentials')) return 'errors.badLogin';
   if (msg.includes('password should be at least')) return 'errors.passwordShort';
-  if (msg.includes('already registered')) return 'errors.alreadyRegistered';
+  if (msg.includes('already registered') || msg.includes('already been registered')) return 'errors.alreadyRegistered';
   if (msg.includes('should be different from the old password')) return 'errors.samePassword';
   if (err.status === 429 || msg.includes('rate limit') || msg.includes('security purposes')) return 'errors.rateLimit';
   if (msg.includes('expired') || (msg.includes('invalid') && msg.includes('token'))) return 'errors.badCode';
