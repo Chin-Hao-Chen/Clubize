@@ -39,6 +39,7 @@ function PostForm({ existing }: { existing?: Post }) {
   const [title, setTitle] = useState(existing?.title ?? '');
   const [body, setBody] = useState(existing?.body ?? '');
   const [pinned, setPinned] = useState(existing?.pinned ?? false);
+  const [needsAck, setNeedsAck] = useState(existing?.needsAck ?? false);
   const [tried, setTried] = useState(false);
   // 圖片：已存的、剛選的本機檔，或沒有
   const [photo, setPhoto] = useState<{ uri: string; path: string | null } | null>(
@@ -79,7 +80,7 @@ function PostForm({ existing }: { existing?: Post }) {
         setUploading(false);
       }
     }
-    const input: PostInput = { teamIds, title: title.trim(), body: body.trim(), pinned, imagePath };
+    const input: PostInput = { teamIds, title: title.trim(), body: body.trim(), pinned, imagePath, needsAck };
     save.mutate(
       { postId: existing?.id ?? null, input },
       {
@@ -141,6 +142,7 @@ function PostForm({ existing }: { existing?: Post }) {
 
         <Card>
           <SwitchRow label={t('editor.pinned')} hint={t('editor.pinnedHint')} value={pinned} onChange={setPinned} />
+          <SwitchRow label={t('news.askAck')} hint={t('news.askAckHint')} value={needsAck} onChange={setNeedsAck} />
           {!existing ? <T variant="caption">{t('editor.notifyPost')}</T> : null}
         </Card>
 

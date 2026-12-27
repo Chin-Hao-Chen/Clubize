@@ -48,10 +48,20 @@
     "filterMine": "我的球隊",
     "pinned": "置頂",
     "onlyEnglish": "僅提供英文",
-    "confirmRead": "我已閱讀",
+    "confirmRead": "我已讀",
     "readConfirmed": "已確認閱讀",
-    "readReceipt": "{{total}} 人中 {{read}} 人已讀",
-    "empty": "還沒有公告。"
+    "readReceipt": "已讀 {{read}}／{{total}}",
+    "empty": "還沒有公告。",
+    "ackNeeded": "這則公告需要你確認已讀。",
+    "pendingAcks": "需要你確認的公告",
+    "needsAck": "需確認已讀",
+    "askAck": "需要確認已讀",
+    "askAckHint": "收到的人要按「我已讀」，你看得到誰還沒讀。",
+    "showNames": "看名單",
+    "hideNames": "收起",
+    "readBy": "已讀（{{n}}）",
+    "unreadBy": "還沒讀（{{n}}）",
+    "noName": "未填名字"
   },
   "postKind": {
     "news": "消息",
@@ -370,7 +380,9 @@
     "right": "右",
     "left": "左",
     "switch": "左右開弓",
-    "unset": "不填"
+    "unset": "不填",
+    "positionsHint": "可以選多個，先點的是主守位，最多 {{max}} 個。",
+    "positionsPicked": "順序：{{list}}"
   },
   "requests": {
     "title": "球員申請待核准",

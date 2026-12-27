@@ -90,6 +90,7 @@ describe('toPost', () => {
       body: '內容',
       pinned: true,
       image_path: null,
+      needs_ack: true,
       created_at: '2026-12-20T10:00:00Z',
       updated_at: '2026-12-20T10:00:00Z',
       announcement_teams: [],

@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
 import { useAuth } from '@/lib/auth';
 import { useClubs } from '@/lib/clubs';
@@ -23,8 +23,13 @@ export function DataProvider({ children, repo: injected }: { children: ReactNode
   const repo = useMemo<ClubRepository | null>(() => {
     if (injected) return injected;
     if (!userId || !current) return null;
-    return new SupabaseRepository({ id: current.id, name: current.name, logoUrl: current.logoUrl, role: current.role }, userId, name);
+    return new SupabaseRepository({ id: current.id, name: current.name, logoUrl: current.logoUrl, role: current.role, description: current.description }, userId, name);
   }, [injected, userId, current, name]);
+
+  // 改了俱樂部名稱、logo 或簡介後，已開著的畫面立刻換成新的
+  useEffect(() => {
+    if (repo) client.invalidateQueries({ queryKey: [repo.scope, 'club'] });
+  }, [client, repo]);
 
   return (
     <QueryClientProvider client={client}>

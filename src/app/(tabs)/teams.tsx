@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 
+import { ClubAbout } from '@/components/club-about';
 import { ClubCircle } from '@/components/club-mark';
 import { openTeam } from '@/components/domain';
 import { TextField } from '@/components/form';
@@ -37,6 +38,7 @@ export default function TeamsScreen() {
             <T variant="title">{c.name}</T>
           </View>
         </View>
+        <ClubAbout text={c.description} />
       </Card>
 
       <Card>

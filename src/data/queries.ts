@@ -155,6 +155,18 @@ export function usePost(postId: string) {
   return useQuery({ queryKey: [useKey(), 'post', postId], queryFn: () => repo.getPost(postId), enabled: !!postId });
 }
 
+/** 需要我確認已讀的公告。 */
+export function useMyReads() {
+  const repo = useRepo();
+  return useQuery({ queryKey: [useKey(), 'myReads'], queryFn: () => repo.listMyReads() });
+}
+
+/** 已讀統計：只有管理員與教練的畫面使用。 */
+export function useReadReport(postId: string) {
+  const repo = useRepo();
+  return useQuery({ queryKey: [useKey(), 'readReport', postId], queryFn: () => repo.getReadReport(postId), staleTime: 0 });
+}
+
 export function useSavePost() {
   const repo = useRepo();
   const qc = useQueryClient();
@@ -164,6 +176,8 @@ export function useSavePost() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: [key, 'posts'] });
       qc.invalidateQueries({ queryKey: [key, 'post'] });
+      qc.invalidateQueries({ queryKey: [key, 'myReads'] });
+      qc.invalidateQueries({ queryKey: [key, 'readReport'] });
     },
   });
 }

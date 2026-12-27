@@ -11,6 +11,8 @@ export type Club = {
   id: string;
   name: string;
   logoUrl: string | null;
+  /** 俱樂部簡介。 */
+  description?: string | null;
   /** 我在這個俱樂部的權限。 */
   role: Role;
 };
@@ -39,6 +41,7 @@ export type Player = {
   firstName: string;
   lastName: string;
   jerseyNumber: string | null;
+  /** 守備位置，多個用逗號分隔（P,SS），第一個是主守位；見 src/lib/positions.ts。 */
   position: string | null;
   bats: Bats | null;
   throws: Throws | null;
@@ -132,7 +135,15 @@ export type Post = {
   teamIds: string[];
   createdAt: string;
   authorId: string | null;
+  /** 收件人要按「我已讀」。 */
+  needsAck: boolean;
 };
+
+/** 需要我確認的公告；readAt 是 null 代表還沒確認。 */
+export type MyRead = { postId: string; title: string; readAt: string | null };
+
+/** 已讀統計的一位收件人。 */
+export type Reader = { userId: string; name: string; readAt: string | null };
 
 export type MyContext = {
   userId: string;
@@ -205,6 +216,7 @@ export type PostInput = {
   body: string;
   pinned: boolean;
   imagePath: string | null;
+  needsAck: boolean;
 };
 
 /** 俱樂部成員（成員管理畫面用）。 */

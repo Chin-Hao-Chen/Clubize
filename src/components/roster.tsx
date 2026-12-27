@@ -8,13 +8,25 @@ import type { Bats, Player, Throws } from '@/data/types';
 import { useLang } from '@/i18n/useLang';
 import { confirmAction, showError } from '@/lib/confirm';
 import { parseJersey, rosterChoices } from '@/lib/members';
+import { joinPositions, limitPositions, MAX_POSITIONS, parsePositions, positionOptions } from '@/lib/positions';
 import { canCoach, canManage, type Role } from '@/lib/roles';
 
-const POSITIONS = ['P', 'C', '1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF', 'UT'] as const;
-
-function usePositionOptions() {
+/** 選守備位置：先點的是主守位，最多 4 個。 */
+function PositionPicker({ saved, value, onChange }: { saved: string | null; value: string[]; onChange: (v: string[]) => void }) {
   const { t } = useLang();
-  return POSITIONS.map((p) => ({ key: p as string, label: t(`positions.${p}`, { defaultValue: p }) }));
+  const name = (p: string) => t(`positions.${p}`, { defaultValue: p });
+  return (
+    <View style={{ gap: 4 }}>
+      <MultiChips
+        label={t('roster.position')}
+        hint={t('roster.positionsHint', { max: MAX_POSITIONS })}
+        options={positionOptions(saved).map((p) => ({ key: p, label: name(p) }))}
+        value={value}
+        onChange={(next) => onChange(limitPositions(value, next))}
+      />
+      {value.length > 1 ? <T variant="small">{t('roster.positionsPicked', { list: value.map(name).join(' / ') })}</T> : null}
+    </View>
+  );
 }
 
 async function attempt(f: () => Promise<unknown>, errorTitle: string): Promise<boolean> {
@@ -118,16 +130,15 @@ export function AddClubPlayerForm({ onDone }: { onDone: () => void }) {
 /** 新增球員到這一隊；teamId 為 null 時先不分隊，也就沒有背號與守備位置。 */
 export function AddPlayerForm({ teamId, onDone }: { teamId: string | null; onDone: () => void }) {
   const { t } = useLang();
-  const positions = usePositionOptions();
   const [first, setFirst] = useState('');
   const [last, setLast] = useState('');
   const [jersey, setJersey] = useState('');
-  const [position, setPosition] = useState<string | null>(null);
+  const [positions, setPositions] = useState<string[]>([]);
   const [bats, setBats] = useState<Bats | 'none'>('none');
   const [throws, setThrows] = useState<Throws | 'none'>('none');
   const add = useClubAction((repo, v: { jersey: number | null }) =>
     repo.addPlayer(teamId, {
-      firstName: first.trim(), lastName: last.trim(), jersey: teamId ? v.jersey : null, position: teamId ? position : null,
+      firstName: first.trim(), lastName: last.trim(), jersey: teamId ? v.jersey : null, position: teamId ? joinPositions(positions) : null,
       bats: bats === 'none' ? null : bats, throws: throws === 'none' ? null : throws,
     }));
   const parsed = parseJersey(jersey);
@@ -135,7 +146,7 @@ export function AddPlayerForm({ teamId, onDone }: { teamId: string | null; onDon
   const save = async () => {
     if (!parsed.ok) return;
     if (await attempt(() => add.mutateAsync({ jersey: parsed.value }), t('common.error'))) {
-      setFirst(''); setLast(''); setJersey(''); setPosition(null); setBats('none'); setThrows('none');
+      setFirst(''); setLast(''); setJersey(''); setPositions([]); setBats('none'); setThrows('none');
       onDone();
     }
   };
@@ -150,7 +161,7 @@ export function AddPlayerForm({ teamId, onDone }: { teamId: string | null; onDon
       {teamId ? (
         <>
           <TextField label={t('roster.jersey')} value={jersey} onChangeText={setJersey} keyboardType="number-pad" maxLength={2} error={parsed.ok ? null : t('roster.badJersey')} />
-          <ChoiceChips equal label={t('roster.position')} options={positions} value={position} onChange={setPosition} />
+          <PositionPicker saved={null} value={positions} onChange={setPositions} />
         </>
       ) : null}
       <ChoiceChips<Bats | 'none'>
@@ -173,10 +184,9 @@ export function AddPlayerForm({ teamId, onDone }: { teamId: string | null; onDon
 /** 改一位球員在這隊的背號與位置，或移出名單。 */
 export function RosterEntryEditor({ teamId, player, onDone }: { teamId: string; player: Player; onDone: () => void }) {
   const { t } = useLang();
-  const positions = usePositionOptions();
   const [jersey, setJersey] = useState(player.jerseyNumber ?? '');
-  const [position, setPosition] = useState<string | null>(player.position);
-  const update = useClubAction((repo, v: { jersey: number | null }) => repo.updateRosterEntry(teamId, player.id, v.jersey, position));
+  const [positions, setPositions] = useState<string[]>(parsePositions(player.position));
+  const update = useClubAction((repo, v: { jersey: number | null }) => repo.updateRosterEntry(teamId, player.id, v.jersey, joinPositions(positions)));
   const end = useClubAction((repo, _v: void) => repo.endRosterEntry(teamId, player.id));
   const parsed = parseJersey(jersey);
   const name = `${player.firstName} ${player.lastName}`.trim();
@@ -192,7 +202,7 @@ export function RosterEntryEditor({ teamId, player, onDone }: { teamId: string; 
   return (
     <View style={{ gap: 8, paddingBottom: 8 }}>
       <TextField label={t('roster.jersey')} value={jersey} onChangeText={setJersey} keyboardType="number-pad" maxLength={2} error={parsed.ok ? null : t('roster.badJersey')} />
-      <ChoiceChips equal label={t('roster.position')} options={positions} value={position} onChange={setPosition} />
+      <PositionPicker saved={player.position} value={positions} onChange={setPositions} />
       <View style={{ flexDirection: 'row', gap: 8 }}>
         <View style={{ flex: 1 }}><Button label={t('roster.remove')} variant="danger" onPress={remove} disabled={end.isPending} /></View>
         <View style={{ flex: 1 }}><Button label={t('roster.save')} onPress={save} disabled={!parsed.ok || update.isPending} /></View>

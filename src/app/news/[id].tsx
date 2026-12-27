@@ -2,6 +2,7 @@ import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { View } from 'react-native';
 
+import { MyAck, ReadReport } from '@/components/announcement-ack';
 import { Button, Card, Chip, ErrorView, Loading, Screen, T } from '@/components/ui';
 import { RequireRepo } from '@/data/DataProvider';
 import { useMe, usePost, useTeams } from '@/data/queries';
@@ -27,15 +28,19 @@ function NewsDetailScreen() {
     <Screen>
       {p.imageUrl ? <Image source={{ uri: p.imageUrl }} style={{ width: '100%', aspectRatio: 16 / 9, borderRadius: 16 }} contentFit="cover" accessibilityLabel={p.title} /> : null}
       <Card>
-        {p.pinned ? (
-          <View style={{ flexDirection: 'row' }}>
-            <Chip label={t('news.pinned')} tone="warn" />
+        {p.pinned || p.needsAck ? (
+          <View style={{ flexDirection: 'row', gap: 6 }}>
+            {p.pinned ? <Chip label={t('news.pinned')} tone="warn" /> : null}
+            {p.needsAck ? <Chip label={t('news.needsAck')} tone="warn" /> : null}
           </View>
         ) : null}
         <T variant="title">{p.title}</T>
         <T variant="small">{`${audience} · ${formatFullDate(p.createdAt, lang)}`}</T>
         <T>{p.body}</T>
       </Card>
+
+      {p.needsAck ? <MyAck postId={p.id} /> : null}
+      {p.needsAck && canCoach(me.data?.role) ? <ReadReport postId={p.id} /> : null}
 
       {canCoach(me.data?.role) ? (
         <Button
