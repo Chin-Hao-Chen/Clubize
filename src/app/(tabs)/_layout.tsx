@@ -65,6 +65,7 @@ export default function TabLayout() {
       />
       <Tabs.Screen name="schedule" options={{ title: t('tabs.schedule'), tabBarIcon: icon('calendar-outline', 'calendar') }} />
       <Tabs.Screen name="games" options={{ title: t('tabs.games'), tabBarIcon: icon('baseball-outline', 'baseball') }} />
+      <Tabs.Screen name="records" options={{ title: t('tabs.records'), tabBarIcon: icon('stats-chart-outline', 'stats-chart') }} />
       <Tabs.Screen name="me" options={{ title: t('tabs.me'), tabBarIcon: icon('person-circle-outline', 'person-circle') }} />
     </Tabs>
   );

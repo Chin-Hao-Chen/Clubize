@@ -12,14 +12,16 @@ const mockTables: Record<string, unknown[]> = {};
 const mockUpdates: { table: string; values: unknown }[] = [];
 const mockEvent = { kind: 'practice' };
 jest.mock('@/lib/supabase', () => {
-  const chain = (table: string): unknown =>
+  const chain = (table: string, slice = [0, 999]): unknown =>
     new Proxy(
       {},
       {
         get: (_t, prop) => {
           if (prop === 'update') return (values: unknown) => (mockUpdates.push({ table, values }), chain(table));
-          if (prop === 'then') return (ok: (v: unknown) => unknown) => Promise.resolve({ data: mockTables[table] ?? [], error: null }).then(ok);
-          return () => chain(table);
+          // 和伺服器一樣，一次最多回 1000 列
+          if (prop === 'range') return (from: number, to: number) => chain(table, [from, Math.min(to, from + 999)]);
+          if (prop === 'then') return (ok: (v: unknown) => unknown) => Promise.resolve({ data: (mockTables[table] ?? []).slice(slice[0], slice[1] + 1), error: null }).then(ok);
+          return () => chain(table, slice);
         },
       },
     );
@@ -349,5 +351,30 @@ describe('SupabaseRepository roster entries', () => {
   it('renames the player along with the entry', async () => {
     await repo().updateRosterEntry('t1', 'p1', entry, { firstName: '小明', lastName: '王' });
     expect(mockUpdates).toEqual([{ table: 'players', values: { bats: 'L', throws: 'R', first_name: '小明', last_name: '王' } }]);
+  });
+});
+
+describe('SupabaseRepository player stats', () => {
+  it('groups stats by player', async () => {
+    mockTables.player_season_stats = [
+      { player_id: 'p1', stat: 'batting.g', total: 2, year: 2026 },
+      { player_id: 'p1', stat: 'batting.h', total: 3, year: 2026 },
+      { player_id: 'p2', stat: 'pitching.g', total: 1, year: 2025 },
+    ];
+    const out = await repo().listPlayerStats(['p1', 'p2', 'p3']);
+    expect(out.p1).toMatchObject([{ season: 2026, batting: { g: 2, h: 3 }, pitching: null }]);
+    expect(out.p2).toMatchObject([{ season: 2025, batting: null, pitching: { g: 1 } }]);
+    expect(out.p3).toBeUndefined();
+  });
+
+  it('keeps reading past the 1000 rows the server returns at once', async () => {
+    mockTables.player_season_stats = Array.from({ length: 2500 }, () => ({ player_id: 'p1', stat: 'batting.g', total: 1, year: 2026 }));
+    const out = await repo().listPlayerStats(['p1']);
+    expect(out.p1[0].batting?.g).toBe(2500);
+  });
+
+  it('asks the server for nothing when there are no players', async () => {
+    expect(await repo().listPlayerStats([])).toEqual({});
+    expect(calls).toEqual([]);
   });
 });

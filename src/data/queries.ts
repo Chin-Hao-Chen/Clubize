@@ -12,6 +12,15 @@ export function usePlayerStats(playerId: string) {
   return useQuery({ queryKey: [useKey(), 'playerStats', playerId], queryFn: () => repo.getPlayerStats(playerId), enabled: !!playerId });
 }
 
+/** 全俱樂部球員的每季成績（紀錄分頁）。 */
+export function useClubStats() {
+  const repo = useRepo();
+  return useQuery({
+    queryKey: [useKey(), 'clubStats'],
+    queryFn: async () => repo.listPlayerStats((await repo.listClubPlayers()).map((p) => p.id)),
+  });
+}
+
 export function useGames() {
   const repo = useRepo();
   return useQuery({ queryKey: [useKey(), 'games'], queryFn: () => repo.listGames() });
