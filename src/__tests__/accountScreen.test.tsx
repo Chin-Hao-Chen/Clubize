@@ -31,6 +31,7 @@ jest.mock('@/theme/ThemeProvider', () => ({
   useTheme: () => ({ colors: jest.requireActual('@/theme/palette').lightPalette, preference: 'light', setPreference: jest.fn() }),
   useThemeSchemeOrNull: () => 'light',
 }));
+jest.mock('@/data/DataProvider', () => ({ RequireRepo: ({ children }: { children: React.ReactNode }) => children }));
 jest.mock('@/data/queries', () => ({
   useMe: () => ({ data: undefined }),
   useClubAction: () => ({ isPending: false, mutateAsync: jest.fn() }),

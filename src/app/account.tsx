@@ -4,7 +4,8 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { TextField } from '@/components/form';
-import { Avatar, Button, Card, Chip, Divider, Row, Screen, T } from '@/components/ui';
+import { Avatar, Button, Card, Chip, Divider, Loading, Row, Screen, T } from '@/components/ui';
+import { RequireRepo } from '@/data/DataProvider';
 import { useClubAction, useMe } from '@/data/queries';
 import type { PlayerName } from '@/data/types';
 import { useLang } from '@/i18n/useLang';
@@ -17,7 +18,7 @@ import { roleKey } from '@/lib/roles';
 import { useTheme } from '@/theme/ThemeProvider';
 
 /** 帳號：名字、Email、密碼、隱私權、登出、刪除帳號。從「我」分頁最下面進來。 */
-export default function AccountScreen() {
+function AccountScreen() {
   const { colors } = useTheme();
   const { t, t2 } = useLang();
   const { session, profile, saveName, signOut, refreshUser } = useAuth();
@@ -130,4 +131,9 @@ export default function AccountScreen() {
       </Card>
     </Screen>
   );
+}
+
+// 登出或刪除帳號後，轉到登入頁之前俱樂部資料已經清空
+export default function AccountRoute() {
+  return <RequireRepo fallback={<Loading />}><AccountScreen /></RequireRepo>;
 }
