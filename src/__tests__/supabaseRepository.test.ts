@@ -345,4 +345,9 @@ describe('SupabaseRepository roster entries', () => {
     expect(rpcArgs.update_roster_entry[0]).toEqual({ p_team_id: 't1', p_player_id: 'p1', p_jersey: null, p_position: null });
     expect(mockUpdates).toEqual([{ table: 'players', values: { bats: null, throws: null } }]);
   });
+
+  it('renames the player along with the entry', async () => {
+    await repo().updateRosterEntry('t1', 'p1', entry, { firstName: '小明', lastName: '王' });
+    expect(mockUpdates).toEqual([{ table: 'players', values: { bats: 'L', throws: 'R', first_name: '小明', last_name: '王' } }]);
+  });
 });

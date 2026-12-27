@@ -9,7 +9,7 @@ import { ClubCircle } from '@/components/club-mark';
 import { MyPlayersCard } from '@/components/my-players-card';
 import { Avatar, Button, Card, Chip, Divider, Row, Screen, Segmented, SectionHeader, T } from '@/components/ui';
 import { useChildRequests, useClubAction, useMe, useTeamJoins, useTeams } from '@/data/queries';
-import { LANGS, type Lang } from '@/data/types';
+import { LANGS, type Lang, type PlayerName } from '@/data/types';
 import { LANGUAGE_NAMES, setLanguage } from '@/i18n';
 import { useLang } from '@/i18n/useLang';
 import { canChangePassword, signInMethods } from '@/lib/account';
@@ -30,8 +30,9 @@ export default function MeScreen() {
   const me = useMe();
   const teams = useTeams();
   const methods = signInMethods(session?.user);
+  const saved: PlayerName = { firstName: profile?.first_name ?? '', lastName: profile?.last_name ?? '' };
   const name = profile?.display_name ?? me.data?.displayName ?? '';
-  const [draft, setDraft] = useState<string | null>(null);
+  const [draft, setDraft] = useState<PlayerName | null>(null);
   const [saving, setSaving] = useState(false);
   const requests = useChildRequests();
   const joins = useTeamJoins();
@@ -63,7 +64,7 @@ export default function MeScreen() {
     if (draft === null) return;
     setSaving(true);
     try {
-      await saveName(draft);
+      await saveName({ firstName: draft.firstName.trim(), lastName: draft.lastName.trim() });
       setDraft(null);
     } catch (e) {
       showError(t('common.error'), e instanceof Error ? e.message : String(e));
@@ -91,16 +92,19 @@ export default function MeScreen() {
           </View>
         </View>
         {draft === null ? (
-          <Button label={t2('me.editName')} icon="create-outline" variant="secondary" onPress={() => setDraft(name)} />
+          <Button label={t2('me.editName')} icon="create-outline" variant="secondary" onPress={() => setDraft(saved)} />
         ) : (
           <>
-            <TextField label={t2('me.name')} value={draft} onChangeText={setDraft} maxLength={60} />
+            <View style={{ flexDirection: 'row', gap: 8 }}>
+              <View style={{ flex: 1 }}><TextField label={t('roster.firstName')} value={draft.firstName} onChangeText={(firstName) => setDraft({ ...draft, firstName })} maxLength={40} /></View>
+              <View style={{ flex: 1 }}><TextField label={t('roster.lastName')} value={draft.lastName} onChangeText={(lastName) => setDraft({ ...draft, lastName })} maxLength={40} /></View>
+            </View>
             <View style={{ flexDirection: 'row', gap: 8 }}>
               <View style={{ flex: 1 }}>
                 <Button label={t('common.cancel')} variant="secondary" onPress={() => setDraft(null)} />
               </View>
               <View style={{ flex: 1 }}>
-                <Button label={t2('common.save')} onPress={save} disabled={saving || !draft.trim() || draft.trim() === name} />
+                <Button label={t2('common.save')} onPress={save} disabled={saving || !draft.firstName.trim() || (draft.firstName.trim() === saved.firstName && draft.lastName.trim() === saved.lastName)} />
               </View>
             </View>
           </>

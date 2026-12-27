@@ -29,7 +29,6 @@ export const en = {
   },
   me: {
     editName: "Edit name",
-    name: "Name",
     signedInWith: "Signed in with {methods}",
     methodEmail: "Email",
     methodGoogle: "Google",
@@ -111,8 +110,8 @@ export const en = {
   profileName: {
     title: 'Your name',
     intro: 'This is how other club members will see you.',
-    label: 'Name',
-    placeholder: 'First and last name',
+    firstName: 'First name',
+    lastName: 'Last name',
   },
   welcome: {
     title: 'Welcome to Clubize',
@@ -246,7 +245,6 @@ export const fr: DeepStrings<Strings> = {
   },
   me: {
     editName: "Modifier le nom",
-    name: "Nom",
     signedInWith: "Connecté avec {methods}",
     methodEmail: "E-mail",
     methodGoogle: "Google",
@@ -328,8 +326,8 @@ export const fr: DeepStrings<Strings> = {
   profileName: {
     title: 'Votre nom',
     intro: 'C’est ainsi que les autres membres du club vous verront.',
-    label: 'Nom',
-    placeholder: 'Prénom et nom',
+    firstName: 'Prénom',
+    lastName: 'Nom',
   },
   welcome: {
     title: 'Bienvenue sur Clubize',
@@ -460,7 +458,6 @@ export const de: DeepStrings<Strings> = {
   },
   me: {
     editName: "Namen ändern",
-    name: "Name",
     signedInWith: "Angemeldet mit {methods}",
     methodEmail: "E-Mail",
     methodGoogle: "Google",
@@ -542,8 +539,8 @@ export const de: DeepStrings<Strings> = {
   profileName: {
     title: 'Dein Name',
     intro: 'So sehen dich die anderen Vereinsmitglieder.',
-    label: 'Name',
-    placeholder: 'Vor- und Nachname',
+    firstName: 'Vorname',
+    lastName: 'Nachname',
   },
   welcome: {
     title: 'Willkommen bei Clubize',
@@ -674,7 +671,6 @@ export const zhHant: DeepStrings<Strings> = {
   },
   me: {
     editName: "修改名字",
-    name: "名字",
     signedInWith: "登入方式：{methods}",
     methodEmail: "Email",
     methodGoogle: "Google",
@@ -756,8 +752,8 @@ export const zhHant: DeepStrings<Strings> = {
   profileName: {
     title: '你的名字',
     intro: '俱樂部的其他成員會看到這個名字。',
-    label: '名字',
-    placeholder: '姓名',
+    firstName: '名字',
+    lastName: '姓氏',
   },
   welcome: {
     title: '歡迎使用 Clubize',

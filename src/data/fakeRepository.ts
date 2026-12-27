@@ -243,9 +243,9 @@ export class FakeRepository implements ClubRepository {
     });
     return id;
   }
-  async updateRosterEntry(_teamId: string, playerId: string, e: RosterEntry) {
+  async updateRosterEntry(_teamId: string, playerId: string, e: RosterEntry, name?: PlayerName) {
     const p = await this.getPlayer(playerId);
-    Object.assign(p, { jerseyNumber: e.jersey === null ? null : String(e.jersey), position: e.position, bats: e.bats, throws: e.throws });
+    Object.assign(p, { jerseyNumber: e.jersey === null ? null : String(e.jersey), position: e.position, bats: e.bats, throws: e.throws, ...name });
   }
   async endRosterEntry(teamId: string, playerId: string) {
     const p = await this.getPlayer(playerId);

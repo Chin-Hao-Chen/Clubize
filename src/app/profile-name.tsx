@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { View } from 'react-native';
 
 import { ThemedText } from '@/components/v2/themed-text';
 import { Button, Card, ErrorText, Field, IconTile, Screen } from '@/components/v2/ui';
@@ -9,7 +10,8 @@ import { useAuth } from '@/lib/auth';
 export default function ProfileNameScreen() {
   const { t } = useI18n();
   const { saveName } = useAuth();
-  const [name, setName] = useState('');
+  const [firstName, setFirst] = useState('');
+  const [lastName, setLast] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -18,7 +20,7 @@ export default function ProfileNameScreen() {
     setError(null);
     try {
       // 存好後由 _layout 帶回原本要去的頁面
-      await saveName(name);
+      await saveName({ firstName: firstName.trim(), lastName: lastName.trim() });
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
@@ -32,20 +34,33 @@ export default function ProfileNameScreen() {
         <IconTile name="person" />
         <ThemedText type="subtitle">{t('profileName.title')}</ThemedText>
         <ThemedText themeColor="textSecondary">{t('profileName.intro')}</ThemedText>
-        <Field
-          label={t('profileName.label')}
-          value={name}
-          onChangeText={setName}
-          placeholder={t('profileName.placeholder')}
-          autoComplete="name"
-          textContentType="name"
-          maxLength={40}
-          returnKeyType="done"
-          onSubmitEditing={() => name.trim() && save()}
-          autoFocus
-        />
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          <View style={{ flex: 1 }}>
+            <Field
+              label={t('profileName.firstName')}
+              value={firstName}
+              onChangeText={setFirst}
+              autoComplete="given-name"
+              textContentType="givenName"
+              maxLength={40}
+              autoFocus
+            />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Field
+              label={t('profileName.lastName')}
+              value={lastName}
+              onChangeText={setLast}
+              autoComplete="family-name"
+              textContentType="familyName"
+              maxLength={40}
+              returnKeyType="done"
+              onSubmitEditing={() => firstName.trim() && save()}
+            />
+          </View>
+        </View>
         <ErrorText message={error} />
-        <Button label={t('common.continue')} onPress={save} busy={busy} disabled={!name.trim()} />
+        <Button label={t('common.continue')} onPress={save} busy={busy} disabled={!firstName.trim()} />
       </Card>
     </Screen>
   );
