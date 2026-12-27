@@ -31,6 +31,7 @@ export function TextField({
   keyboardType,
   autoCapitalize,
   maxLength,
+  readOnly,
 }: {
   label: string;
   value: string;
@@ -42,6 +43,8 @@ export function TextField({
   keyboardType?: KeyboardTypeOptions;
   autoCapitalize?: 'none' | 'sentences' | 'words' | 'characters';
   maxLength?: number;
+  /** 只能看、不能改：灰底灰字。 */
+  readOnly?: boolean;
 }) {
   const { colors } = useTheme();
   return (
@@ -55,11 +58,12 @@ export function TextField({
         keyboardType={keyboardType}
         autoCapitalize={autoCapitalize}
         maxLength={maxLength}
+        readOnly={readOnly}
         accessibilityLabel={label}
         style={[
           styles.input,
           multiline && styles.multiline,
-          { borderColor: error ? colors.danger : colors.line, color: colors.ink, backgroundColor: colors.card },
+          { borderColor: error ? colors.danger : colors.line, color: readOnly ? colors.muted : colors.ink, backgroundColor: readOnly ? colors.bg : colors.card },
         ]}
       />
     </Field>

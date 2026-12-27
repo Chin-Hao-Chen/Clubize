@@ -1,7 +1,7 @@
 // @ts-expect-error react-dom 在這個專案沒有型別宣告，只用來在測試裡把元件轉成字串
 import { renderToStaticMarkup } from 'react-dom/server';
 
-import { AddPlayerForm, ExistingPlayerForm, RosterEntryEditor } from '@/components/roster';
+import { AddPlayerForm, RosterEntryEditor } from '@/components/roster';
 import type { Player } from '@/data/types';
 import i18n from '@/i18n';
 
@@ -29,7 +29,7 @@ const picked = (html: string, label: string) => new RegExp(`font-weight:700[^>]*
 
 const forms = {
   'new player': <AddPlayerForm teamId="t1" onDone={noop} />,
-  'player from the club': <ExistingPlayerForm teamId="t1" player={player} onDone={noop} />,
+  'player from the club': <AddPlayerForm teamId="t1" player={player} onDone={noop} />,
   'roster entry': <RosterEntryEditor teamId="t1" player={player} onDone={noop} />,
 };
 
