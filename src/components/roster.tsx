@@ -204,16 +204,18 @@ export function AddPlayerForm({ teamId, player, onDone }: AddPlayerProps) {
   );
 }
 
-/** 改一位球員的背號、守備位置、打擊與投球，或移出名單。 */
+/** 改一位球員的姓名、背號、守備位置、打擊與投球，或移出名單。 */
 export function RosterEntryEditor({ teamId, player, onDone }: { teamId: string; player: Player; onDone: () => void }) {
   const { t } = useLang();
+  const [first, setFirst] = useState(player.firstName);
+  const [last, setLast] = useState(player.lastName);
   const entry = useEntry(player);
-  const update = useClubAction((repo, v: RosterEntry) => repo.updateRosterEntry(teamId, player.id, v));
+  const update = useClubAction((repo, v: RosterEntry) => repo.updateRosterEntry(teamId, player.id, v, { firstName: first.trim(), lastName: last.trim() }));
   const end = useClubAction((repo, _v: void) => repo.endRosterEntry(teamId, player.id));
   const name = `${player.firstName} ${player.lastName}`.trim();
 
   const save = async () => {
-    if (entry.ok && (await attempt(() => update.mutateAsync(entry.value), t('common.error')))) onDone();
+    if (first.trim() && entry.ok && (await attempt(() => update.mutateAsync(entry.value), t('common.error')))) onDone();
   };
   const remove = async () => {
     const ok = await confirmAction(t('roster.removeTitle', { name }), t('roster.removeBody'), t('roster.remove'), t('common.cancel'));
@@ -222,10 +224,14 @@ export function RosterEntryEditor({ teamId, player, onDone }: { teamId: string; 
 
   return (
     <View style={{ gap: 8, paddingBottom: 8 }}>
+      <View style={{ flexDirection: 'row', gap: 8 }}>
+        <View style={{ flex: 1 }}><TextField label={t('roster.firstName')} value={first} onChangeText={setFirst} maxLength={40} /></View>
+        <View style={{ flex: 1 }}><TextField label={t('roster.lastName')} value={last} onChangeText={setLast} maxLength={40} /></View>
+      </View>
       <EntryFields entry={entry} />
       <View style={{ flexDirection: 'row', gap: 8 }}>
         <View style={{ flex: 1 }}><Button label={t('roster.remove')} variant="danger" onPress={remove} disabled={end.isPending} /></View>
-        <View style={{ flex: 1 }}><Button label={t('roster.save')} onPress={save} disabled={!entry.ok || update.isPending} /></View>
+        <View style={{ flex: 1 }}><Button label={t('roster.save')} onPress={save} disabled={!first.trim() || !entry.ok || update.isPending} /></View>
       </View>
     </View>
   );

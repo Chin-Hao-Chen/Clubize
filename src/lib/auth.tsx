@@ -1,17 +1,21 @@
 import type { Session } from '@supabase/supabase-js';
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 
+import type { PlayerName } from '@/data/types';
 import { useAuthLinkListener } from '@/lib/auth-link';
 import { supabase } from '@/lib/supabase';
 
-export type Profile = { display_name: string };
+/** display_name 由資料庫用名字與姓氏合成。 */
+export type Profile = { display_name: string; first_name: string; last_name: string };
+
+const PROFILE_COLUMNS = 'display_name, first_name, last_name';
 
 type AuthState = {
   session: Session | null;
   // 登入狀態與個人資料都讀完了才是 true
   ready: boolean;
   profile: Profile | null;
-  saveName: (name: string) => Promise<void>;
+  saveName: (name: PlayerName) => Promise<void>;
   signOut: () => Promise<void>;
 };
 
@@ -45,7 +49,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let alive = true;
     supabase
       .from('profiles')
-      .select('display_name')
+      .select(PROFILE_COLUMNS)
       .eq('user_id', userId)
       .maybeSingle()
       .then(({ data }) => {
@@ -59,13 +63,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [userId]);
 
   const saveName = useCallback(
-    async (name: string) => {
+    async (name: PlayerName) => {
       if (!userId) return;
-      const display_name = name.trim();
-      if (!display_name) throw new Error('errors.nameRequired');
-      const { error } = await supabase.from('profiles').upsert({ user_id: userId, display_name });
+      const first_name = name.firstName.trim();
+      if (!first_name) throw new Error('errors.nameRequired');
+      const { data, error } = await supabase
+        .from('profiles')
+        .upsert({ user_id: userId, first_name, last_name: name.lastName.trim() })
+        .select(PROFILE_COLUMNS)
+        .single();
       if (error) throw new Error(error.message);
-      setProfile({ display_name });
+      setProfile(data as Profile);
       setProfileFor(userId);
     },
     [userId],

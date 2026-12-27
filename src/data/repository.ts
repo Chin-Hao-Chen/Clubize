@@ -86,7 +86,7 @@ export interface ClubRepository {
   setTeamStaff(teamId: string, userId: string, on: boolean): Promise<void>;
   /** teamId 為 null：先不分隊。 */
   addPlayer(teamId: string | null, input: NewPlayerInput): Promise<string>;
-  updateRosterEntry(teamId: string, playerId: string, entry: RosterEntry): Promise<void>;
+  updateRosterEntry(teamId: string, playerId: string, entry: RosterEntry, name?: PlayerName): Promise<void>;
   endRosterEntry(teamId: string, playerId: string): Promise<void>;
   listChildRequests(): Promise<ChildRequest[]>;
   /** 連結已有的球員，要教練核准。 */

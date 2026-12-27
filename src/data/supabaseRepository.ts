@@ -523,10 +523,10 @@ export class SupabaseRepository implements ClubRepository {
   private async saveNumberAndPosition(teamId: string, playerId: string, jersey: number | null, position: string | null) {
     await rpc('update_roster_entry', { p_team_id: teamId, p_player_id: playerId, p_jersey: jersey, p_position: position });
   }
-  async updateRosterEntry(teamId: string, playerId: string, e: RosterEntry) {
+  async updateRosterEntry(teamId: string, playerId: string, e: RosterEntry, name?: PlayerName) {
     await this.saveNumberAndPosition(teamId, playerId, e.jersey, e.position);
     // single()：沒有權限時資料庫改不到任何一列，這樣才會報錯
-    await must(supabase.from('players').update({ bats: e.bats, throws: e.throws }).eq('id', playerId).select('id').single());
+    await must(supabase.from('players').update({ bats: e.bats, throws: e.throws, ...(name ? { first_name: name.firstName, last_name: name.lastName } : null) }).eq('id', playerId).select('id').single());
   }
   async endRosterEntry(teamId: string, playerId: string) {
     await rpc('end_roster_entry', { p_team_id: teamId, p_player_id: playerId });
