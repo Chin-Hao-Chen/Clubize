@@ -22,19 +22,8 @@ export function ClubLogo({ name, url, size = 36 }: { name: string; url: string |
   );
 }
 
-// 首頁頁首置中的 logo：保留原本比例完整顯示；沒有 logo 時顯示俱樂部名稱
-export function ClubBanner({ name, url }: { name: string; url: string | null | undefined }) {
-  if (url) return <Image source={{ uri: url }} style={styles.banner} contentFit="contain" transition={150} accessibilityLabel={name} />;
-  return (
-    <ThemedText type="subtitle" numberOfLines={1} style={{ textAlign: 'center' }}>
-      {name}
-    </ThemedText>
-  );
-}
-
 const styles = StyleSheet.create({
   fill: { width: '100%', height: '100%' },
-  banner: { width: 260, height: 72 },
   base: { borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden' },
   center: { alignItems: 'center', justifyContent: 'center' },
 });

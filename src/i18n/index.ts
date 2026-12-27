@@ -46,7 +46,4 @@ export async function setLanguage(lang: Lang): Promise<void> {
   await AsyncStorage.setItem(STORAGE_KEY, lang);
 }
 
-export function currentLang(): Lang {
-  return isLang(i18n.language) ? i18n.language : 'en';
-}
 export default i18n;

@@ -1,5 +1,5 @@
 import { lookup } from '@/i18n/lookup';
-import { badgeText, describeNotification, relativeTime, type AppNotification } from '@/lib/notification-text';
+import { describeNotification, relativeTime, type AppNotification } from '@/lib/notification-text';
 
 const zh = (k: string, p?: Record<string, string | number>) => lookup('zh-Hant', k, p);
 const en = (k: string, p?: Record<string, string | number>) => lookup('en', k, p);
@@ -33,14 +33,6 @@ describe('describeNotification', () => {
     const d = describeNotification({ ...base, kind: 'member_joined', ref_id: 'u', data: { name: '小明', role: 'parent' } }, zh, 'zh-TW');
     expect(d.body).toBe('小明（成員）加入了俱樂部');
     expect(d.href).toBe('/teams');
-  });
-});
-
-describe('badgeText', () => {
-  it('hides zero and caps at 99+', () => {
-    expect(badgeText(0)).toBe('');
-    expect(badgeText(7)).toBe('7');
-    expect(badgeText(120)).toBe('99+');
   });
 });
 

@@ -61,11 +61,6 @@ export function describeNotification(n: AppNotification, t: T, locale: string): 
   }
 }
 
-export function badgeText(n: number): string {
-  if (n <= 0) return '';
-  return n > 99 ? '99+' : String(n);
-}
-
 export function relativeTime(iso: string, now: Date, t: T, locale: string): string {
   const min = Math.floor((now.getTime() - new Date(iso).getTime()) / 60000);
   if (min < 1) return t('notify.justNow');

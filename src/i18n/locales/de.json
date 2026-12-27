@@ -28,22 +28,12 @@
     "nextFor": "Nächster Termin für {{name}}",
     "reply": "Antworten",
     "yourReply": "Deine Antwort: {{status}}",
-    "coachTodo": "{{team}} · Coach-Aufgaben",
     "noReplyCount_one": "Spieler ohne Antwort",
     "noReplyCount_other": "Spieler ohne Antwort",
-    "unreadCount_one": "Familie hat die Mitteilung nicht gelesen",
-    "unreadCount_other": "Familien haben die Mitteilung nicht gelesen",
     "viewAttendance": "Anwesenheit ansehen",
     "latestNews": "Neueste News",
     "nothingUpcoming": "Noch nichts geplant.",
-    "adminTools": "Vereinsadmin",
-    "coachTools": "Trainer-Werkzeuge",
-    "approvalsPending_one": "{{count}} Beitrittsanfrage offen",
-    "approvalsPending_other": "{{count}} Beitrittsanfragen offen",
-    "joinTitle": "Gehörst du zum Verein?",
-    "joinGuest": "Du schaust als Fan rein. Vereinsmitarbeitende, Eltern und Spieler können ein Konto erstellen und um Beitritt bitten.",
-    "joinFan": "Trainer, Elternteil oder Spieler? Bitte um Beitritt.",
-    "joinButton": "Dem Verein beitreten"
+    "coachTools": "Trainer-Werkzeuge"
   },
   "news": {
     "title": "News",
@@ -51,7 +41,6 @@
     "filterClub": "Verein",
     "filterMine": "Meine Teams",
     "pinned": "Angeheftet",
-    "onlyEnglish": "Nur auf Englisch verfügbar",
     "confirmRead": "Ich habe das gelesen",
     "readConfirmed": "Gelesen bestätigt",
     "readReceipt": "Von {{read}} von {{total}} gelesen",
@@ -67,23 +56,13 @@
     "unreadBy": "Noch nicht gelesen ({{n}})",
     "noName": "Ohne Namen"
   },
-  "postKind": {
-    "news": "News",
-    "notice": "Mitteilung",
-    "report": "Spielbericht",
-    "tryout": "Probetraining"
-  },
   "club": {
     "overview": "Über den Verein",
-    "founded": "Gegründet {{year}}",
-    "homeField": "Heimplatz: {{name}}",
     "ourTeams": "Unsere Teams"
   },
   "team": {
     "players_one": "{{count}} Spieler",
     "players_other": "{{count}} Spieler",
-    "record": "{{w}}–{{l}} S–N",
-    "headCoach": "Cheftrainer: {{name}}",
     "schedule": "Team-Spielplan",
     "roster": "Kader",
     "mine": "Mein Team",
@@ -96,7 +75,6 @@
   },
   "player": {
     "title": "Spieler",
-    "since": "Im Verein seit {{year}}",
     "season": "Saison {{year}}",
     "career": "Karriere",
     "batting": "Schlagen",
@@ -131,31 +109,24 @@
   },
   "stats": {
     "g": "G",
-    "ab": "AB",
-    "r": "R",
     "h": "H",
     "hr": "HR",
     "rbi": "RBI",
-    "bb": "BB",
-    "so": "SO",
     "sb": "SB",
     "avg": "AVG",
     "obp": "OBP",
-    "slg": "SLG",
     "ops": "OPS",
     "ip": "IP",
     "era": "ERA",
     "whip": "WHIP",
     "wl": "S–N",
-    "k": "K",
-    "sv": "SV"
+    "k": "K"
   },
   "schedule": {
     "myTeams": "Meine Teams",
     "allTeams": "Alle Teams",
     "empty": "Nichts geplant.",
-    "upcoming": "Demnächst",
-    "past": "Vergangen"
+    "upcoming": "Demnächst"
   },
   "eventType": {
     "game": "Spiel",
@@ -195,14 +166,10 @@
     "present": "Anwesend"
   },
   "notifications": {
-    "title": "Benachrichtigungen",
-    "markAll": "Alle als gelesen markieren",
-    "empty": "Du bist auf dem neuesten Stand.",
-    "unread": "Ungelesen"
+    "title": "Benachrichtigungen"
   },
   "me": {
     "children": "Meine Spieler",
-    "coachOf": "Coach von {{teams}}",
     "appearance": "Darstellung",
     "themeLight": "Hell",
     "themeDark": "Dunkel",
@@ -214,45 +181,14 @@
     "deleteConfirm": "Löschen",
     "signOut": "Abmelden",
     "version": "Version {{version}}",
-    "guest": "Gast",
-    "guestBody": "Du bist ohne Konto unterwegs. Du siehst öffentliche News, Teams und den öffentlichen Spielplan.",
-    "signInOrCreate": "Anmelden oder Konto erstellen",
-    "clubAdmin": "Vereinsadmin",
     "parentOf": "Elternteil von {{names}}",
     "deleteLastAdmin": "Du bist der einzige Admin eines Clubs. Ernenne zuerst jemand anderen, bevor du dein Konto löschst."
-  },
-  "auth": {
-    "title": "Anmelden",
-    "intro": "Gib deine E-Mail-Adresse ein, und wir senden dir einen Anmeldecode.",
-    "email": "E-Mail",
-    "sendCode": "Code senden",
-    "code": "Code aus der E-Mail",
-    "verify": "Anmelden",
-    "sent": "Wir haben einen Code an {{email}} gesendet.",
-    "password": "Passwort (mindestens 8 Zeichen)",
-    "signIn": "Anmelden",
-    "createAccount": "Konto erstellen",
-    "checkEmail": "Konto erstellt. Bestätige es über den Link an {{email}} und melde dich dann an.",
-    "useCode": "Stattdessen mit E-Mail-Code anmelden",
-    "usePassword": "Stattdessen mit Passwort anmelden",
-    "introPassword": "Melde dich mit E-Mail und Passwort an oder erstelle ein Konto.",
-    "createAs": "Konto erstellen: {{role}}",
-    "approvalNote": "Nach dem Erstellen sagst du dem Verein, wer du bist. Du kannst die App nutzen, sobald der Verein dich bestätigt hat.",
-    "privacyNote": "Mit dem Erstellen eines Kontos akzeptierst du die Datenschutzerklärung."
   },
   "roles": {
     "staff": "Vereinsmitarbeit",
     "parent": "Elternteil",
     "player": "Spieler/in",
     "fan": "Fan"
-  },
-  "visibility": {
-    "public": "Alle",
-    "members": "Vereinsmitglieder",
-    "team": "Nur Team",
-    "publicHint": "Auch für Fans ohne Konto sichtbar.",
-    "membersHint": "Für bestätigte Mitglieder des Vereins sichtbar.",
-    "teamHint": "Für Spieler, Eltern und Trainer des Teams sichtbar."
   },
   "privacy": {
     "title": "Datenschutzerklärung",
@@ -272,7 +208,6 @@
     "yourClub": "Dein Verein"
   },
   "form": {
-    "datePlaceholder": "JJJJ/MM/TT",
     "dateHint": "Jahr/Monat/Tag, z. B. 2026/12/20",
     "badDate": "Gib ein Datum wie 2026/12/20 ein.",
     "badTime": "Gib eine Zeit wie 18:30 ein."
@@ -287,9 +222,6 @@
     "team": "Team",
     "postFor": "Beitrag für",
     "type": "Art",
-    "kind": "Art",
-    "opponent": "Gegner",
-    "vs": "gegen {{opponent}}",
     "titleField": "Titel",
     "eventTitlePlaceholder": "z. B. Schlagtraining",
     "date": "Datum",
@@ -298,17 +230,9 @@
     "meet": "Treffpunkt um",
     "meetPoint": "Treffpunkt",
     "clubTime": "Zeiten in der Zeitzone deines Telefons (24 Stunden).",
-    "locationName": "Ort",
-    "address": "Adresse",
-    "addressPlaceholder": "Strasse, PLZ, Ort",
-    "visibility": "Wer sieht es",
-    "summary": "Zusammenfassung",
-    "summaryHint": "Eine Zeile für Listen (optional).",
     "body": "Text",
     "pinned": "Oben anheften",
     "pinnedHint": "Bleibt über neueren Beiträgen.",
-    "requiresAck": "Lesebestätigung verlangen",
-    "requiresAckHint": "Eltern und Spieler tippen «Gelesen»; Trainer sehen, wer es getan hat.",
     "notifyNew": "Das Team wird beim Speichern benachrichtigt.",
     "notifyChange": "Wenn du Zeit oder Ort änderst, wird das Team benachrichtigt.",
     "notifyPost": "Die Leser werden beim Veröffentlichen benachrichtigt.",
@@ -346,8 +270,6 @@
     "jobTitle": "Funktion",
     "jobTitleHint": "z. B. Cheftrainer",
     "saveTitle": "Speichern",
-    "isPlayer": "Spieler: {{names}}",
-    "isParent": "Elternteil von {{names}}",
     "links": "Spieler- und Elternverknüpfung",
     "linkHint": "Team und Spieler wählen und festlegen, ob dieses Mitglied der Spieler oder ein Elternteil ist.",
     "asPlayer": "Ist dieser Spieler",
@@ -416,7 +338,6 @@
     "pick": "Aus dem Kader wählen",
     "notListed": "Neuer Spieler",
     "send": "An den Trainer senden",
-    "sent": "Gesendet. Dein Kind erscheint, sobald ein Trainer bestätigt.",
     "waiting": "Wartet auf den Trainer",
     "cancel": "Anfrage zurückziehen",
     "unlink": "Verknüpfung lösen",

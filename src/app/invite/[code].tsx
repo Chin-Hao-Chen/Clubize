@@ -21,10 +21,11 @@ export default function InviteScreen() {
   const [revoking, setRevoking] = useState(false);
   const [revokeError, setRevokeError] = useState<string | null>(null);
   const { data, error, reload } = useLoad(
-    () =>
-      must<{ code: string; role: Role; expires_at: string; revoked_at: string | null } | null>(
+    // 讀不到時回傳 false：null 代表還在載入
+    async () =>
+      (await must<{ code: string; role: Role; expires_at: string; revoked_at: string | null } | null>(
         supabase.from('invites').select('code, role, expires_at, revoked_at').eq('code', code).maybeSingle(),
-      ),
+      )) ?? false,
     [code],
   );
 

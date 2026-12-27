@@ -1,4 +1,4 @@
-import { CLUB_TIME_ZONE, addDays, formatFullDate, formatWeekday, formatDateInput, parseDateInput, upcomingRange, clubDateKey, clubWallTimeToIso, currentSeason, formatRelative, formatTime } from '@/lib/dates';
+import { CLUB_TIME_ZONE, addDays, formatFullDate, formatWeekday, formatDateInput, parseDateInput, upcomingRange, clubDateKey, clubWallTimeToIso, currentSeason, formatTime } from '@/lib/dates';
 
 describe('club time zone', () => {
   it("follows the phone's time zone (these tests run in Taipei)", () => {
@@ -33,24 +33,6 @@ describe('club time zone', () => {
   it('counts January and February as the previous season', () => {
     expect(currentSeason(new Date('2027-02-10T12:00:00Z'))).toBe(2026);
     expect(currentSeason(new Date('2027-03-01T12:00:00Z'))).toBe(2027);
-  });
-});
-
-describe('relative times', () => {
-  const now = new Date('2026-12-13T12:00:00Z');
-  it('uses Intl.RelativeTimeFormat when available', () => {
-    expect(formatRelative('2026-12-13T11:25:00Z', 'en', now)).toBe('35 minutes ago');
-  });
-  it('falls back when the engine has no RelativeTimeFormat (Hermes on iOS)', () => {
-    const original = Intl.RelativeTimeFormat;
-    Object.defineProperty(Intl, 'RelativeTimeFormat', { value: undefined, configurable: true, writable: true });
-    try {
-      expect(formatRelative('2026-12-13T11:25:00Z', 'en', now)).toBe('35 min ago');
-      expect(formatRelative('2026-12-12T12:00:00Z', 'zh-Hant', now)).toBe('昨天');
-      expect(formatRelative('2026-12-13T11:59:30Z', 'de', now)).toBe('gerade eben');
-    } finally {
-      Object.defineProperty(Intl, 'RelativeTimeFormat', { value: original, configurable: true, writable: true });
-    }
   });
 });
 

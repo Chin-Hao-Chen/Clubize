@@ -1,11 +1,6 @@
 import { myPlayers, type ClubEvent, type MyContext, type Player } from '@/data/types';
 import { canCoach } from '@/lib/roles';
 
-/** 這一隊下一個沒取消的活動（events 已依時間排序）。 */
-export function nextEventFor(teamId: string, events: ClubEvent[]): ClubEvent | null {
-  return events.find((e) => !e.cancelled && e.teamIds.includes(teamId)) ?? null;
-}
-
 /** 這位球員的下一個活動：自己球隊的（多隊看所有隊）；沒有球隊的人看下一場練習或全俱樂部活動。 */
 function nextEventForPlayer(p: Player, events: ClubEvent[]): ClubEvent | null {
   const fits = (e: ClubEvent) => (p.teamIds.length ? e.teamIds.some((t) => p.teamIds.includes(t)) : e.kind === 'practice' || !e.teamIds.length);
