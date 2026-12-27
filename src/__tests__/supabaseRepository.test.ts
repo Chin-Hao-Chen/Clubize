@@ -9,6 +9,7 @@ const rpcArgs: Record<string, Record<string, unknown>[]> = {};
 const mockAttendance: { rows: { event_id: string; player_id: string; rsvp: string | null; reason: string | null; checked_in: boolean }[] } = { rows: [] };
 
 const mockTables: Record<string, unknown[]> = {};
+const mockUpdates: { table: string; values: unknown }[] = [];
 const mockEvent = { kind: 'practice' };
 jest.mock('@/lib/supabase', () => {
   const chain = (table: string): unknown =>
@@ -16,6 +17,7 @@ jest.mock('@/lib/supabase', () => {
       {},
       {
         get: (_t, prop) => {
+          if (prop === 'update') return (values: unknown) => (mockUpdates.push({ table, values }), chain(table));
           if (prop === 'then') return (ok: (v: unknown) => unknown) => Promise.resolve({ data: mockTables[table] ?? [], error: null }).then(ok);
           return () => chain(table);
         },
@@ -59,6 +61,7 @@ const input: EventInput = {
 
 beforeEach(() => {
   calls.length = 0;
+  mockUpdates.length = 0;
   for (const k of Object.keys(rpcArgs)) delete rpcArgs[k];
   mockAttendance.rows = [];
   mockEvent.kind = 'practice';
@@ -324,5 +327,22 @@ describe('SupabaseRepository announcements that need confirming', () => {
     expect(await repo().listMyReads()).toEqual([{ postId: 'a1', title: '停練', readAt: null }]);
     rpcResults.announcement_read_report = [{ user_id: 'u2', name: '林媽', read_at: null }];
     expect(await repo().getReadReport('a1')).toEqual([{ userId: 'u2', name: '林媽', readAt: null }]);
+  });
+});
+
+describe('SupabaseRepository roster entries', () => {
+  const entry = { jersey: 13, position: 'LF,P', bats: 'L' as const, throws: 'R' as const };
+
+  it('adds a club player with number, positions, bats and throws', async () => {
+    await repo().addExistingPlayer('t1', 'p1', entry);
+    expect(rpcArgs.add_existing_player[0]).toEqual({ p_team_id: 't1', p_player_id: 'p1', p_jersey: 13 });
+    expect(rpcArgs.update_roster_entry[0]).toEqual({ p_team_id: 't1', p_player_id: 'p1', p_jersey: 13, p_position: 'LF,P' });
+    expect(mockUpdates).toEqual([{ table: 'players', values: { bats: 'L', throws: 'R' } }]);
+  });
+
+  it('edits the same fields, and can clear them', async () => {
+    await repo().updateRosterEntry('t1', 'p1', { jersey: null, position: null, bats: null, throws: null });
+    expect(rpcArgs.update_roster_entry[0]).toEqual({ p_team_id: 't1', p_player_id: 'p1', p_jersey: null, p_position: null });
+    expect(mockUpdates).toEqual([{ table: 'players', values: { bats: null, throws: null } }]);
   });
 });

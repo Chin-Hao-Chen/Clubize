@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { ChoiceChips, MultiChips, TextField } from '@/components/form';
 import { Button, Card, SectionHeader, T } from '@/components/ui';
 import { useClubAction, useClubPlayers, useMembers, useTeams, useTeamStaff } from '@/data/queries';
-import type { Bats, Player, Throws } from '@/data/types';
+import type { Bats, Player, RosterEntry, Throws } from '@/data/types';
 import { useLang } from '@/i18n/useLang';
 import { confirmAction, showError } from '@/lib/confirm';
 import { parseJersey, rosterChoices } from '@/lib/members';
@@ -83,34 +83,81 @@ export function TeamCoaches({ teamId, role }: { teamId: string; role: Role | und
   );
 }
 
+/** 背號、守備位置、打擊、投球：新增、從俱樂部加入、編輯名單都用這一組；saved 是已經存好的資料。 */
+function useEntry(saved: Player | null) {
+  const [jersey, setJersey] = useState(saved?.jerseyNumber ?? '');
+  const [positions, setPositions] = useState<string[]>(parsePositions(saved?.position));
+  const [bats, setBats] = useState<Bats | 'none'>(saved?.bats ?? 'none');
+  const [throws, setThrows] = useState<Throws | 'none'>(saved?.throws ?? 'none');
+  const parsed = parseJersey(jersey);
+  return {
+    saved, jersey, setJersey, positions, setPositions, bats, setBats, throws, setThrows,
+    ok: parsed.ok,
+    value: {
+      jersey: parsed.ok ? parsed.value : null, position: joinPositions(positions),
+      bats: bats === 'none' ? null : bats, throws: throws === 'none' ? null : throws,
+    } satisfies RosterEntry,
+    reset: () => { setJersey(''); setPositions([]); setBats('none'); setThrows('none'); },
+  };
+}
+
+/** onTeam 為 false（還沒分隊）時沒有背號與守備位置。 */
+function EntryFields({ entry: e, onTeam = true }: { entry: ReturnType<typeof useEntry>; onTeam?: boolean }) {
+  const { t } = useLang();
+  return (
+    <>
+      {onTeam ? (
+        <>
+          <TextField label={t('roster.jersey')} value={e.jersey} onChangeText={e.setJersey} keyboardType="number-pad" maxLength={2} error={e.ok ? null : t('roster.badJersey')} />
+          <PositionPicker saved={e.saved?.position ?? null} value={e.positions} onChange={e.setPositions} />
+        </>
+      ) : null}
+      <ChoiceChips<Bats | 'none'>
+        label={t('roster.bats')}
+        options={[{ key: 'R', label: t('roster.right') }, { key: 'L', label: t('roster.left') }, { key: 'S', label: t('roster.switch') }, { key: 'none', label: t('roster.unset') }]}
+        value={e.bats}
+        onChange={e.setBats}
+      />
+      <ChoiceChips<Throws | 'none'>
+        label={t('roster.throws')}
+        options={[{ key: 'R', label: t('roster.right') }, { key: 'L', label: t('roster.left') }, { key: 'none', label: t('roster.unset') }]}
+        value={e.throws}
+        onChange={e.setThrows}
+      />
+    </>
+  );
+}
+
 /** 把俱樂部裡還沒有球隊的球員加進這一隊；沒有這樣的球員時不顯示。 */
 export function AddExistingPlayer({ teamId }: { teamId: string }) {
   const { t } = useLang();
   const players = useClubPlayers();
   const [playerId, setPlayerId] = useState<string | null>(null);
-  const [jersey, setJersey] = useState('');
-  const add = useClubAction((repo, v: { playerId: string; jersey: number | null }) => repo.addExistingPlayer(teamId, v.playerId, v.jersey));
-  const parsed = parseJersey(jersey);
   const teamless = rosterChoices((players.data ?? []).filter((p) => !p.teamIds.length));
   if (!teamless.length) return null;
-
-  const save = async () => {
-    if (!parsed.ok || !playerId) return;
-    if (await attempt(() => add.mutateAsync({ playerId, jersey: parsed.value }), t('common.error'))) {
-      setPlayerId(null); setJersey('');
-    }
-  };
+  const player = teamless.find((p) => p.id === playerId);
   return (
     <View style={{ gap: 8 }}>
       <T variant="bodyStrong">{t('join.fromClub')}</T>
       <ChoiceChips options={teamless.map((p) => ({ key: p.id, label: `${p.firstName} ${p.lastName}`.trim() }))} value={playerId} onChange={setPlayerId} />
-      {playerId ? (
-        <>
-          <TextField label={t('requests.jerseyOptional')} value={jersey} onChangeText={setJersey} keyboardType="number-pad" maxLength={2} error={parsed.ok ? null : t('roster.badJersey')} />
-          <Button label={t('join.add')} icon="person-add-outline" onPress={save} disabled={!parsed.ok || add.isPending} />
-        </>
-      ) : null}
+      {player ? <ExistingPlayerForm key={player.id} teamId={teamId} player={player} onDone={() => setPlayerId(null)} /> : null}
     </View>
+  );
+}
+
+/** 選了俱樂部的球員之後要填的資料；填過的打擊與投球先帶出來。 */
+export function ExistingPlayerForm({ teamId, player, onDone }: { teamId: string; player: Player; onDone: () => void }) {
+  const { t } = useLang();
+  const entry = useEntry(player);
+  const add = useClubAction((repo, v: RosterEntry) => repo.addExistingPlayer(teamId, player.id, v));
+  const save = async () => {
+    if (entry.ok && (await attempt(() => add.mutateAsync(entry.value), t('common.error')))) onDone();
+  };
+  return (
+    <>
+      <EntryFields entry={entry} />
+      <Button label={t('join.add')} icon="person-add-outline" onPress={save} disabled={!entry.ok || add.isPending} />
+    </>
   );
 }
 
@@ -132,21 +179,15 @@ export function AddPlayerForm({ teamId, onDone }: { teamId: string | null; onDon
   const { t } = useLang();
   const [first, setFirst] = useState('');
   const [last, setLast] = useState('');
-  const [jersey, setJersey] = useState('');
-  const [positions, setPositions] = useState<string[]>([]);
-  const [bats, setBats] = useState<Bats | 'none'>('none');
-  const [throws, setThrows] = useState<Throws | 'none'>('none');
-  const add = useClubAction((repo, v: { jersey: number | null }) =>
-    repo.addPlayer(teamId, {
-      firstName: first.trim(), lastName: last.trim(), jersey: teamId ? v.jersey : null, position: teamId ? joinPositions(positions) : null,
-      bats: bats === 'none' ? null : bats, throws: throws === 'none' ? null : throws,
-    }));
-  const parsed = parseJersey(jersey);
+  const entry = useEntry(null);
+  const add = useClubAction((repo, v: RosterEntry) =>
+    repo.addPlayer(teamId, { firstName: first.trim(), lastName: last.trim(), ...v, ...(teamId ? null : { jersey: null, position: null }) }));
+  const ok = !teamId || entry.ok;
 
   const save = async () => {
-    if (!parsed.ok) return;
-    if (await attempt(() => add.mutateAsync({ jersey: parsed.value }), t('common.error'))) {
-      setFirst(''); setLast(''); setJersey(''); setPositions([]); setBats('none'); setThrows('none');
+    if (!ok) return;
+    if (await attempt(() => add.mutateAsync(entry.value), t('common.error'))) {
+      setFirst(''); setLast(''); entry.reset();
       onDone();
     }
   };
@@ -158,41 +199,22 @@ export function AddPlayerForm({ teamId, onDone }: { teamId: string | null; onDon
         <View style={{ flex: 1 }}><TextField label={t('roster.firstName')} value={first} onChangeText={setFirst} maxLength={40} /></View>
         <View style={{ flex: 1 }}><TextField label={t('roster.lastName')} value={last} onChangeText={setLast} maxLength={40} /></View>
       </View>
-      {teamId ? (
-        <>
-          <TextField label={t('roster.jersey')} value={jersey} onChangeText={setJersey} keyboardType="number-pad" maxLength={2} error={parsed.ok ? null : t('roster.badJersey')} />
-          <PositionPicker saved={null} value={positions} onChange={setPositions} />
-        </>
-      ) : null}
-      <ChoiceChips<Bats | 'none'>
-        label={t('roster.bats')}
-        options={[{ key: 'R', label: t('roster.right') }, { key: 'L', label: t('roster.left') }, { key: 'S', label: t('roster.switch') }, { key: 'none', label: t('roster.unset') }]}
-        value={bats}
-        onChange={setBats}
-      />
-      <ChoiceChips<Throws | 'none'>
-        label={t('roster.throws')}
-        options={[{ key: 'R', label: t('roster.right') }, { key: 'L', label: t('roster.left') }, { key: 'none', label: t('roster.unset') }]}
-        value={throws}
-        onChange={setThrows}
-      />
-      <Button label={t('roster.add')} icon="person-add-outline" onPress={save} disabled={!first.trim() || !parsed.ok || add.isPending} />
+      <EntryFields entry={entry} onTeam={!!teamId} />
+      <Button label={t('roster.add')} icon="person-add-outline" onPress={save} disabled={!first.trim() || !ok || add.isPending} />
     </View>
   );
 }
 
-/** 改一位球員在這隊的背號與位置，或移出名單。 */
+/** 改一位球員的背號、守備位置、打擊與投球，或移出名單。 */
 export function RosterEntryEditor({ teamId, player, onDone }: { teamId: string; player: Player; onDone: () => void }) {
   const { t } = useLang();
-  const [jersey, setJersey] = useState(player.jerseyNumber ?? '');
-  const [positions, setPositions] = useState<string[]>(parsePositions(player.position));
-  const update = useClubAction((repo, v: { jersey: number | null }) => repo.updateRosterEntry(teamId, player.id, v.jersey, joinPositions(positions)));
+  const entry = useEntry(player);
+  const update = useClubAction((repo, v: RosterEntry) => repo.updateRosterEntry(teamId, player.id, v));
   const end = useClubAction((repo, _v: void) => repo.endRosterEntry(teamId, player.id));
-  const parsed = parseJersey(jersey);
   const name = `${player.firstName} ${player.lastName}`.trim();
 
   const save = async () => {
-    if (parsed.ok && (await attempt(() => update.mutateAsync({ jersey: parsed.value }), t('common.error')))) onDone();
+    if (entry.ok && (await attempt(() => update.mutateAsync(entry.value), t('common.error')))) onDone();
   };
   const remove = async () => {
     const ok = await confirmAction(t('roster.removeTitle', { name }), t('roster.removeBody'), t('roster.remove'), t('common.cancel'));
@@ -201,11 +223,10 @@ export function RosterEntryEditor({ teamId, player, onDone }: { teamId: string; 
 
   return (
     <View style={{ gap: 8, paddingBottom: 8 }}>
-      <TextField label={t('roster.jersey')} value={jersey} onChangeText={setJersey} keyboardType="number-pad" maxLength={2} error={parsed.ok ? null : t('roster.badJersey')} />
-      <PositionPicker saved={player.position} value={positions} onChange={setPositions} />
+      <EntryFields entry={entry} />
       <View style={{ flexDirection: 'row', gap: 8 }}>
         <View style={{ flex: 1 }}><Button label={t('roster.remove')} variant="danger" onPress={remove} disabled={end.isPending} /></View>
-        <View style={{ flex: 1 }}><Button label={t('roster.save')} onPress={save} disabled={!parsed.ok || update.isPending} /></View>
+        <View style={{ flex: 1 }}><Button label={t('roster.save')} onPress={save} disabled={!entry.ok || update.isPending} /></View>
       </View>
     </View>
   );

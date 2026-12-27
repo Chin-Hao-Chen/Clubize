@@ -19,6 +19,7 @@ import type {
   Post,
   PostInput,
   Reader,
+  RosterEntry,
   RsvpStatus,
   SeasonStats,
   Team,
@@ -85,7 +86,7 @@ export interface ClubRepository {
   setTeamStaff(teamId: string, userId: string, on: boolean): Promise<void>;
   /** teamId 為 null：先不分隊。 */
   addPlayer(teamId: string | null, input: NewPlayerInput): Promise<string>;
-  updateRosterEntry(teamId: string, playerId: string, jersey: number | null, position: string | null): Promise<void>;
+  updateRosterEntry(teamId: string, playerId: string, entry: RosterEntry): Promise<void>;
   endRosterEntry(teamId: string, playerId: string): Promise<void>;
   listChildRequests(): Promise<ChildRequest[]>;
   /** 連結已有的球員，要教練核准。 */
@@ -95,7 +96,7 @@ export interface ClubRepository {
   cancelChildLink(id: string): Promise<void>;
   /** 核准回傳球員 id；拒絕回傳 null。 */
   decideChildLink(id: string, approve: boolean, jersey: number | null): Promise<string | null>;
-  addExistingPlayer(teamId: string, playerId: string, jersey: number | null): Promise<void>;
+  addExistingPlayer(teamId: string, playerId: string, entry: RosterEntry): Promise<void>;
   listTeamJoins(): Promise<TeamJoin[]>;
   requestTeamJoin(teamId: string, playerId: string): Promise<string>;
   cancelTeamJoin(id: string): Promise<void>;

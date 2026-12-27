@@ -16,4 +16,14 @@ t s3 'P' "select update_roster_entry('$T3','$PM',7,'P'); $POS"
 t s3 fail "select update_roster_entry('$T3','$PM',7,'P,C,1B,2B,3B')"
 t g3 fail "select update_roster_entry('$T3','$PM',7,'P,SS')"
 
+# 打擊與投球：名單上的、還沒有球隊的球員，教練都能改；家長和別的俱樂部不行
+HANDS="with u as (update players set bats='S', throws='L' where id='$PM' returning 1) select count(*) from u"
+t s3 1 "$HANDS"
+t a3 1 "$HANDS"
+t g3 0 "$HANDS"
+t a1 0 "$HANDS"
+NEW="select add_club_player('$C3','新人','王',null,null)"
+t s3 'S|L|P,SS' "$NEW; select add_existing_player('$T3',(select id from players where first_name='新人'),5); select update_roster_entry('$T3',(select id from players where first_name='新人'),5,'P,SS'); update players set bats='S', throws='L' where first_name='新人'; select bats||'|'||throws||'|'||position from players p join roster_memberships r on r.player_id=p.id where first_name='新人'"
+t s3 0 "$NEW; $(as g3); with u as (update players set bats='S' where first_name='新人' returning 1) select count(*) from u"
+
 echo "positions and description: $pass passed, $fail failed"; [[ $fail == 0 ]]

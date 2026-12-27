@@ -13,7 +13,7 @@ import { must } from '@/lib/use-load';
 import { attendingIds, rsvpToStatus, statusToRsvp, summarize, toClubEvent, toPost } from './mappers';
 import { hasTeam } from '@/lib/schedule';
 import type { ClubRepository, EventScope, PostFilter } from './repository';
-import { myPlayers, type Bats, type ChildRequest, type Member, type NewPlayerInput, type Club, type ClubEvent, type EventInput, type GameListItem, type LinkRelation, type MyContext, type MyRead, type Player, type PlayerName, type PostInput, type Reader, type RsvpStatus, type SeasonStats, type Team, type TeamJoin, type Throws, type Venue } from './types';
+import { myPlayers, type Bats, type ChildRequest, type Member, type NewPlayerInput, type Club, type ClubEvent, type EventInput, type GameListItem, type LinkRelation, type MyContext, type MyRead, type Player, type PlayerName, type PostInput, type Reader, type RosterEntry, type RsvpStatus, type SeasonStats, type Team, type TeamJoin, type Throws, type Venue } from './types';
 
 type PlayerRow = { id: string; first_name: string; last_name: string; bats: Bats | null; throws: Throws | null; user_id: string | null };
 
@@ -517,11 +517,16 @@ export class SupabaseRepository implements ClubRepository {
     const id = (await rpc('add_player', {
       p_team_id: teamId, p_first_name: i.firstName, p_last_name: i.lastName, p_birth_year: null, p_bats: i.bats ?? null, p_throws: i.throws ?? null, p_jersey: i.jersey,
     })) as string;
-    if (i.position) await this.updateRosterEntry(teamId, id, i.jersey, i.position);
+    if (i.position) await this.saveNumberAndPosition(teamId, id, i.jersey, i.position);
     return id;
   }
-  async updateRosterEntry(teamId: string, playerId: string, jersey: number | null, position: string | null) {
+  private async saveNumberAndPosition(teamId: string, playerId: string, jersey: number | null, position: string | null) {
     await rpc('update_roster_entry', { p_team_id: teamId, p_player_id: playerId, p_jersey: jersey, p_position: position });
+  }
+  async updateRosterEntry(teamId: string, playerId: string, e: RosterEntry) {
+    await this.saveNumberAndPosition(teamId, playerId, e.jersey, e.position);
+    // single()：沒有權限時資料庫改不到任何一列，這樣才會報錯
+    await must(supabase.from('players').update({ bats: e.bats, throws: e.throws }).eq('id', playerId).select('id').single());
   }
   async endRosterEntry(teamId: string, playerId: string) {
     await rpc('end_roster_entry', { p_team_id: teamId, p_player_id: playerId });
@@ -553,8 +558,9 @@ export class SupabaseRepository implements ClubRepository {
   async createMyPlayer(name: PlayerName, relation: LinkRelation): Promise<string> {
     return (await rpc('create_my_player', { p_club_id: this.clubId, p_first_name: name.firstName, p_last_name: name.lastName, p_relation: relation })) as string;
   }
-  async addExistingPlayer(teamId: string, playerId: string, jersey: number | null) {
-    await rpc('add_existing_player', { p_team_id: teamId, p_player_id: playerId, p_jersey: jersey });
+  async addExistingPlayer(teamId: string, playerId: string, entry: RosterEntry) {
+    await rpc('add_existing_player', { p_team_id: teamId, p_player_id: playerId, p_jersey: entry.jersey });
+    await this.updateRosterEntry(teamId, playerId, entry);
   }
   async listTeamJoins(): Promise<TeamJoin[]> {
     const rows = await must<{ id: string; team_id: string; player_id: string; status: TeamJoin['status']; requested_by: string; created_at: string }[]>(
