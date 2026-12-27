@@ -5,8 +5,8 @@ FIRE="set constraints all immediate"   # 延後的觸發器在測試裡提前執
 N() { echo "select count(*) from notifications where kind='$1'"; }
 # x 加入 C3 當球員，但不在任何球隊名單上
 XIN="$(su_ "insert into club_members (club_id,user_id,role) values ('$C3','$X','member')")"
-ANN_ALL="select save_announcement(null,'$C3','Hi','B',false,array[]::uuid[],null)"
-ANN_T3="select save_announcement(null,'$C3','Hi','B',false,array['$T3']::uuid[],null)"
+ANN_ALL="select save_announcement(null,'$C3','Hi','B',false,array[]::uuid[],null,false)"
+ANN_T3="select save_announcement(null,'$C3','Hi','B',false,array['$T3']::uuid[],null,false)"
 
 # 新公告：全俱樂部
 t g3 1 "$(as s3); $ANN_ALL; $FIRE; $(as g3); $(N announcement)"
@@ -21,11 +21,11 @@ t g3 1 "$(as s3); $ANN_T3; $FIRE; $(as g3); $(N announcement)"
 t a3 1 "$(as s3); $ANN_T3; $FIRE; $(as a3); $(N announcement)"
 t x  0 "$XIN; $(as s3); $ANN_T3; $FIRE; $(as x); $(N announcement)"
 # 修改公告不再通知
-t g3 1 "$(as s3); select save_announcement((select save_announcement(null,'$C3','Hi','B',false,array[]::uuid[],null)),'$C3','Hi2','B',false,array[]::uuid[],null); $FIRE; $(as g3); $(N announcement)"
+t g3 1 "$(as s3); select save_announcement((select save_announcement(null,'$C3','Hi','B',false,array[]::uuid[],null,false)),'$C3','Hi2','B',false,array[]::uuid[],null,false); $FIRE; $(as g3); $(N announcement)"
 # 刪除公告：通知一起刪
 t g3 0 "$(as s3); $ANN_ALL; $FIRE; delete from announcements; $(as g3); $(N announcement)"
-# 打開公告列表：公告通知標成已讀
-t g3 0 "$(as s3); $ANN_ALL; $FIRE; $(as g3); select mark_announcements_seen('$C3'); select count(*) from notifications where read_at is null"
+# 全部標成已讀
+t g3 0 "$(as s3); $ANN_ALL; $FIRE; $(as g3); select mark_all_notifications_read('$C3'); select count(*) from notifications where read_at is null"
 
 # 只能讀自己的；不能直接寫入
 t a3 0 "$(as s3); $ANN_ALL; $FIRE; $(as a3); select count(*) from notifications where user_id='$G3'"

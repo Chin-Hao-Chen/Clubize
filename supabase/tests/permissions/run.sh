@@ -39,3 +39,4 @@ TEST_DB=$DB bash checks_positions_description.sh
 TEST_DB=$DB bash checks_announcement_reads.sh
 TEST_DB=$DB bash checks_names.sh
 TEST_DB=$DB bash checks_account.sh
+TEST_DB=$DB bash checks_removed_functions.sh

@@ -12,10 +12,6 @@ O1M="$(su_ "insert into public.club_members (club_id, user_id, role) values ('$C
 t s3 t "$(post "$ALL" true); select needs_ack from announcements where id=$AID"
 t s3 f "$(post "$ALL" null); select needs_ack from announcements where id=$AID"
 t g3 fail "$(post "$ALL" true)"
-# 舊版 App 發的公告不需確認；舊版 App 編輯時不會把需確認關掉
-t s3 f "select save_announcement(null,'$C3','停練','下雨',false,$ALL,null); select needs_ack from announcements where id=$AID"
-t s3 t "$(post "$ALL" true); select save_announcement($AID,'$C3','停練','改期',false,$ALL,null); select needs_ack from announcements where id=$AID"
-t s3 t "$(post "$ALL" true); select save_announcement($AID,'$C3','停練','改期',false,$ALL); select needs_ack from announcements where id=$AID"
 
 # ---------- 按「我已讀」 ----------
 S="$(post "$ALL" true)"

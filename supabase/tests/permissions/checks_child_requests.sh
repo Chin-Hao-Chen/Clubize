@@ -1,27 +1,24 @@
-# 家長新增小孩：先送請求（選名單上的球員或輸入新名字），教練或管理員核准後才綁定
+# 家長連結小孩：選名單上的球員送出請求，教練或管理員核准後才綁定
 source "$(dirname "$0")/lib.sh"
 
 O1M="$(su_ "insert into public.club_members (club_id, user_id, role) values ('$C3','$O1','member')")"
-REQ_PM="select request_child_link('$T3','$PM',null,null)"
-REQ_NEW="select request_child_link('$T3',null,'小明','王')"
+REQ_PM="select request_player_link('$C3','$PM','guardian')"
+# 舊版 App 留下的請求：只有新名字、沒有球員，仍可核准或拒絕
+REQ_NEW="$(su_ "insert into public.child_link_requests (club_id, team_id, requested_by, first_name, last_name) values ('$C3','$T3','$G3','小明','王')")"
 ID_PM="(select id from child_link_requests where player_id='$PM' and status='pending')"
 ID_NEW="(select id from child_link_requests where first_name='小明' and status='pending')"
 
-# 成員送出：選名單上的球員、或輸入新名字
+# 成員送出：選名單上的球員
 t g3 1 "$REQ_PM; select count(*) from child_link_requests where requested_by='$G3' and status='pending'"
-t g3 '小明|王' "$REQ_NEW; select first_name||'|'||last_name from child_link_requests where requested_by='$G3'"
 # 重複送同一位：回傳同一筆，不重複
-t g3 t "select (select request_child_link('$T3','$PM',null,null)) = (select request_child_link('$T3','$PM',null,null))"
-t g3 t "select (select request_child_link('$T3',null,'小強','李')) = (select request_child_link('$T3',null,' 小強 ','李 '))"
+t g3 t "select (select request_player_link('$C3','$PM','guardian')) = (select request_player_link('$C3','$PM','guardian'))"
 t g3 1 "$REQ_PM; $REQ_PM; select count(*) from child_link_requests where player_id='$PM'"
-# 已經是家長、不是成員、球員不在這隊、兩種都沒填或都填：拒絕
-t g3 fail "select request_child_link('$T3','$PK',null,null)"
-t x fail "select request_child_link('$T3','$PM',null,null)"
-t a1 fail "select request_child_link('$T3','$PM',null,null)"
-t g3 fail "select request_child_link('$T3','$PB',null,null)"
-t g3 fail "select request_child_link('$T3',null,null,null)"
-t g3 fail "select request_child_link('$T3',null,'  ',null)"
-t g3 fail "select request_child_link('$T3','$PM','小明',null)"
+# 已經是家長、不是成員、球員不在這個俱樂部、沒選球員：拒絕
+t g3 fail "select request_player_link('$C3','$PK','guardian')"
+t x fail "select request_player_link('$C3','$PM','guardian')"
+t a1 fail "select request_player_link('$C3','$PM','guardian')"
+t g3 fail "select request_player_link('$C3','$PB','guardian')"
+t g3 fail "select request_player_link('$C3',null,'guardian')"
 # 不能直接寫入
 t g3 fail "insert into child_link_requests (club_id,team_id,requested_by,player_id) values ('$C3','$T3','$G3','$PM')"
 

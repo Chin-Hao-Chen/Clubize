@@ -94,7 +94,6 @@ t s3 none "$O1M; $(as o1); $SELF; $(rsvp no); $(as s3); select save_roll('$E3','
 t s3 none "$O1M; $(as o1); $SELF; $(rsvp maybe); $(as s3); select save_roll('$E3','{}'); $RATE"
 t s3 none "$O1M; $(as o1); $SELF; $(as s3); select save_roll('$E3','{}'); $RATE"
 t s3 fail "$O1M; $(as o1); $SELF; $(rsvp no); $(as s3); select save_roll('$E3',array[$P_SELF])"
-t s3 fail "$O1M; $(as o1); $SELF; $(as s3); select set_check_in('$E3',$P_SELF,true)"
 # 點名後才改口：不來就移出名單，改成會來就算在內；已經點到的人不受影響
 t o1 none "$O1M; $(as o1); $SELF; $(rsvp yes); $(as s3); select save_roll('$E3','{}'); $(as o1); $(rsvp no); $RATE"
 t o1 '1|0' "$O1M; $(as s3); select save_roll('$E3','{}'); $(as o1); $SELF; $(rsvp yes); $RATE"

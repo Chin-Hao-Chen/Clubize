@@ -17,9 +17,9 @@ t p1 fail "select set_rsvp('$E3','$PK','yes',null)"
 t p1 ok "select set_rsvp('$E1','$PU','yes',null)"
 t s3 ok "select set_rsvp('$E3','$PM','maybe',null)"
 t g3 fail "select set_rsvp('$E3','$PK','perhaps',null)"
-t s3 t "select set_check_in('$E3','$PK',true); select checked_in from attendance where event_id='$E3' and player_id='$PK'"
-t g3 fail "select set_check_in('$E3','$PK',true)"
-t a2 fail "select set_check_in('$E3','$PK',true)"
+t s3 t "select save_roll('$E3',array['$PK']::uuid[]); select checked_in from attendance where event_id='$E3' and player_id='$PK'"
+t g3 fail "select save_roll('$E3',array['$PK']::uuid[])"
+t a2 fail "select save_roll('$E3',array['$PK']::uuid[])"
 t g3 1 "select set_rsvp('$E3','$PK','no','sick'); select count(*) from attendance where event_id='$E3'"
 t a2 0 "$(as g3); select set_rsvp('$E3','$PK','no','sick'); $(as a2); select count(*) from attendance"
 t g3 fail "insert into attendance (event_id, player_id, rsvp) values ('$E3','$PK','yes')"
@@ -102,6 +102,6 @@ t a3 fail "select set_config('t.b', create_team('$C3','B',null,null)::text, true
 # 出缺席只能回覆自己俱樂部活動、且球員在活動球隊名單上
 t p1 fail "select set_rsvp('$E3','$PU','yes','spam')"
 t s3 fail "select set_rsvp('$E3','$PB','yes',null)"
-t s3 fail "select set_check_in('$E3','$PB',true)"
+t s3 fail "select save_roll('$E3',array['$PB']::uuid[])"
 
 echo "games: pass=$pass fail=$fail"; [[ $fail == 0 ]]
