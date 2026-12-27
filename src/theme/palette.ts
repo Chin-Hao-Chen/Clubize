@@ -27,6 +27,8 @@ export type Palette = {
   /** 頂欄：淺色模式是黑底白字，深色模式用深灰底淺字（不跟著主色變成淺灰）。 */
   header: string;
   onHeader: string;
+  /** 開關打開時的底色：白色圓鈕和卡片底色都要看得清楚，所以不用會變成淺灰的主色。 */
+  switchOn: string;
 };
 
 type Scheme = (typeof Colors)['light' | 'dark'];
@@ -35,6 +37,7 @@ type Scheme = (typeof Colors)['light' | 'dark'];
 const fromColors = (c: Scheme, dark: boolean): Palette => ({
   header: dark ? c.backgroundElement : c.brand,
   onHeader: dark ? c.text : c.textOnBrand,
+  switchOn: dark ? '#3B8A66' : c.success,
   bg: c.background,
   card: c.backgroundElement,
   ink: c.text,
