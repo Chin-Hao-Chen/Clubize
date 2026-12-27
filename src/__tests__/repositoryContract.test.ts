@@ -113,7 +113,7 @@ describe('repository contract (FakeRepository)', () => {
     const repo = new FakeRepository(data());
     const id = await repo.addPlayer(null, { firstName: '新人', lastName: '', jersey: null, position: null });
     expect((await repo.getPlayer(id)).teamIds).toEqual([]);
-    await repo.addExistingPlayer('t15', id, 3);
+    await repo.addExistingPlayer('t15', id, { jersey: 3, position: 'P,SS', bats: 'L', throws: 'R' });
     expect((await repo.listPlayers('t15')).map((p) => p.id)).toContain(id);
   });
 

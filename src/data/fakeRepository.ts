@@ -4,7 +4,7 @@ import type { Role } from '@/lib/roles';
 import { attendingIds, summarize } from './mappers';
 import { hasTeam } from '@/lib/schedule';
 import type { ClubRepository, EventScope, PostFilter } from './repository';
-import { myPlayers, type Attendance, type ChildRequest, type Member, type NewPlayerInput, type Club, type ClubEvent, type EventInput, type LinkRelation, type MyContext, type MyRead, type Player, type PlayerName, type Post, type PostInput, type Reader, type RsvpStatus, type Team, type TeamJoin, type Venue } from './types';
+import { myPlayers, type Attendance, type ChildRequest, type Member, type NewPlayerInput, type Club, type ClubEvent, type EventInput, type LinkRelation, type MyContext, type MyRead, type Player, type PlayerName, type Post, type PostInput, type Reader, type RosterEntry, type RsvpStatus, type Team, type TeamJoin, type Venue } from './types';
 
 export type FakeData = {
   club: Club;
@@ -243,10 +243,9 @@ export class FakeRepository implements ClubRepository {
     });
     return id;
   }
-  async updateRosterEntry(_teamId: string, playerId: string, jersey: number | null, position: string | null) {
+  async updateRosterEntry(_teamId: string, playerId: string, e: RosterEntry) {
     const p = await this.getPlayer(playerId);
-    p.jerseyNumber = jersey === null ? null : String(jersey);
-    p.position = position;
+    Object.assign(p, { jerseyNumber: e.jersey === null ? null : String(e.jersey), position: e.position, bats: e.bats, throws: e.throws });
   }
   async endRosterEntry(teamId: string, playerId: string) {
     const p = await this.getPlayer(playerId);
@@ -271,12 +270,12 @@ export class FakeRepository implements ClubRepository {
     else await this.addGuardian(id, this.data.me.userId);
     return id;
   }
-  async addExistingPlayer(teamId: string, playerId: string, jersey: number | null) {
+  async addExistingPlayer(teamId: string, playerId: string, entry: RosterEntry) {
     const p = await this.getPlayer(playerId);
     if (p.teamIds.includes(teamId)) return;
     p.teamId ??= teamId;
     p.teamIds.push(teamId);
-    p.jerseyNumber = jersey === null ? null : String(jersey);
+    await this.updateRosterEntry(teamId, playerId, entry);
   }
   private get joins() {
     return (this.data.teamJoins ??= []);
@@ -301,7 +300,8 @@ export class FakeRepository implements ClubRepository {
   }
   async decideTeamJoin(id: string, approve: boolean, jersey: number | null) {
     const j = this.pendingJoin(id);
-    if (approve) await this.addExistingPlayer(j.teamId, j.playerId, jersey);
+    const { bats, throws } = await this.getPlayer(j.playerId);
+    if (approve) await this.addExistingPlayer(j.teamId, j.playerId, { jersey, position: null, bats, throws });
     j.status = approve ? 'approved' : 'declined';
   }
   async cancelChildLink(id: string) {

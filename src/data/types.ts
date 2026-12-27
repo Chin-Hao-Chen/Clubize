@@ -264,4 +264,7 @@ export type TeamJoin = {
   createdAt: string;
 };
 
-export type NewPlayerInput = { firstName: string; lastName: string; jersey: number | null; position: string | null; bats?: Bats | null; throws?: Throws | null };
+/** 名單上的資料。背號與守位每隊分開；打擊與投球跟著球員，改了每一隊都會變。 */
+export type RosterEntry = { jersey: number | null; position: string | null; bats: Bats | null; throws: Throws | null };
+
+export type NewPlayerInput = PlayerName & Pick<RosterEntry, 'jersey' | 'position'> & Partial<RosterEntry>;

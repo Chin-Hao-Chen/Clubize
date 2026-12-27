@@ -4,7 +4,7 @@ import { View } from 'react-native';
 
 import { EventRow, openPlayer } from '@/components/domain';
 import { JoinTeamCard } from '@/components/join-team-card';
-import { AddExistingPlayer, AddPlayerForm, RosterEntryEditor, TeamCoaches } from '@/components/roster';
+import { AddToTeam, RosterEntryEditor, TeamCoaches } from '@/components/roster';
 import { TeamHeader } from '@/components/team-header';
 import { Avatar, Card, Divider, Empty, ErrorView, Loading, Row, Screen, SectionHeader } from '@/components/ui';
 import { RequireRepo } from '@/data/DataProvider';
@@ -75,8 +75,7 @@ function TeamScreen() {
           actionLabel={coach ? (editing ? t('common.done') : t('roster.edit')) : undefined}
           onAction={coach ? () => { setEditing((x) => !x); setSelected(null); } : undefined}
         />
-        {editing ? <AddExistingPlayer teamId={tm.id} /> : null}
-        {editing ? <AddPlayerForm teamId={tm.id} onDone={() => undefined} /> : null}
+        {editing ? <AddToTeam teamId={tm.id} /> : null}
         {editing ? <Divider /> : null}
         {players.isLoading ? (
           <Loading />
