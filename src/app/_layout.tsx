@@ -89,6 +89,7 @@ function AppStack() {
         <Stack.Screen name="scan" options={{ title: t2('scan.title'), presentation: 'modal' }} />
         <Stack.Screen name="invite/[code]" options={{ title: t2('invite.title') }} />
         <Stack.Screen name="club-manage" options={{ title: t2('club.manage') }} />
+        <Stack.Screen name="my-clubs" options={{ title: t2('me.myClubs') }} />
         <Stack.Screen name="account" options={{ title: t2('me.account') }} />
         <Stack.Screen name="change-email" options={{ title: t2('me.changeEmail') }} />
         <Stack.Screen name="change-password" options={{ title: t2('me.changePassword') }} />
